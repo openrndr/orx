@@ -39,7 +39,10 @@ enum class ExecutionProvider {
      * with CoreML on macOS as [CORE_ML], but compiled to an ML Program instead of a neural network, which computes in
      * 32 bit floats where [CORE_ML] can use 16 bit floats on the Neural Engine; it needs explicit `pads` on `MaxPool`
      */
-    CORE_ML_PROGRAM
+    CORE_ML_PROGRAM,
+
+    /** as [CORE_ML_PROGRAM], but on the CPU and the GPU only, never the Neural Engine */
+    CORE_ML_PROGRAM_GPU
 }
 
 /**
@@ -56,6 +59,8 @@ class OnnxModel(path: String, executionProvider: ExecutionProvider = ExecutionPr
             ExecutionProvider.CPU -> {}
             ExecutionProvider.CORE_ML -> options.addCoreML()
             ExecutionProvider.CORE_ML_PROGRAM -> options.addCoreML(EnumSet.of(CoreMLFlags.CREATE_MLPROGRAM))
+            ExecutionProvider.CORE_ML_PROGRAM_GPU ->
+                options.addCoreML(EnumSet.of(CoreMLFlags.CREATE_MLPROGRAM, CoreMLFlags.CPU_AND_GPU))
         }
         environment.createSession(path, options)
     }

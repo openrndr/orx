@@ -9,7 +9,7 @@ class TestOnnxModel {
     @Test
     fun `a model adds one to its inputs, on the CPU and with CoreML, as a neural network and as an ML Program`() {
         val providers = listOf(ExecutionProvider.CPU) +
-            if (System.getProperty("os.name").startsWith("Mac")) listOf(ExecutionProvider.CORE_ML, ExecutionProvider.CORE_ML_PROGRAM) else emptyList()
+            if (System.getProperty("os.name").startsWith("Mac")) listOf(ExecutionProvider.CORE_ML, ExecutionProvider.CORE_ML_PROGRAM, ExecutionProvider.CORE_ML_PROGRAM_GPU) else emptyList()
         for (provider in providers) {
             OnnxModel("test-data/add_one.onnx", provider).use { model ->
                 assertEquals(listOf("input"), model.inputNames)
