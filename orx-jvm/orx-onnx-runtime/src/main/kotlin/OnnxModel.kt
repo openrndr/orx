@@ -4,8 +4,10 @@ import ai.onnxruntime.OnnxTensor
 import ai.onnxruntime.OrtEnvironment
 import ai.onnxruntime.OrtSession
 import ai.onnxruntime.TensorInfo
+import ai.onnxruntime.providers.CoreMLFlags
 import java.io.File
 import java.nio.FloatBuffer
+import java.util.EnumSet
 
 /**
  * A tensor of 32 bit floats: its [values] in row-major order and its [shape]
@@ -31,7 +33,13 @@ enum class ExecutionProvider {
     CPU,
 
     /** with CoreML on macOS, on the GPU or the Neural Engine where it can, the CPU where it cannot */
-    CORE_ML
+    CORE_ML,
+
+    /**
+     * with CoreML on macOS as [CORE_ML], but compiled to an ML Program instead of a neural network, which computes in
+     * 32 bit floats where [CORE_ML] can use 16 bit floats on the Neural Engine; it needs explicit `pads` on `MaxPool`
+     */
+    CORE_ML_PROGRAM
 }
 
 /**
@@ -44,7 +52,11 @@ class OnnxModel(path: String, executionProvider: ExecutionProvider = ExecutionPr
     private val session = run {
         require(File(path).exists()) { "no model at '$path'" }
         val options = OrtSession.SessionOptions()
-        if (executionProvider == ExecutionProvider.CORE_ML) options.addCoreML()
+        when (executionProvider) {
+            ExecutionProvider.CPU -> {}
+            ExecutionProvider.CORE_ML -> options.addCoreML()
+            ExecutionProvider.CORE_ML_PROGRAM -> options.addCoreML(EnumSet.of(CoreMLFlags.CREATE_MLPROGRAM))
+        }
         environment.createSession(path, options)
     }
 
