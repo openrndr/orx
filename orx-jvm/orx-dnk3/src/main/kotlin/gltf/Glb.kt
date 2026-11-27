@@ -8,7 +8,7 @@ import java.nio.ByteOrder
 
 fun loadGltfFromGlbFile(file: File): GltfFile {
     val channel = RandomAccessFile(file, "r").channel
-    val headerBuffer = ByteBuffer.allocate(12).order(ByteOrder.nativeOrder())
+    val headerBuffer = ByteBuffer.allocate(12).order(ByteOrder.LITTLE_ENDIAN)
 
     headerBuffer.rewind()
     channel.read(headerBuffer)
@@ -19,7 +19,7 @@ fun loadGltfFromGlbFile(file: File): GltfFile {
     val length = headerBuffer.int
 
     fun readChunk(): ByteBuffer {
-        val chunkHeader = ByteBuffer.allocate(8).order(ByteOrder.nativeOrder())
+        val chunkHeader = ByteBuffer.allocate(8).order(ByteOrder.LITTLE_ENDIAN)
         channel.read(chunkHeader)
         chunkHeader.rewind()
         val chunkLength = chunkHeader.int
@@ -28,7 +28,7 @@ fun loadGltfFromGlbFile(file: File): GltfFile {
                 if (chunkType == 0x004E4942) ByteBuffer.allocateDirect(chunkLength) else ByteBuffer.allocate(chunkLength)
         (chunkBuffer as ByteBuffer)
         channel.read(chunkBuffer)
-        chunkBuffer.order(ByteOrder.nativeOrder())
+        chunkBuffer.order(ByteOrder.LITTLE_ENDIAN)
         return chunkBuffer
     }
 
