@@ -76,8 +76,7 @@ data class GltfPrimitive(
                 else -> error("unsupported index type: ${accessor.componentType}")
             }
             val bufferView = gltfFile.bufferViews[accessor.bufferView]
-            val buffer = gltfFile.buffers[bufferView.buffer]
-            val contents = buffer.contents(gltfFile)
+            val contents = gltfFile.buffers[bufferView.buffer].contents(gltfFile)
             (contents as Buffer).limit(contents.capacity())
             (contents as Buffer).position((bufferView.byteOffset ?: 0) + (accessor.byteOffset))
             (contents as Buffer).limit(
@@ -104,7 +103,7 @@ data class GltfPrimitive(
         class Uint8ToUint32Convertor : Convertor() {
             override fun convert(buffer: ByteBuffer, offset: Int, size: Int, writer: BufferWriter) {
                 for (i in 0 until 4) {
-                    val ui = buffer.get(offset).toInt()
+                    val ui = buffer.get(offset + i).toInt() and 0xff
                     writer.write(ui)
                 }
             }
@@ -113,8 +112,27 @@ data class GltfPrimitive(
         class Uint16ToUint32Convertor : Convertor() {
             override fun convert(buffer: ByteBuffer, offset: Int, size: Int, writer: BufferWriter) {
                 for (i in 0 until 4) {
-                    val ui = buffer.getShort(offset).toInt()
+                    val ui = buffer.getShort(offset + 2 * i).toInt() and 0xffff
                     writer.write(ui)
+                }
+            }
+        }
+
+        /** integer components of a normalized accessor to floats in [0, 1] or [-1, 1], padded with [padFloats] zeros */
+        class NormalizedConvertor(val componentType: Int, val components: Int, val padFloats: Int) : Convertor() {
+            override fun convert(buffer: ByteBuffer, offset: Int, size: Int, writer: BufferWriter) {
+                for (i in 0 until components) {
+                    val value = when (componentType) {
+                        GLTF_UNSIGNED_BYTE -> (buffer.get(offset + i).toInt() and 0xff) / 255.0f
+                        GLTF_BYTE -> max(buffer.get(offset + i) / 127.0f, -1.0f)
+                        GLTF_UNSIGNED_SHORT -> (buffer.getShort(offset + 2 * i).toInt() and 0xffff) / 65535.0f
+                        GLTF_SHORT -> max(buffer.getShort(offset + 2 * i) / 32767.0f, -1.0f)
+                        else -> error("unsupported normalized component type $componentType")
+                    }
+                    writer.write(value)
+                }
+                for (i in 0 until padFloats) {
+                    writer.write(0.0f)
                 }
             }
         }
@@ -126,6 +144,13 @@ data class GltfPrimitive(
                     writer.write(0.0f)
                 }
             }
+        }
+
+        /** a convertor of the float or normalized integer components of [accessor], padded with [padFloats] zeros */
+        fun floatConvertor(accessor: GltfAccessor, components: Int, padFloats: Int): Convertor = when {
+            accessor.componentType == GLTF_FLOAT -> CopyPadConvertor(padFloats)
+            accessor.normalized -> NormalizedConvertor(accessor.componentType, components, padFloats)
+            else -> error("not supported ${accessor.type} / ${accessor.componentType}, not normalized")
         }
 
 
@@ -166,7 +191,7 @@ data class GltfPrimitive(
                         textureCoordinate(4, 0)
                         //paddingFloat(4 - dimensions)
                         accessors.add(accessor)
-                        convertors.add(CopyPadConvertor(4 - dimensions))
+                        convertors.add(floatConvertor(accessor, dimensions, 4 - dimensions))
                     }
 
                     "JOINTS_0" -> {
@@ -182,13 +207,10 @@ data class GltfPrimitive(
                     }
 
                     "WEIGHTS_0" -> {
-                        val type = when (Pair(accessor.type, accessor.componentType)) {
-                            Pair("VEC4", GLTF_FLOAT) -> VertexElementType.VECTOR4_FLOAT32
-                            else -> error("not supported ${accessor.type} / ${accessor.componentType}")
-                        }
-                        attribute("weights", type)
+                        require(accessor.type == "VEC4") { "not supported ${accessor.type} / ${accessor.componentType}" }
+                        attribute("weights", VertexElementType.VECTOR4_FLOAT32)
                         accessors.add(accessor)
-                        convertors.add(CopyConvertor())
+                        convertors.add(floatConvertor(accessor, 4, 0))
                     }
                 }
             }
@@ -307,23 +329,28 @@ data class GltfBufferView(
 
 @Serializable
 data class GltfBuffer(val byteLength: Int, val uri: String? = null) {
-    fun contents(gltfFile: GltfFile): ByteBuffer = if (uri != null) {
+    /**
+     * the contents of the buffer, little-endian as glTF stores them, read once per [gltfFile]; every call returns its
+     * own view, of which the position and the limit can be changed freely
+     */
+    fun contents(gltfFile: GltfFile): ByteBuffer =
+        gltfFile.bufferContents.getOrPut(this) { read(gltfFile) }.duplicate().order(ByteOrder.LITTLE_ENDIAN)
+
+    private fun read(gltfFile: GltfFile): ByteBuffer = if (uri != null) {
         if (uri.startsWith("data:")) {
             val base64 = uri.substring(uri.indexOf(",") + 1)
             val decoded = Base64.getDecoder().decode(base64)
             val buffer = ByteBuffer.allocateDirect(decoded.size)
-            buffer.order(ByteOrder.nativeOrder())
             buffer.put(decoded)
             buffer.rewind()
             buffer
         } else {
-            val raf = RandomAccessFile(File(gltfFile.file.parentFile, uri), "r")
-            val buffer = ByteBuffer.allocateDirect(byteLength)
-            buffer.order(ByteOrder.nativeOrder())
-            buffer.rewind()
-            raf.channel.read(buffer)
-            buffer.rewind()
-            buffer
+            RandomAccessFile(File(gltfFile.file.parentFile, uri), "r").use { raf ->
+                val buffer = ByteBuffer.allocateDirect(byteLength)
+                raf.channel.read(buffer)
+                buffer.rewind()
+                buffer
+            }
         }
     } else {
         gltfFile.bufferBuffer ?: error("no embedded buffer from glb")
@@ -342,6 +369,7 @@ data class GltfAccessor(
     val bufferView: Int,
     val byteOffset: Int = 0,
     val componentType: Int,
+    val normalized: Boolean = false,
     val count: Int,
     val max: DoubleArray? = null,
     val min: DoubleArray? = null,
@@ -433,6 +461,10 @@ class GltfFile(
 
     @Transient
     var bufferBuffer: ByteBuffer? = null
+
+    /** the contents of the buffers, by buffer, read once, see [GltfBuffer.contents] */
+    @Transient
+    internal val bufferContents = IdentityHashMap<GltfBuffer, ByteBuffer>()
 }
 
 fun loadGltfFromFile(file: File): GltfFile = when (file.extension) {
