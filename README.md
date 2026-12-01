@@ -26,6 +26,7 @@ To make use of these extensions clone the [OPENRNDR template](https://github.com
 | [`orx-composition`](orx-composition/) | Create, inspect, and modify vector-based designs. |
 | [`orx-compositor`](orx-compositor/) | Make composite (layered) images using blend modes and filters. |
 | [`orx-delegate-magic`](orx-delegate-magic/) | Magical property delegators for tracking variable change or interpolate towards the value of a variable. |
+| [`orx-depth-camera`](orx-depth-camera/) | Device-independent API for depth cameras. |
 | [`orx-easing`](orx-easing/) | Easing functions for smooth animation or non-linear interpolation. |
 | [`orx-envelopes`](orx-envelopes/) | ADSR (Attack, Decay, Sustain, Release) envelopes and tools. |
 | [`orx-expression-evaluator`](orx-expression-evaluator/) | Evaluate strings containing mathematical expressions, of numbers or, in typed expressions, of numbers, strings, vectors, colors and more. |
@@ -82,7 +83,7 @@ To make use of these extensions clone the [OPENRNDR template](https://github.com
 | [`orx-git-archiver-gradle`](orx-jvm/orx-git-archiver-gradle/) | A Gradle plugin that turns a git history and a `screenshots` directory into a Markdown file. Works in combination with [orx-git-archiver](../orx-git-archiver). |
 | [`orx-gui`](orx-jvm/orx-gui/) | Automatic UI (sliders, buttons, etc.) generated from annotated classes and properties. Uses `orx-panel` and `orx-parameters`. |
 | [`orx-keyframer`](orx-jvm/orx-keyframer/) | Create animated timelines by specifying properties and times in keyframes, then play it back at any speed (even backwards) automatically interpolating properties. Save, load, use mathematical expressions and callbacks. Powerful and highly reusable. |
-| [`orx-kinect-v1`](orx-jvm/orx-kinect-v1/) | Kinect V1 RGB and depth camera support. |
+| [`orx-kinect-v1`](orx-jvm/orx-kinect-v1/) | Kinect V1 depth camera support. |
 | [`orx-kotlin-parser`](orx-jvm/orx-kotlin-parser/) | Parse .kt (Kotlin) files and process the nodes found in their source code. |
 | [`orx-midi`](orx-jvm/orx-midi/) | MIDI support for keyboards and controllers. Send and receive note and control change events. Bind inputs to variables. |
 | [`orx-minim`](orx-jvm/orx-minim/) | Sound synthesis and analysis via the [Minim](https://code.compartmental.net/tools/minim/) sound library. |
