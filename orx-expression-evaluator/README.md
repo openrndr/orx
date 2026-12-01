@@ -364,7 +364,7 @@ your expressions don't need to change. Your code does:
 
 Demonstrates the use of `evaluateExpression` to process strings containing mathematical expressions.
 
-In this demo, expressions are evaluated on every animation frame. Notice how the `t`, `width`,
+In this demo, three expressions are evaluated on every animation frame. Notice how the `t`, `width`,
 and `height` values are passed to the evaluator, allowing these variables to be used directly
 within the expressions.
 
@@ -402,3 +402,145 @@ Therefore, we wrap it in a try/catch to keep the program running even while the 
 ![DemoExpressionEvaluator03Kt](https://raw.githubusercontent.com/openrndr/orx/media/orx-expression-evaluator/images/DemoExpressionEvaluator03Kt.webp)
 
 [source code](src/jvmDemo/kotlin/DemoExpressionEvaluator03.kt)
+
+### DemoExpressionEvaluator04
+
+Demonstrates the use of the typed evaluator.
+
+`compileFunction2OrNull` is used to compile a function that takes 2 arguments: `p: Vector2` containing the
+normalized position, and `t: Double` representing the current time in seconds. The compiled function
+returns an `ColorRGBa` value for that position and time.
+
+Unlike the untyped evaluator, the typed evaluator works with vectors and colors.
+
+[watchingProperty] recompiles the expression only when its text changes. If the text can't be compiled,
+the function is null and a default `GRAY` color is used.
+
+![DemoExpressionEvaluator04Kt](https://raw.githubusercontent.com/openrndr/orx/media/orx-expression-evaluator/images/DemoExpressionEvaluator04Kt.webp)
+
+[source code](src/jvmDemo/kotlin/DemoExpressionEvaluator04.kt)
+
+### DemoExpressionEvaluator05
+
+Demonstrates how the expression evaluator can be used to generate a list of Vector2
+
+In DemoExpressionEvaluator03 a Kotlin loop calls one expression for `x` and one for `y`.
+Here the expression makes the list itself: `(0 until 200)` is the list of numbers,
+and `.map { }` gives a `vec2` for each one, named `it` in the lambda.
+
+Try `.filter { it % 5 == 0 }` before the `.map`, or `(0..100 step 5)`.
+
+![DemoExpressionEvaluator05Kt](https://raw.githubusercontent.com/openrndr/orx/media/orx-expression-evaluator/images/DemoExpressionEvaluator05Kt.webp)
+
+[source code](src/jvmDemo/kotlin/DemoExpressionEvaluator05.kt)
+
+### DemoExpressionEvaluator06
+
+Demonstrates using conditions in typed expressions.
+
+There are no actual booleans in the expressions:
+comparisons like `mod(p.y, 100) > 80` evaluate to `1.0` when true and `0.0` otherwise.
+`condition ? a : b` picks `a` for a condition that is not 0.
+`&&`, `||` and `!` combine conditions.
+
+The program creates a `List<Vector2>` with 1500 random locations.
+Two user-editable functions are used to convert a 2D position and a time in seconds:
+into `ColorRGBa` instances (the first one) and into `Double` values representing radii
+(the second one).
+
+On every animation frame those two functions are called for each of the 1500 locations
+to choose the color and the radius of a circle.
+
+![DemoExpressionEvaluator06Kt](https://raw.githubusercontent.com/openrndr/orx/media/orx-expression-evaluator/images/DemoExpressionEvaluator06Kt.webp)
+
+[source code](src/jvmDemo/kotlin/DemoExpressionEvaluator06.kt)
+
+### DemoExpressionEvaluator07
+
+A demonstration of using an expression evaluator with math to displace 3D points using
+`translate`, `rotate`, matrix multiplication, `.div` and `.xyz1`.
+
+A 3D wireframe cube is transformed and projected by a typed expression, the way a vertex shader does it.
+
+In the expression, `p` is a corner of the cube, a `vec3` with every component -1 or 1.
+`p.xyz1` makes it a point in homogeneous coordinates, `vec4(p, 1)`, so that it can be multiplied by matrices
+like `rotate(axis, degrees)`, `translate(v)` and `projection`, a perspective matrix passed in as a constant.
+`.div` divides x, y and z by w, which gives the position on screen, from -1 to 1.
+
+For some funky distortions, try replacing the `0` values inside `rotate` by `p.x` or `p.y`.
+
+![DemoExpressionEvaluator07Kt](https://raw.githubusercontent.com/openrndr/orx/media/orx-expression-evaluator/images/DemoExpressionEvaluator07Kt.webp)
+
+[source code](src/jvmDemo/kotlin/DemoExpressionEvaluator07.kt)
+
+### DemoExpressionEvaluator08
+
+Demonstrates how to use custom object instances ([Particle]) in a typed expression.
+
+The program allows calculating the radius and color for rendering each particle
+based on its position, velocity or mass. For example, one could easily make faster particles
+smaller, or brighter.
+
+In the typed expressions, `it` stands for a [Particle], and the `properties` function
+of [TypedFunctionExtensions] gives its `it.position`, `it.velocity` and `it.mass`, or null unrecognized names.
+
+![DemoExpressionEvaluator08Kt](https://raw.githubusercontent.com/openrndr/orx/media/orx-expression-evaluator/images/DemoExpressionEvaluator08Kt.webp)
+
+[source code](src/jvmDemo/kotlin/DemoExpressionEvaluator08.kt)
+
+### DemoExpressionEvaluator09
+
+Marks the mistakes in an expression as you type, the way a code editor does.
+
+[checkExpression] finds every problem without evaluating the expression: syntax errors, unknown names and
+functions called with the wrong number of arguments. Each problem has a message and the positions in the text where
+it starts and ends, which this demo underlines in red.
+
+Only `t` and `amp` are known values here.
+
+The expression starts with two mistakes. Play with it to see the resulting problems or values in real time.
+
+Note: orx-panel makes use of this and even provides syntax highlighting via `expressionArea`.
+Find a demo at https://github.com/openrndr/orx/tree/master/orx-jvm/orx-panel#demoexpressionarea01
+
+![DemoExpressionEvaluator09Kt](https://raw.githubusercontent.com/openrndr/orx/media/orx-expression-evaluator/images/DemoExpressionEvaluator09Kt.webp)
+
+[source code](src/jvmDemo/kotlin/DemoExpressionEvaluator09.kt)
+
+### DemoExpressionEvaluator10
+
+Demonstrates creating two untyped expressions that take `x`, `y` and `t` each.
+
+The first expression calculates an angle based on the three inputs. The second one, a length.
+
+The expressions are used over 1000 times on each animation frame to draw a field of short oriented lines.
+
+[watchingExpression3] compiles each expression to a function when its text changes,
+so that calling it is cheap. Evaluating the text on every call, as in
+DemoExpressionEvaluator01, would be much slower.
+
+`width` and `height` are constants, and `length(x, y)` is a built-in function.
+
+![DemoExpressionEvaluator10Kt](https://raw.githubusercontent.com/openrndr/orx/media/orx-expression-evaluator/images/DemoExpressionEvaluator10Kt.webp)
+
+[source code](src/jvmDemo/kotlin/DemoExpressionEvaluator10.kt)
+
+### DemoExpressionEvaluator11
+
+The program draws a number of circles across the screen. The vertical position is determined by the editable `y`
+expression, and the size of the circles by the `radius` expression. Those expressions make use of `wave` and `snap`
+(custom functions) to calculate a Double value.
+
+This demo shows how to declare such custom functions by using [FunctionExtensions]:
+- `wave(x)`, a sine wave with a period of 1.0
+- `snap(x, size)`, which rounds `x` down to a multiple of `size`.
+
+Note how `functions1` is used for functions that take one argument, and `functions2` for those taking two.
+
+This demo also shows how to declare small live-editable programs:
+See how the `radius` expression inside `settings` makes use of
+`fun` to declare a function and `val` value for the statements after it. The last statement gives the result.
+
+![DemoExpressionEvaluator11Kt](https://raw.githubusercontent.com/openrndr/orx/media/orx-expression-evaluator/images/DemoExpressionEvaluator11Kt.webp)
+
+[source code](src/jvmDemo/kotlin/DemoExpressionEvaluator11.kt)
