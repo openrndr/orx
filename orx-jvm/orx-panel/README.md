@@ -46,54 +46,123 @@ the color transparent.
 `white-space: nowrap`, `text-overflow: ellipsis` and `text-decoration`. Elements can have several animations, which
 can be paused with `animation-play-state`; transitions move colors, numbers, lengths, transforms and shadows, and
 `box-shadow` can be `inset`. Transformed elements are hovered and clicked where they are drawn, and clip their content
-by their shape. `virtualList(items, rowHeight) { item, index -> … }` scrolls long lists, it builds only the rows in view.
+by their shape.
 
 ## Components
 
+Components are added in `layout { }` by functions of the same names. Most take CSS classes as their first arguments,
+like `button("primary") { … }`.
+
+### Text and structure
+
+- `div { }`: a box for other elements, laid out by its style. `h1 { "Title" }`, `h2`, `h3`, `p { "text" }` and
+  `label { "text" }`: text.
 - `richText { span { "plain " }; span("strong") { "bold" }; span("link") { "a link" } }`: a paragraph of spans in
   their own styles that wrap together; clicks on a span trigger its mouse events.
-- `treeView(roots, childrenOf, label)`: a tree that expands and collapses with the pointer and the keyboard, with
-  `events.selected`, `events.activated` and `events.toggled`.
-- `dataTable(rows, columns)`: a table with a header that sorts by its columns and resizes them, and rows that select.
+- `canvas { draw { drawer -> … } }`: an element that draws with the OPENRNDR drawer, in its own coordinates.
+- `viewBox(program) { … }`: a view box of orx-view-box, a program of its own that draws in the element.
+- `watchListDiv(watchList = items) { item -> … }`, `watchObjectDiv(watchObject = state) { … }` and
+  `watchPropertyDiv(watchProperty = ::value) { … }`: a div whose content is built again when the list, the object or
+  the property changes.
+
+### Layout and containers
+
+- `tabs { tab("General") { … }; tab("Advanced") { … } }`: pages that show one at a time, chosen by their tabs, with
+  `selected` and `changed`.
 - `splitPane { first { … }; second { … } }`: two panes with a splitter between them, `vertical = true` above each
   other.
-- `controlManager.dialog { … }`: a modal dialog that keeps the keyboard focus, closed by escape, a click outside it, or
-  `close()`; `controlManager.toast("Saved")`: a notification that goes away by itself.
 - `dock { panel("Scene") { … }; panel("Layers", DockZone.RIGHT) { … } }`: panels in groups of tabs and in splits.
   Dragging a tab onto another group docks the panel there, in the middle as a tab or at a side next to the group; a
   double click on a tab, or a drag out of the window, takes the panel into a window of its own, and closing that window
   docks it again.
-- `menuBar { menu("File") { item("Save", "mod+s") { … }; separator(); submenu("Export") { … } } }`: menus with
-  submenus and shortcuts. Their items are also commands: `controlManager.commands.add("Name", "mod+shift+n") { … }`
-  adds more, and cmd/ctrl+K opens the command palette, which finds commands by fuzzy search. The GUI of orx-gui adds
-  its actions and a command to go to each of its compartments.
-- `timeline { track("x", ::x, 0.0..1.0) }`: tracks of keyframes that set the properties they are bound to as the
-  playhead moves; the ruler scrubs, keyframes drag, a double click adds one, delete removes it, space plays.
-- `knob { }`, `rangeSlider { }`, and sliders with `logarithmic = true` and `ticks`/`snapToTicks`. Number fields and
-  sliders take arithmetic when a value is typed: `2*pi`, `_ + 1` for the value plus one, `50%` of the range.
-- `curveEditor { }`: the cubic Bézier curve of a CSS timing function; `gradientEditor { }`: the stops of a gradient,
-  dragged, added by a double click and removed by dragging them off, interpolated in sRGB, linear RGB or OKLab.
+- `slideOut(x, y, width, height) { … }`: a panel that slides out of its parent at a position relative to it, like the
+  lists of dropdown buttons.
 
-- `nodeEditor { add(GraphNode("blur", inputs, outputs), position); connect(a, 0, b, 0) }`: nodes with ports that are
-  wired by dragging from an output to an input, moved, selected with a box and removed with delete; the wheel zooms,
-  the middle button or alt pans.
+### Lists, trees and tables
+
+- `virtualList(items, rowHeight) { item, index -> … }`: a list that scrolls and builds only the rows in view, so it
+  can be long.
+- `treeView(roots, childrenOf, label)`: a tree that expands and collapses with the pointer and the keyboard, with
+  `events.selected`, `events.activated` and `events.toggled`.
+- `dataTable(rows, columns)`: a table with a header that sorts by its columns and resizes them, and rows that select.
+
+### Buttons and values
+
+- `button(label = "Save") { clicked { … } }`: a button; `toggle { label = "Loop" }`: a switch, `:checked` when on.
+- `dropdownButton(label = "Blend") { item { label = "Add" }; item { label = "Multiply" } }`: a button that opens a list
+  of items to choose from; `bind(::mode, labels)` binds it to an enum property.
+- `slider { label = "Radius"; range = Range(0.0, 100.0) }`: a slider, also with `logarithmic = true` and
+  `ticks`/`snapToTicks`; `rangeSlider { }`: the two ends of a range; `knob { }`: a value set by turning a knob.
+- `numberField { step = 0.1 }`: a number that changes by dragging it left and right, ten times finer with shift, or by
+  typing after a double click or enter. Number fields and sliders take arithmetic when a value is typed: `2*pi`,
+  `_ + 1` for the value plus one, `50%` of the range.
+- `xyPad { minX = -1.0; maxX = 1.0 }`: a `Vector2` set by dragging a point in a square, or with the arrow keys.
+- `sequenceEditor { range = -1.0..1.0 }`: a list of values as bars that are dragged up and down; a click between the
+  bars adds a value, ctrl and a click removes one. `slidersVector2 { }`, `slidersVector3 { }` and `slidersVector4 { }`:
+  the components of a vector as such bars.
+
+### Text input
+
+- `textfield { label = "Name" }`: a line of text with a label.
+- `textInput { completer = … }`: a line of text; enter fires `events.submitted`. A `completer` completes the word at
+  the caret from a list under it, and `marks` color and underline parts of the text.
 - `textArea { highlighter = Highlighters.glsl }`: multi-line text with a selection, words, indentation, the clipboard,
   scrolling and line numbers, in the colors of a highlighter, and `marks` that underline parts of the text with their
   messages as tooltips.
 - `expressionArea { check = { checkTypedExpression(it, setOf("t")) } }`: a text area for the expressions and programs
-  of orx-expression-evaluator, typed or not, which colors their tokens, marks the problems that
-  `check` finds while typing, and those of an evaluation with `report(exception)`.
+  of orx-expression-evaluator, typed or not, which colors their tokens, marks the problems that `check` finds while
+  typing, and those of an evaluation with `report(exception)`.
+- `console { }`: a log of lines over an input for commands, with a history that up and down go through, completion,
+  marks of the problems in a command while it is typed, and errors shown under their spans in the log.
+
+### Color
+
 - `colorEditor { }`: a wheel of the hues and chromas of OKLCH, sliders of lightness, chroma, hue and alpha, a field
   that takes any CSS color, swatches that the editors share, and `controlManager.pickColor { }`, a pipette that picks a
   color from the window.
-- `plot { watch("frame ms") { … } }`, `histogram { }` and `scope { }`: live graphs of values, distributions and
-  waveforms.
+- `colorpicker { }`: a field of HSV colors, hue across and value down, the saturation changed by the wheel;
+  `colorpickerButton { }`: a button that opens a color picker.
+- `gradientEditor { }`: the stops of a gradient, dragged, added by a double click and removed by dragging them off,
+  interpolated in sRGB, linear RGB or OKLab.
 
+### Curves and time
+
+- `curveEditor { }`: the cubic Bézier curve of a CSS timing function.
 - `fcurveEditor { value = curve }`: edits an `FCurve` of orx-fcurve, also long and complex ones. It zooms horizontally
   with the wheel and vertically with shift and the wheel; its tools select and move keys and their Bézier handles,
   cut the curve, break it into jumps and join them, and sculpt it under a brush of a radius with grab, smooth, flatten
-  and noise, and simplify the selection by fitting it again with fewer Bézier segments. Sculpting only moves values and fits the curve again with the distortion of orx-shapes, so the curve stays
-  a function of time, and smoothing keeps the jumps.
+  and noise, and simplify the selection by fitting it again with fewer Bézier segments. Sculpting only moves values
+  and fits the curve again with the distortion of orx-shapes, so the curve stays a function of time, and smoothing
+  keeps the jumps.
+- `envelopeEditor { }`: an envelope of points: a click adds a point, ctrl and a click removes one, dragging moves
+  one, with shift only up and down; `envelopeButton { }`: a button that opens an envelope editor.
+- `timeline { track("x", ::x, 0.0..1.0) }`: tracks of keyframes that set the properties they are bound to as the
+  playhead moves; the ruler scrubs, keyframes drag, a double click adds one, delete removes it, space plays.
+- `clipTimeline { value = … }`: clips on tracks, like the scenes of a sequencer, that are moved, trimmed, faded in and
+  out, cut with a razor, copied and pasted, and snapped to each other and to the playhead.
+
+### Graphs and plots
+
+- `nodeEditor { add(GraphNode("blur", inputs, outputs), position); connect(a, 0, b, 0) }`: nodes with ports that are
+  wired by dragging from an output to an input, moved, selected with a box and removed with delete; the wheel zooms,
+  the middle button or alt pans.
+- `plot { watch("frame ms") { … } }`, `histogram { }` and `scope { }`: live graphs of values, distributions and
+  waveforms.
+
+### Menus, dialogs and overlays
+
+- `menuBar { menu("File") { item("Save", "mod+s") { … }; separator(); submenu("Export") { … } } }`: menus with
+  submenus and shortcuts. Their items are also commands: `controlManager.commands.add("Name", "mod+shift+n") { … }`
+  adds more, and cmd/ctrl+K, or `controlManager.commandPalette()`, opens the command palette, which finds commands by
+  fuzzy search. The GUI of orx-gui adds its actions and a command to go to each of its compartments.
+- `contextMenu { item("Copy", "mod+c") { … }; separator(); submenu("Paste as") { … } }`: the menu that opens when an
+  element is clicked with the right button.
+- `controlManager.dialog { … }`: a modal dialog that keeps the keyboard focus, closed by escape, a click outside it, or
+  `close()`; `controlManager.toast("Saved")`: a notification that goes away by itself.
+- `controlManager.confirm("Delete the layer?", destructive = true) { confirmed -> … }`: a dialog that asks to confirm
+  an action; in a coroutine, `if (controlManager.confirm("Delete the layer?")) …` waits for the answer.
+- `controlManager.popover(element) { … }`: a box next to an element, a point or an area of the window, which it
+  follows, on the side where it fits; it is not modal and closes with escape or a press outside it.
 
 Knobs, range sliders, number fields, the editors, color editors, text areas and timelines `bind(::property)` both ways:
 a change in the control sets the property, and a change of the property, by anything, shows in the control.
