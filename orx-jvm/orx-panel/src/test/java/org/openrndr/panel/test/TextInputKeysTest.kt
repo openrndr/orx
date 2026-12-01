@@ -2,7 +2,9 @@ package org.openrndr.panel.test
 
 import org.openrndr.CharacterEvent
 import org.openrndr.KEY_ARROW_LEFT
+import org.openrndr.KEY_ARROW_RIGHT
 import org.openrndr.KEY_BACKSPACE
+import org.openrndr.KEY_DELETE
 import org.openrndr.KEY_HOME
 import org.openrndr.KeyModifier
 import org.openrndr.panel.elements.TextInput
@@ -31,6 +33,29 @@ class TextInputKeysTest : PanelTestFixture() {
         assertEquals("one X", input.selectedText)
         cm.key(KEY_BACKSPACE)
         assertEquals("", input.value)
+    }
+
+    @Test
+    fun `held keys repeat moving the caret and deleting`() {
+        lateinit var field: Textfield
+        val cm = panel { layout { field = textfield { label = "name" } } }
+        val input: TextInput = field.textInput
+        input.value = "one two"
+        cm.keyboardInput.target = input
+        cm.key(KEY_ARROW_LEFT)
+        cm.repeat(KEY_ARROW_LEFT)
+        cm.repeat(KEY_ARROW_LEFT)
+        assertEquals(4, input.caret)
+        cm.repeat(KEY_BACKSPACE)
+        cm.repeat(KEY_BACKSPACE)
+        assertEquals("ontwo", input.value)
+        cm.repeat(KEY_DELETE)
+        assertEquals("onwo", input.value)
+        cm.repeat(KEY_ARROW_RIGHT, KeyModifier.SHIFT)
+        assertEquals("w", input.selectedText)
+        // other keys do not repeat
+        cm.repeat(KEY_HOME)
+        assertEquals("w", input.selectedText)
     }
 
     @Test

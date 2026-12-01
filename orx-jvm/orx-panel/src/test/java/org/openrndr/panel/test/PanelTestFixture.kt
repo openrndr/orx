@@ -43,6 +43,11 @@ abstract class PanelTestFixture : AbstractApplicationTestFixture() {
         keyboardInput.press(KeyEvent(KeyEventType.KEY_DOWN, key, name, modifiers.toSet()))
     }
 
+    /** a repeat of [key] with [modifiers] while it is held, for the element with the keyboard focus */
+    fun ControlManager.repeat(key: Int, vararg modifiers: KeyModifier, name: String = "") {
+        keyboardInput.repeat(KeyEvent(KeyEventType.KEY_REPEAT, key, name, modifiers.toSet()))
+    }
+
     /** a press of [button] at [position] */
     fun ControlManager.press(position: Vector2, button: MouseButton = MouseButton.LEFT, vararg modifiers: KeyModifier) {
         mouseInput.press(MouseEvent(position, Vector2.ZERO, Vector2.ZERO, MouseEventType.BUTTON_DOWN, button, modifiers.toSet()))

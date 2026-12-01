@@ -253,6 +253,35 @@ class TextInput : Element(ElementType("text-input")) {
         }
     }
 
+    /**
+     * The keys that are pressed and repeat while held: left and right move the caret, by a word with ctrl or super,
+     * and extend the selection with shift; delete and backspace delete the selection, or the character next to the caret
+     *
+     * @return `true` when [e] is one of these keys
+     */
+    private fun moveOrDelete(e: KeyEvent): Boolean {
+        when (e.key) {
+            KEY_ARROW_LEFT, KEY_ARROW_RIGHT -> {
+                moveSelectionEnd(
+                    if (e.key == KEY_ARROW_LEFT) -1 else 1,
+                    KeyModifier.CTRL in e.modifiers || KeyModifier.SUPER in e.modifiers
+                )
+                if (KeyModifier.SHIFT !in e.modifiers) selectionStart = selectionEnd
+                // completions close when the caret moves
+                closeCompletions()
+            }
+
+            KEY_DELETE, KEY_BACKSPACE -> {
+                deleteChars(if (e.key == KEY_DELETE) 1 else -1)
+                // completions follow what is typed
+                updateCompletions(explicit = false)
+            }
+
+            else -> return false
+        }
+        return true
+    }
+
     //<editor-fold desc="completion">
     /** completes the word at the caret, see [Completer]; null completes nothing */
     var completer: Completer? = null
@@ -452,30 +481,21 @@ class TextInput : Element(ElementType("text-input")) {
                     if (KeyModifier.SHIFT !in it.modifiers) selectionStart = selectionEnd
                 }
 
-                KEY_ARROW_LEFT -> {
-                    moveSelectionEnd(
-                        -1, KeyModifier.CTRL in it.modifiers || KeyModifier.SUPER in it.modifiers
-                    )
-                    if (KeyModifier.SHIFT !in it.modifiers) selectionStart = selectionEnd
-                }
-
-                KEY_ARROW_RIGHT -> {
-                    moveSelectionEnd(
-                        1, KeyModifier.CTRL in it.modifiers || KeyModifier.SUPER in it.modifiers
-                    )
-                    if (KeyModifier.SHIFT !in it.modifiers) selectionStart = selectionEnd
-                }
-
-                KEY_DELETE -> deleteChars(1)
-                KEY_BACKSPACE -> deleteChars(-1)
+                else -> moveOrDelete(it)
             }
-            // completions follow what is typed, and close when the caret moves
-            when (it.key) {
-                KEY_DELETE, KEY_BACKSPACE -> updateCompletions(explicit = false)
-                KEY_HOME, KEY_END, KEY_ARROW_LEFT, KEY_ARROW_RIGHT -> closeCompletions()
-            }
+            // completions close when the caret moves
+            if (it.key == KEY_HOME || it.key == KEY_END) closeCompletions()
             requestRedraw()
             it.cancelPropagation()
+        }
+
+        // holding left, right, delete or backspace repeats them
+        keyboard.repeated.listen {
+            if (it.propagationCancelled) return@listen
+            if (moveOrDelete(it)) {
+                requestRedraw()
+                it.cancelPropagation()
+            }
         }
 
         keyboard.character.listen {
