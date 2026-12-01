@@ -10,7 +10,7 @@ import org.openrndr.panel.style.defaultStyles
 /**
  * Demonstrates the use of `evaluateExpression` to process strings containing mathematical expressions.
  *
- * In this demo, expressions are evaluated on every animation frame. Notice how the `t`, `width`,
+ * In this demo, three expressions are evaluated on every animation frame. Notice how the `t`, `width`,
  * and `height` values are passed to the evaluator, allowing these variables to be used directly
  * within the expressions.
  *
@@ -41,15 +41,17 @@ fun main() = application {
         extend {
             //gui.visible = mouse.position.x < 200.0
 
-            val expressionContext =
-                mapOf("t" to seconds, "width" to drawer.bounds.width, "height" to drawer.bounds.height)
+            val expressionContext = mapOf(
+                "t" to seconds,
+                "width" to drawer.bounds.width,
+                "height" to drawer.bounds.height
+            )
 
-            fun eval(expression: String): Double =
-                try {
-                    evaluateExpression(expression, expressionContext) ?: 0.0
-                } catch (e: Throwable) {
-                    0.0
-                }
+            fun eval(expression: String): Double = try {
+                evaluateExpression(expression, expressionContext) ?: 0.0
+            } catch (e: Throwable) {
+                0.0
+            }
 
             val x = eval(settings.xExpression)
             val y = eval(settings.yExpression)

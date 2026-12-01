@@ -43,8 +43,7 @@ fun main() = application {
             }
             try {
                 drawer.lineStrip(points)
-            } catch (_: Exception) {
-            }
+            } catch (_: Exception) { }
         }
     }
 }

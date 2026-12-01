@@ -17,7 +17,10 @@ fun main() = application {
         gui.compartmentsCollapsedByDefault = false
 
         // the constants used in our expressions
-        val constants = mutableMapOf("width" to drawer.width.toDouble(), "height" to drawer.height.toDouble())
+        val constants = mutableMapOf(
+            "width" to drawer.width.toDouble(),
+            "height" to drawer.height.toDouble()
+        )
 
         val settings = object {
             @TextParameter("x expression", order = 10)
