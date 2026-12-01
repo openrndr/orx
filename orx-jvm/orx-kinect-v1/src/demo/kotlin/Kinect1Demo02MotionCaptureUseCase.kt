@@ -1,5 +1,3 @@
-package org.openrndr.extra.kinect.v1.demo
-
 import org.openrndr.application
 import org.openrndr.draw.colorBuffer
 import org.openrndr.extra.depth.camera.DepthMeasurement
@@ -40,7 +38,7 @@ fun main() = application {
          * Note: the code specified in onFrameReceived  will be executed as soon as
          * possible, also when GPU is idle.
          *
-         * Also TurboColormap filter will be applied only after actual new frame
+         * Also, TurboColormap filter will be applied only after actual new frame
          * from kinect is received instead of being applied for each
          * program frame. Kinect has different refresh rate (30 fps) than usual
          * display.

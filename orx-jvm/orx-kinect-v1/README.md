@@ -8,18 +8,24 @@ If using Linux, add the [udev rules](https://github.com/OpenKinect/libfreenect/t
 
 ```kotlin
 fun main() = application {
-    configure {
-        fullscreen = Fullscreen.CURRENT_DISPLAY_MODE
+    configure { // default resolution of the Kinect v1 depth camera
+        width = 640
+        height = 480
     }
     program {
-        val kinects = getKinectsV1()
-        val kinect = kinects.startDevice()
-        kinect.depthCamera.enabled = true
-        kinect.depthCamera.mirror = true
-        extend(kinect)
+        val kinect = extend(Kinect1())
+        val device = kinect.openDevice()
+        device.depthCamera.flipH = true // to make a mirror
+        device.depthCamera.enabled = true
         extend {
-            drawer.image(kinect.depthCamera.currentFrame)
+            drawer.image(device.depthCamera.currentFrame)
         }
     }
 }
 ```
+
+The depth map is stored in the red channel only, so it is displayed in red tones.
+
+More examples, including color maps, multiple devices, raw depth processing and calibration with
+[orx-depth-camera-calibrator](../orx-depth-camera-calibrator), are in [src/demo/kotlin](src/demo/kotlin).
+These demos need a connected Kinect, so no screenshots are shown below.

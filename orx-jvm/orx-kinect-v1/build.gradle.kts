@@ -29,4 +29,8 @@ dependencies {
     implementation(sharedLibs.kotlin.coroutines)
     api(project(":orx-jvm:orx-kinect-common"))
     api(libs.libfreenect)
+    demoImplementation(project(":orx-jvm:orx-kinect-v1"))
+    demoImplementation(project(":orx-fx"))
+    demoImplementation(project(":orx-jvm:orx-gui"))
+    demoImplementation(project(":orx-jvm:orx-depth-camera-calibrator"))
 }

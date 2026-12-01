@@ -39,6 +39,7 @@ sourceSets.create("demo") {
     val skipDemos = setOf(
         "openrndr-demos",
         "orx-axidraw",
+        "orx-kinect-v1",
         "orx-kotlin-parser",
         "orx-midi",
         "orx-minim",

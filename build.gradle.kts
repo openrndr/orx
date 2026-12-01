@@ -68,7 +68,6 @@ val publishedProjects = listOf(
     ":orx-jvm:orx-keyframer",
     ":orx-jvm:orx-kinect-common",
     ":orx-jvm:orx-kinect-v1",
-    ":orx-jvm:orx-kinect-v1-demo",
     ":orx-jvm:orx-kotlin-parser",
     ":orx-jvm:orx-midi",
     ":orx-jvm:orx-minim",
