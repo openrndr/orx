@@ -4,7 +4,6 @@ kotlinLanguage = "2.4"
 kotlin = "2.4.21"
 jvmTarget = "25"
 openrndr = { require = "[0.5,0.6.0)" }
-kotest = "6.1.0"
 dokka = "2.3.0"
 nebulaRelease = "21.1.4"
 boofcv = "1.6.0"
@@ -14,15 +13,15 @@ gson = "2.15.0"
 antlr = "4.13.2"
 antlrKotlin = "1.0.14"
 minim = "2.2.2"
-netty = "4.2.20.Final"
+netty = "4.2.21.Final"
 rabbitcontrol = "0.3.39"
 zxing = "3.5.4"
-ktor = "3.6.1"
+ktor = "3.6.2"
 jgit = "7.8.1.202611041320-r"
 javaosc = "0.9"
 jsoup = "1.24.1"
 mockk = "1.14.12"
-processing = "4.5.7"
+processing = "4.5.8"
 nmcp = "1.6.2"
 okhttp = "5.5.1"
 
@@ -62,6 +61,5 @@ jsoup = { group = "org.jsoup", name = "jsoup", version.ref = "jsoup" }
 [plugins]
 kotlin-serialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlin" }
 nebula-release = { id = "nebula.release", version.ref = "nebulaRelease" }
-kotest-multiplatform = { id = "io.kotest.multiplatform", version.ref = "kotest" }
 antlr-kotlin = { id = "com.strumenta.antlr-kotlin", version.ref = "antlrKotlin" }
 nmcp = { id = "com.gradleup.nmcp.aggregation", version.ref = "nmcp" }

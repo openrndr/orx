@@ -11,18 +11,6 @@ kotlin {
             implementation(openrndr.math)
         }
 
-        commonTest.dependencies {
-//            implementation(sharedLibs.kotlin.serialization.json)
-//            implementation(sharedLibs.kotest.assertions)
-//            implementation(sharedLibs.kotest.framework.engine)
-        }
-
-        jvmTest.dependencies {
-//            implementation(sharedLibs.kotlin.serialization.json)
-//            implementation(sharedLibs.kotest.assertions)
-//            implementation(sharedLibs.kotest.framework.engine)
-        }
-
         jvmDemo.dependencies {
             implementation(project(":orx-camera"))
             implementation(project(":orx-mesh-generators"))
