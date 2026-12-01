@@ -44,6 +44,8 @@ kotlin {
         }
         jvmDemo.dependencies {
             implementation(project(":orx-jvm:orx-gui"))
+            implementation(project(":orx-noise"))
+            implementation(project(":orx-shapes"))
         }
     }
 }
