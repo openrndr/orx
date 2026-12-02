@@ -51,6 +51,7 @@ catalog {
         library("minim", "org.openrndr.extra:orx-minim:$version")
         library("olive", "org.openrndr.extra:orx-olive:$version")
         library("osc", "org.openrndr.extra:orx-osc:$version")
+        library("onnx-runtime", "org.openrndr.extra:orx-onnx-runtime:$version")
         library("panel", "org.openrndr.extra:orx-panel:$version")
         library("poisson-fill", "org.openrndr.extra:orx-poisson-fill:$version")
         library("processing", "org.openrndr.extra:orx-processing:$version")
