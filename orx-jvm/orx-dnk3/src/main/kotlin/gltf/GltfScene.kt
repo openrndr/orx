@@ -29,7 +29,6 @@ import org.openrndr.math.transforms.transform
 import org.openrndr.utils.buffer.MPPBuffer
 import java.io.File
 import java.nio.Buffer
-import java.nio.ByteOrder
 import kotlin.reflect.KMutableProperty0
 
 class SceneAnimation(var channels: List<AnimationChannel>) {
@@ -292,7 +291,6 @@ fun GltfFile.buildSceneNodes(): GltfSceneData {
             val ibmBuffer = buffers[ibmBufferView.buffer]
 
             val ibmData = ibmBuffer.contents(this@buildSceneNodes)
-            ibmData.order(ByteOrder.nativeOrder())
             (ibmData as Buffer).position(ibmAccessor.byteOffset + (ibmBufferView.byteOffset ?: 0))
 
             require(ibmAccessor.type == "MAT4")
@@ -397,8 +395,6 @@ fun GltfFile.buildSceneNodes(): GltfSceneData {
                 val outputBufferView = bufferViews[outputAccessor.bufferView]
                 val outputData = buffers[outputBufferView.buffer].contents(this)
 
-                inputData.order(ByteOrder.nativeOrder())
-                outputData.order(ByteOrder.nativeOrder())
 
                 require(inputAccessor.count == outputAccessor.count)
                 when (channel.target.path) {
