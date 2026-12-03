@@ -82,6 +82,7 @@ class KDTreeNode<T>(val dimensions: Int, val mapper: (T, Int) -> Double) {
      * @param includeQuery If true, the query point itself can be included in the results.
      *                     If false, the query point is excluded. Default is false.
      * @return A list of the `k` nearest neighbors to the query point, ordered by proximity.
+     * @throws IllegalArgumentException if [k] is negative.
      */
     fun findKNearest(query: T, k: Int, includeQuery: Boolean = false): List<T> {
         return findKNearest(this, query, k, includeQuery)
@@ -160,6 +161,12 @@ private fun <T> findKNearest(
     k: Int,
     includeQuery: Boolean = false
 ): List<T> {
+    require(k >= 0) { "k must not be negative, was $k" }
+    // an empty tree holds no item in its root
+    if (k == 0 || root.item == null) {
+        return emptyList()
+    }
+
     // max-heap with size k
     val queue = PriorityQueue<Pair<KDTreeNode<T>, Double>>(k + 1) { nodeA, nodeB ->
         compareValues(nodeB.second, nodeA.second)
@@ -203,6 +210,11 @@ private fun <T> findKNearest(
 }
 
 private fun <T> findNearest(root: KDTreeNode<T>, query: T, includeQuery: Boolean = false): T? {
+    // an empty tree holds no item in its root
+    if (root.item == null) {
+        return null
+    }
+
     var nearest = Double.POSITIVE_INFINITY
     var nearestArg: KDTreeNode<T>? = null
 
@@ -241,6 +253,10 @@ private fun <T> findAllInRadius(
     radius: Double,
     includeQuery: Boolean = false
 ): List<T> {
+    // an empty tree holds no item in its root
+    if (root.item == null) {
+        return emptyList()
+    }
 
     val sqrMaxDist = radius * radius
     val queue = ArrayDeque<KDTreeNode<T>>()
@@ -283,6 +299,13 @@ private fun <T> findAllInRadius(
 }
 
 private fun <T> insert(root: KDTreeNode<T>, item: T, dimensions: Int, mapper: (T, Int) -> Double): KDTreeNode<T> {
+    // an empty tree takes its first item in the root
+    if (root.item == null) {
+        root.item = item
+        root.median = mapper(item, root.dimension)
+        return root
+    }
+
     val stack = mutableListOf<KDTreeNode<T>>()
     stack.add(root)
 
