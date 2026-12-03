@@ -9,7 +9,8 @@ import org.openrndr.math.Vector3
 
 /**
  * Converts what was written to this builder into [MeshData]: the polygons that generators handed over whole, like the
- * quads of spheres, boxes, cylinders and extrusions, as polygons, the other triangles as triangles; with equal
+ * quads of spheres, boxes, cylinders and extrusions and the caps of extrusions with their holes, as polygons, the
+ * other triangles as triangles; with equal
  * positions, normals, texture coordinates and colors shared, each attribute indexed on its own. Unlike the
  * [org.openrndr.draw.VertexBuffer] that [buildTriangleMesh] fills, the result can be welded, have its normals or
  * tangents estimated, be sampled or be transformed further with the functions of orx-mesh.
@@ -38,9 +39,18 @@ fun TriangleMeshBuilder.toMeshData(): MeshData {
 
     val count = data.size - data.size % 3
     val spans = polygonSpans.toMap()
+    val faces = faceSpans.associateBy { it.start }
     val polygons = mutableListOf<IndexedPolygon>()
     var i = 0
     while (i < count) {
+        val face = faces[i]
+        if (face != null && face.end <= count) {
+            for (loops in face.faces) {
+                polygons += polygon(loops.first()).copy(holes = loops.drop(1).map { polygon(it) })
+            }
+            i = face.end
+            continue
+        }
         val corners = spans[i] ?: 3
         val end = i + 3 * (corners - 2)
         // the triangles of a polygon are a fan from its first corner, unless [data] was changed since

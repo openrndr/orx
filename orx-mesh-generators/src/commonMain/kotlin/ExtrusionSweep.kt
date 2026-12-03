@@ -425,10 +425,29 @@ private fun writeCap(loops: List<ExtrusionLoop>, row: ExtrusionRow, facing: Vect
     val minY = points.minOf { it.y }
     val w = (points.maxOf { it.x } - minX).takeIf { it > 0.0 } ?: 1.0
     val h = (points.maxOf { it.y } - minY).takeIf { it > 0.0 } ?: 1.0
+    fun textureCoord(p: Vector2) = Vector2((p.x - minX) / w, (p.y - minY) / h)
     fun write(i: Int) {
         val p = points[i]
-        writer(row.position(p), normal, Vector2((p.x - minX) / w, (p.y - minY) / h))
+        writer(row.position(p), normal, textureCoord(p))
     }
+    // the faces of the loops, with their holes, for a writer that takes them whole
+    fun faces() = loopFaces(closed.map { it.points }).map { face ->
+        face.mapIndexed { k, l ->
+            val loop = closed[l].points.map { Corner(row.position(it), normal, textureCoord(it)) }
+            if (k == 0) loop.facing(normal) else loop
+        }
+    }
+    writer.writeFaces(::faces) { writeCapTriangles(indices, points, row, normal, ::write) }
+}
+
+/** the triangles of a cap, see [writeCap] */
+private fun writeCapTriangles(
+    indices: List<Int>,
+    points: List<Vector2>,
+    row: ExtrusionRow,
+    normal: Vector3,
+    write: (Int) -> Unit
+) {
     for (t in 0 until indices.size / 3) {
         val i0 = indices[3 * t]
         val i1 = indices[3 * t + 1]

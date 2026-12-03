@@ -137,6 +137,7 @@ class TriangleMeshBuilder {
      */
     fun concat(other: TriangleMeshBuilder) {
         polygonSpans += other.polygonSpans.map { (start, corners) -> (start + data.size) to corners }
+        faceSpans += other.faceSpans.map { FaceSpan(it.start + data.size, it.end + data.size, it.faces) }
         data.addAll(other.data)
     }
 
@@ -147,12 +148,35 @@ class TriangleMeshBuilder {
      */
     internal val polygonSpans = mutableListOf<Pair<Int, Int>>()
 
-    private fun polygon(positions: List<Vector3>, normals: List<Vector3>, texCoords: List<Vector2>) {
-        polygonSpans += data.size to positions.size
-        for (k in 1 until positions.size - 1) {
-            write(positions[0], normals[0], texCoords[0])
-            write(positions[k], normals[k], texCoords[k])
-            write(positions[k + 1], normals[k + 1], texCoords[k + 1])
+    /**
+     * Faces with holes that generators handed over whole: the triangles in [data] from [start] until [end] make up
+     * [faces], each a list of loops, its outline first, then its holes. [TriangleMeshBuilder.toMeshData] makes them
+     * faces again.
+     */
+    internal class FaceSpan(val start: Int, val end: Int, val faces: List<List<List<VertexData>>>)
+
+    internal val faceSpans = mutableListOf<FaceSpan>()
+
+    private val sink = object : PolygonSink {
+        override fun polygon(positions: List<Vector3>, normals: List<Vector3>, texCoords: List<Vector2>) {
+            polygonSpans += data.size to positions.size
+            for (k in 1 until positions.size - 1) {
+                write(positions[0], normals[0], texCoords[0])
+                write(positions[k], normals[k], texCoords[k])
+                write(positions[k + 1], normals[k + 1], texCoords[k + 1])
+            }
+        }
+
+        override fun faces(faces: List<List<List<Corner>>>, write: () -> Unit) {
+            val start = data.size
+            write()
+            // the corners as write() puts them: transformed and colored
+            val transformed = faces.map { loops ->
+                loops.map { loop ->
+                    loop.map { VertexData(it.position, it.normal, it.texCoord, color).transform(transform, normalTransform) }
+                }
+            }
+            faceSpans += FaceSpan(start, data.size, transformed)
         }
     }
 
@@ -160,7 +184,7 @@ class TriangleMeshBuilder {
 
     /** runs [block] with a writer that takes polygons whole, see [PolygonWriters] */
     internal fun <T> withPolygons(block: (writer: VertexWriter) -> T): T =
-        PolygonWriters.with(vertexWriter, ::polygon) { block(vertexWriter) }
+        PolygonWriters.with(vertexWriter, sink) { block(vertexWriter) }
 
     /**
      * Returns a [MPPBuffer] representation of [data] used for rendering.

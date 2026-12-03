@@ -122,6 +122,17 @@ class IndexedMeshBuilder {
     /** see [polygon] */
     fun polygon(vararg indices: Int) = polygon(indices.toList())
 
+    /**
+     * Adds a polygon of the vertices of [indices] with [holes], each a loop of vertices inside it, see
+     * [org.openrndr.extra.mesh.IIndexedPolygon.holes]
+     */
+    fun polygon(indices: List<Int>, holes: List<List<Int>>) {
+        require(indices.size >= 3) { "a polygon has at least three vertices" }
+        fun loop(l: List<Int>) = if (mirrored) listOf(l[0]) + l.drop(1).reversed() else l
+        val p = loop(indices)
+        polygons += IndexedPolygon(p, p, p, p, p, p, holes.map { h -> loop(h).let { IndexedPolygon(it, it, it, it, it, it) } })
+    }
+
     /** the mesh of the vertices and polygons added */
     fun toMeshData(): MeshData {
         val withColors = colors.any { it != null }
@@ -135,13 +146,13 @@ class IndexedMeshBuilder {
             tangents = if (withTangents) tangents.map { it!! } else emptyList(),
             bitangents = if (withBitangents) bitangents.map { it!! } else emptyList()
         )
-        return MeshData(vertexData, polygons.map {
-            it.copy(
-                colors = if (withColors) it.positions else emptyList(),
-                tangents = if (withTangents) it.positions else emptyList(),
-                bitangents = if (withBitangents) it.positions else emptyList()
-            )
-        })
+        fun IndexedPolygon.attributes(): IndexedPolygon = copy(
+            colors = if (withColors) positions else emptyList(),
+            tangents = if (withTangents) positions else emptyList(),
+            bitangents = if (withBitangents) positions else emptyList(),
+            holes = holes.map { it.attributes() }
+        )
+        return MeshData(vertexData, polygons.map { it.attributes() })
     }
 }
 

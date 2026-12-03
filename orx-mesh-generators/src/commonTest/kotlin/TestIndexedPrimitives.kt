@@ -114,8 +114,9 @@ class TestIndexedPrimitives {
         assertEquals(12, pentagons.polygons.size)
         assertTrue(pentagons.polygons.all { it.positions.size == 5 })
         val bar = buildMeshData { extrudeShape(org.openrndr.shape.Rectangle(0.0, 0.0, 2.0, 1.0).shape, 3.0) }
-        // four quads around, the caps as triangles
-        assertEquals(4, bar.polygons.count { it.positions.size == 4 })
+        // four quads around and the two caps
+        assertEquals(6, bar.polygons.count { it.positions.size == 4 })
+        assertEquals(6, bar.polygons.size)
         val swept = buildMeshData {
             extrudeContourSteps(org.openrndr.shape.Circle(0.0, 0.0, 0.5).contour, org.openrndr.shape.Path3D.fromPoints(
                 listOf(Vector3.ZERO, Vector3(0.0, 0.0, 2.0), Vector3(1.0, 0.0, 3.0)), false), 8, Vector3.UNIT_Y, 0.05)

@@ -1,5 +1,6 @@
 package org.openrndr.extra.meshgenerators.normals
 
+import org.openrndr.extra.mesh.IIndexedPolygon
 import org.openrndr.extra.mesh.IMeshData
 import org.openrndr.extra.mesh.IndexedPolygon
 import org.openrndr.extra.mesh.MeshData
@@ -13,8 +14,11 @@ fun IMeshData.estimateNormals(): MeshData {
     val normals = MutableList(vertexData.positions.size) { Vector3.ZERO }
 
     for (polygon in polygons) {
-        for (p in polygon.positions) {
-            normals[p] += polygon.normal(vertexData)
+        val normal = polygon.normal(vertexData)
+        for (loop in listOf(polygon) + polygon.holes) {
+            for (p in loop.positions) {
+                normals[p] += normal
+            }
         }
     }
 
@@ -31,9 +35,7 @@ fun IMeshData.estimateNormals(): MeshData {
             vertexData.tangents,
             vertexData.bitangents
         ),
-        polygons.map {
-            IndexedPolygon(it.positions, it.textureCoords, it.colors, it.positions, it.tangents, it.bitangents)
-        })
+        polygons.map { it.withNormals { loop -> loop.positions } })
 }
 
 /**
@@ -55,9 +57,11 @@ fun IMeshData.assignFaceNormals(): MeshData {
             vertexData.tangents,
             vertexData.bitangents
         ),
-        polygons.mapIndexed { index, it ->
-            IndexedPolygon(it.positions, it.textureCoords, it.colors, it.positions.map {
-                index
-            }, it.tangents, it.bitangents)
-        })
+        polygons.mapIndexed { index, it -> it.withNormals { loop -> loop.positions.map { index } } })
 }
+
+/** the polygon and its holes with the normal indices of [normals] of each loop */
+private fun IIndexedPolygon.withNormals(normals: (IIndexedPolygon) -> List<Int>): IndexedPolygon = IndexedPolygon(
+    positions, textureCoords, colors, normals(this), tangents, bitangents,
+    holes.map { it.withNormals(normals) }
+)

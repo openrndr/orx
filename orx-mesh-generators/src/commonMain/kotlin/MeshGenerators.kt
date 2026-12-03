@@ -11,8 +11,20 @@ import org.openrndr.shape.triangulate
  */
 typealias VertexWriter = (position: Vector3, normal: Vector3, texCoord: Vector2) -> Unit
 
-/** takes a convex polygon whole: its positions counterclockwise seen from where its normals point */
-internal typealias PolygonSink = (positions: List<Vector3>, normals: List<Vector3>, texCoords: List<Vector2>) -> Unit
+/** a corner of a polygon handed over whole, see [PolygonSink] */
+internal class Corner(val position: Vector3, val normal: Vector3, val texCoord: Vector2)
+
+/** takes polygons whole, see [PolygonWriters] */
+internal interface PolygonSink {
+    /** a convex polygon: its positions counterclockwise seen from where its normals point */
+    fun polygon(positions: List<Vector3>, normals: List<Vector3>, texCoords: List<Vector2>)
+
+    /**
+     * [faces], each a list of loops of corners, its outline counterclockwise seen from where its normals point first,
+     * then its holes; [write] writes their triangles to the writer
+     */
+    fun faces(faces: List<List<List<Corner>>>, write: () -> Unit)
+}
 
 /**
  * The [VertexWriter]s that take polygons whole, by identity, while a [TriangleMeshBuilder] hands one to a generator;
@@ -36,13 +48,57 @@ internal object PolygonWriters {
 }
 
 /**
+ * Writes faces with holes: [triangles] writes their triangles, and a writer that takes polygons whole is told the
+ * [faces] they make up, see [PolygonSink.faces]; [faces] is only asked for then.
+ */
+internal fun VertexWriter.writeFaces(faces: () -> List<List<List<Corner>>>, triangles: () -> Unit) {
+    val sink = PolygonWriters.of(this)
+    if (sink != null) sink.faces(faces(), triangles) else triangles()
+}
+
+/**
+ * The faces of closed [loops] in a plane: groups of the indices of the loops, an outline first, then the loops
+ * directly inside it, its holes; a loop inside an odd number of others is a hole.
+ */
+internal fun loopFaces(loops: List<List<Vector2>>): List<List<Int>> {
+    fun inside(p: Vector2, polygon: List<Vector2>): Boolean {
+        var result = false
+        var j = polygon.size - 1
+        for (i in polygon.indices) {
+            val a = polygon[i]
+            val b = polygon[j]
+            if ((a.y > p.y) != (b.y > p.y) && p.x < (b.x - a.x) * (p.y - a.y) / (b.y - a.y) + a.x) result = !result
+            j = i
+        }
+        return result
+    }
+    val containing = loops.indices.map { i ->
+        loops.indices.filter { j -> j != i && loops[i].isNotEmpty() && inside(loops[i][0], loops[j]) }
+    }
+    val outlines = loops.indices.filter { containing[it].size % 2 == 0 }
+    return outlines.map { o ->
+        listOf(o) + loops.indices.filter { h -> containing[h].size == containing[o].size + 1 && o in containing[h] }
+    }
+}
+
+/** the loop counterclockwise seen from where [facing] points, reversed from its first corner if it is not */
+internal fun List<Corner>.facing(facing: Vector3): List<Corner> {
+    val n = indices.fold(Vector3.ZERO) { n, i ->
+        val p = this[i].position
+        val q = this[(i + 1) % size].position
+        n + Vector3((p.y - q.y) * (p.z + q.z), (p.z - q.z) * (p.x + q.x), (p.x - q.x) * (p.y + q.y))
+    }
+    return if (n.dot(facing) < 0.0) listOf(first()) + drop(1).reversed() else this
+}
+
+/**
  * Writes the convex polygon of [positions], counterclockwise seen from where its [normals] point: whole to a writer
  * that takes polygons, else as a fan of triangles from its first vertex.
  */
 internal fun VertexWriter.writePolygon(positions: List<Vector3>, normals: List<Vector3>, texCoords: List<Vector2>) {
     val sink = PolygonWriters.of(this)
     if (sink != null) {
-        sink(positions, normals, texCoords)
+        sink.polygon(positions, normals, texCoords)
     } else {
         for (k in 1 until positions.size - 1) {
             this(positions[0], normals[0], texCoords[0])
@@ -164,22 +220,37 @@ fun extrudeShape(
         val normal = Vector3(0.0, 0.0, depth).normalized * flip
         val negativeNormal = normal * -1.0
 
+        // the faces of a cap, with their holes, for a writer that takes them whole: the loops of the contours, without
+        // the point that closes them again
+        val loops = contours.map { if (it.size > 1 && it.first().squaredDistanceTo(it.last()) < 1E-18) it.dropLast(1) else it }
+            .filter { it.size >= 3 }
+        fun faces(z: Double, scale: Double, facing: Vector3) = loopFaces(loops).map { face ->
+            face.mapIndexed { k, l ->
+                val loop = loops[l].map { Corner((it * scale).vector3(z = z), facing, Vector2.ZERO) }
+                if (k == 0) loop.facing(facing) else loop
+            }
+        }
+
         if (frontCap) {
-            baseTriangles.reversed().forEach {
-                writer(
-                    (it * frontScale).vector3(z = front),
-                    normal,
-                    Vector2.ZERO
-                )
+            writer.writeFaces({ faces(front, frontScale, normal) }) {
+                baseTriangles.reversed().forEach {
+                    writer(
+                        (it * frontScale).vector3(z = front),
+                        normal,
+                        Vector2.ZERO
+                    )
+                }
             }
         }
         if (backCap) {
-            baseTriangles.forEach {
-                writer(
-                    (it * backScale).vector3(z = back),
-                    negativeNormal,
-                    Vector2.ZERO
-                )
+            writer.writeFaces({ faces(back, backScale, negativeNormal) }) {
+                baseTriangles.forEach {
+                    writer(
+                        (it * backScale).vector3(z = back),
+                        negativeNormal,
+                        Vector2.ZERO
+                    )
+                }
             }
         }
     }
