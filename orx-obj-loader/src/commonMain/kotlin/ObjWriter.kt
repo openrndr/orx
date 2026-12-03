@@ -61,7 +61,11 @@ fun ICompoundMeshData.toObj(allowNonStandardBehavior: Boolean = true): String {
         /*
         Output polygons
          */
-        for (p in g.value.polygons) {
+        // OBJ has no holes: a mesh with polygons with holes is written as triangles
+        val polygons = g.value.let { mesh ->
+            if (mesh.polygons.any { it.holes.isNotEmpty() }) mesh.triangulate().polygons else mesh.polygons
+        }
+        for (p in polygons) {
             sb.appendLine("f ${
                 (0 until p.positions.size).joinToString(" ") { i ->
                     listOf(

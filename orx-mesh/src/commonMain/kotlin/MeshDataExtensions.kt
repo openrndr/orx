@@ -56,7 +56,7 @@ internal val objVertexFormatTangents = vertexFormat {
  * @return True if all polygons in the mesh are triangles, false otherwise.
  */
 fun IMeshData.isTriangular(): Boolean {
-    return polygons.all { it.positions.size == 3 }
+    return polygons.all { it.positions.size == 3 && it.holes.isEmpty() }
 }
 
 /**
@@ -189,7 +189,7 @@ fun IMeshData.weld(
 
     val reindexedPolygons = mutableListOf<IndexedPolygon>()
 
-    for (polygon in polygons) {
+    fun reindex(polygon: IIndexedPolygon): IndexedPolygon {
         val positions = if (positionFractBits >= 0) {
             vertexData.positions.slice(polygon.positions).map { positionMap.quantize(it, positionFractBits) }
         } else {
@@ -227,7 +227,11 @@ fun IMeshData.weld(
             polygon.bitangents
         }
 
-        reindexedPolygons.add(IndexedPolygon(positions, textureCoords, colors, normals, tangents, bitangents))
+        return IndexedPolygon(positions, textureCoords, colors, normals, tangents, bitangents, polygon.holes.map(::reindex))
+    }
+
+    for (polygon in polygons) {
+        reindexedPolygons.add(reindex(polygon))
     }
 
     val positionByIndex = vertexData.positions.associateBy { positionMap.quantize(it, positionFractBits) }

@@ -57,13 +57,12 @@ fun IMeshData.withPlanarTextureCoords(u: Vector3, v: Vector3, origin: Vector3 = 
     val vertexData = vertexData.toVertexData().let {
         VertexData(it.positions, textureCoords, it.colors, it.normals, it.tangents, it.bitangents)
     }
-    return MeshData(vertexData, polygons.map {
-        (it as? IndexedPolygon ?: it.toIndexedPolygon()).copy(textureCoords = it.positions)
-    })
+    fun IndexedPolygon.planar(): IndexedPolygon = copy(textureCoords = positions, holes = holes.map { it.planar() })
+    return MeshData(vertexData, polygons.map { it.toIndexedPolygon().planar() })
 }
 
-internal fun IIndexedPolygon.toIndexedPolygon(): IndexedPolygon =
-    IndexedPolygon(positions, textureCoords, colors, normals, tangents, bitangents)
+internal fun IIndexedPolygon.toIndexedPolygon(): IndexedPolygon = this as? IndexedPolygon
+    ?: IndexedPolygon(positions, textureCoords, colors, normals, tangents, bitangents, holes.map { it.toIndexedPolygon() })
 
 /** the polygon with its vertices in the opposite order, which reverses its winding */
 internal fun IndexedPolygon.reversed(): IndexedPolygon = IndexedPolygon(
@@ -72,7 +71,8 @@ internal fun IndexedPolygon.reversed(): IndexedPolygon = IndexedPolygon(
     colors.reversed(),
     normals.reversed(),
     tangents.reversed(),
-    bitangents.reversed()
+    bitangents.reversed(),
+    holes.map { it.reversed() }
 )
 
 /**

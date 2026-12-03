@@ -117,6 +117,7 @@ Others:
 
 - `MeshData` and `VertexData`: polygons that index positions, texture coordinates, colors,
   normals, tangents and bitangents each on their own.
+  A polygon can have holes, loops of indices inside it; `triangulate()` triangulates around them.
 - `FlatMeshData`: triangles as flat float arrays with one shared index per vertex, the layout of
   GPU buffers, solvers and glTF, converted both ways with `toFlatMeshData()` and `toMeshData()`.
 - `transform()`, `join()`, `weld()`, `triangulate()`, `withPlanarTextureCoords()`, `mapTextureCoords()` and

@@ -276,10 +276,10 @@ class Solid(val polygons: List<CsgPolygon>) {
 /**
  * the solid closed by [mesh], its polygons counterclockwise seen from outside; with its normals and texture
  * coordinates when it has them, else those of its faces and none; polygons of no area left out. Polygons that are not
- * convex are triangulated first
+ * convex or have holes are triangulated first
  */
 fun solidOf(mesh: IMeshData): Solid {
-    val convex = mesh.polygons.all { it.positions.size == 3 || it.isConvex(mesh.vertexData) }
+    val convex = mesh.polygons.all { it.holes.isEmpty() && (it.positions.size == 3 || it.isConvex(mesh.vertexData)) }
     val source = if (convex) mesh else mesh.triangulate()
     val vertexData = source.vertexData
     val polygons = ArrayList<CsgPolygon>(source.polygons.size)

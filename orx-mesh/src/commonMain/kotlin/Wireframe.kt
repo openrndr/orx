@@ -13,7 +13,8 @@ import org.openrndr.math.Vector3
  *         that form the edges of a polygon, effectively representing the wireframe of the mesh.
  */
 fun IMeshData.wireframe(): List<List<Vector3>> {
-    return polygons.map { ip -> ip.toPolygon(this.vertexData).positions.toList() }
+    // the outline of every polygon, then the outlines of its holes
+    return polygons.flatMap { ip -> (listOf(ip) + ip.holes).map { loop -> loop.positions.map { vertexData.positions[it] } } }
 }
 
 /**

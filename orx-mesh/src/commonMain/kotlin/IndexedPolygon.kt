@@ -42,6 +42,12 @@ interface IIndexedPolygon {
      */
     val bitangents: List<Int>
 
+    /**
+     * The holes of the polygon, each a loop of indices like the polygon itself, inside it and in its plane; their own
+     * holes are ignored. The orientation of a hole does not matter.
+     */
+    val holes: List<IIndexedPolygon> get() = emptyList()
+
     fun base(vertexData: IVertexData): Matrix44 {
         val u = (vertexData.positions[positions[1]] - vertexData.positions[positions[0]])
         val v = (vertexData.positions[positions[positions.size - 1]] - vertexData.positions[positions[0]])
@@ -177,6 +183,7 @@ interface IIndexedPolygon {
  * @property normals List of indices referencing vertex normals.
  * @property tangents List of indices referencing vertex tangents.
  * @property bitangents List of indices referencing vertex bitangents.
+ * @property holes the holes of the polygon, see [IIndexedPolygon.holes]
  */
 data class IndexedPolygon(
     override val positions: List<Int>,
@@ -184,16 +191,44 @@ data class IndexedPolygon(
     override val colors: List<Int>,
     override val normals: List<Int>,
     override val tangents: List<Int>,
-    override val bitangents: List<Int>
-
+    override val bitangents: List<Int>,
+    override val holes: List<IndexedPolygon> = emptyList()
 ) : IIndexedPolygon {
 
     private fun tessellate(vertexData: IVertexData): List<IndexedPolygon> {
-        val points = vertexData.positions.slice(positions.toList())
+        // the polygon and its holes as one list of corners, an attribute only where every loop has it
+        val loops = listOf(this) + holes
+        fun corners(attribute: (IndexedPolygon) -> List<Int>): List<Int> =
+            if (loops.all { attribute(it).size == it.positions.size }) loops.flatMap(attribute) else emptyList()
+
+        val positions = loops.flatMap { it.positions }
+        val textureCoords = corners { it.textureCoords }
+        val colors = corners { it.colors }
+        val normals = corners { it.normals }
+        val tangents = corners { it.tangents }
+        val bitangents = corners { it.bitangents }
+
+        val contours = loops.map { loop -> loop.positions.map { vertexData.positions[it] } }
         // a polygon that crosses itself gets vertices where it crosses, which the vertex data does not have: the
         // triangles that use them are left out
-        val triangles = org.openrndr.shape.triangulateIndexed(listOf(points)).indices
-            .windowed(3, 3).filter { t -> t.all { it in points.indices } }
+        val triangulation = if (holes.isEmpty()) {
+            org.openrndr.shape.triangulateIndexed(contours)
+        } else {
+            // holes are holes whichever way round they go
+            org.openrndr.shape.triangulateIndexed(contours, org.openrndr.shape.FillRule.EVEN_ODD)
+        }
+        // facing the way the polygon does, by the normal of Newell of its outline
+        val outline = contours[0]
+        val facing = outline.indices.fold(Vector3.ZERO) { n, i ->
+            val p = outline[i]
+            val q = outline[(i + 1) % outline.size]
+            n + Vector3((p.y - q.y) * (p.z + q.z), (p.z - q.z) * (p.x + q.x), (p.x - q.x) * (p.y + q.y))
+        }
+        val points = contours.flatten()
+        val triangles = triangulation.indices.windowed(3, 3).filter { t -> t.all { it in positions.indices } }.map { t ->
+            val (a, b, c) = t.map { points[it] }
+            if ((b - a).cross(c - a).dot(facing) < 0.0) listOf(t[0], t[2], t[1]) else t
+        }
 
         return triangles.map {
             IndexedPolygon(
@@ -219,6 +254,7 @@ data class IndexedPolygon(
      */
     fun triangulate(vertexData: IVertexData): List<IndexedPolygon> {
         return when {
+            holes.isNotEmpty() -> tessellate(vertexData)
             positions.size == 3 -> listOf(this)
             // a quad that is not quite planar, as on curved surfaces, is split along its first diagonal too
             positions.size == 4 && isConvexQuad(vertexData) -> listOf(listOf(0, 1, 2), listOf(0, 2, 3)).map { corners ->
@@ -304,7 +340,8 @@ data class IndexedPolygon(
             colors = this.colors.map { it + colors },
             normals = this.normals.map { it + normals },
             tangents = this.tangents.map { it + tangents },
-            bitangents = this.bitangents.map { it + bitangents }
+            bitangents = this.bitangents.map { it + bitangents },
+            holes = holes.map { it.shiftIndices(positions, textureCoords, colors, normals, tangents, bitangents) }
         )
     }
 }
