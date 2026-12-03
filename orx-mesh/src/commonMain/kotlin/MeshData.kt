@@ -201,9 +201,8 @@ data class MeshData(
 
     override fun toMeshData(): MeshData = this
 
-    override fun toMutableMeshData(): MutableMeshData {
-        TODO("Not yet implemented")
-    }
+    override fun toMutableMeshData(): MutableMeshData =
+        MutableMeshData(vertexData.toMutableVertexData(), polygons.toMutableList())
 }
 
 
@@ -230,15 +229,11 @@ data class MutableMeshData(
         return polygons.map { it.toPolygon(vertexData) }
     }
 
-    override fun join(other: IMeshData): IMeshData {
-        TODO("Not yet implemented")
-    }
+    override fun join(other: IMeshData): IMeshData = toMeshData().join(other)
 
     override fun toMutableMeshData(): MutableMeshData {
 return this
     }
 
-    override fun toMeshData(): MeshData {
-        TODO("Not yet implemented")
-    }
+    override fun toMeshData(): MeshData = MeshData(vertexData.toVertexData(), polygons.toList())
 }

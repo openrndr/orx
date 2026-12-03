@@ -113,6 +113,18 @@ Others:
  - `VertexBuffer.toPolygons()` (JVM only) reads a vertex buffer created by `toVertexBuffer()`
    or by `orx-obj-loader` back into polygons.
 
+## Flat meshes, CSG and distance grids
+
+- `MeshData` and `VertexData`: polygons that index positions, texture coordinates, colors,
+  normals, tangents and bitangents each on their own.
+- `FlatMeshData`: triangles as flat float arrays with one shared index per vertex, the layout of
+  GPU buffers, solvers and glTF, converted both ways with `toFlatMeshData()` and `toMeshData()`.
+- `transform()`, `join()`, `weld()`, `triangulate()` and `withPlanarTextureCoords()`.
+- `csg`: constructive solid geometry after csg.js: `solidOf(mesh)`, then `+`, `-` and
+  `intersect`, and `toMeshData()`.
+- `distance`: signed distance grids of meshes or of distance functions, `signedDistanceGrid()`,
+  `distanceGrid()` and `triangleDistance()`.
+
 ## Demos
 
 `orx-mesh` has no demos of its own. To see it in use, look at
