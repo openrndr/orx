@@ -28,8 +28,8 @@ internal fun quadToTris(
     faceNormal: Vector3,
     writer: VertexWriter
 ) {
-    writeTri(v11, v01, v00, Vector2.ZERO, Vector2.ZERO, Vector2.ZERO, faceNormal, writer)
-    writeTri(v00, v10, v11, Vector2.ZERO, Vector2.ZERO, Vector2.ZERO, faceNormal, writer)
+    // the triangles (v11, v01, v00) and (v00, v10, v11)
+    writer.writePolygon(listOf(v11, v01, v00, v10), List(4) { faceNormal }, List(4) { Vector2.ZERO })
 }
 
 /**
@@ -57,17 +57,8 @@ internal fun quadToTris(
     n11: Vector3,
     writer: VertexWriter
 ) {
-    writeTri(
-        v11, v01, v00,
-        Vector2.ZERO, Vector2.ZERO, Vector2.ZERO,
-        n11, n01, n00,
-        writer)
-
-    writeTri(
-        v00, v10, v11,
-        Vector2.ZERO, Vector2.ZERO, Vector2.ZERO,
-        n00, n10, n11,
-        writer)
+    // the triangles (v11, v01, v00) and (v00, v10, v11)
+    writer.writePolygon(listOf(v11, v01, v00, v10), listOf(n11, n01, n00, n10), List(4) { Vector2.ZERO })
 }
 
 /**

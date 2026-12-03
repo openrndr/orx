@@ -386,7 +386,15 @@ internal fun extrudeRowLoops(
                     if (((p1 - p0) cross (p2 - p0)).squaredLength < 1E-24) return
                     writer(p0, n0, t0); writer(p1, n1, t1); writer(p2, n2, t2)
                 }
-                if ((face dot out) >= 0.0) {
+                fun area(p0: Vector3, p1: Vector3, p2: Vector3) = ((p1 - p0) cross (p2 - p0)).squaredLength
+                if (area(a, b, c) >= 1E-24 && area(a, c, d) >= 1E-24) {
+                    // a quad: whole to a writer that takes polygons, else the same two triangles
+                    if ((face dot out) >= 0.0) {
+                        writer.writePolygon(listOf(a, b, c, d), listOf(na, nb, nc, nd), listOf(ta, tb, tc, td))
+                    } else {
+                        writer.writePolygon(listOf(a, d, c, b), listOf(na, nd, nc, nb), listOf(ta, td, tc, tb))
+                    }
+                } else if ((face dot out) >= 0.0) {
                     triangle(a, na, ta, b, nb, tb, c, nc, tc)
                     triangle(a, na, ta, c, nc, tc, d, nd, td)
                 } else {

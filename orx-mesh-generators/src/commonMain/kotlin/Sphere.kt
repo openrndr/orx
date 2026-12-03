@@ -1,9 +1,6 @@
 package org.openrndr.extra.meshgenerators
 
 import org.openrndr.draw.VertexBuffer
-import org.openrndr.math.Spherical
-import org.openrndr.math.Vector2
-import org.openrndr.math.Vector3
 import kotlin.math.max
 
 /**
@@ -44,42 +41,7 @@ fun generateSphere(
     flipNormals: Boolean = false,
     writer: VertexWriter
 ) {
-    val invertFactor = if (flipNormals) -1.0 else 1.0
-    // flipped, the triangles are wound the other way round too, to face inward with their normals
-    val writer = if (flipNormals) reversingTriangles(writer) else writer
-    for (t in 0 until segments) {
-        for (s in 0 until sides) {
-            val st00 = Spherical(s * 180.0 * 2.0 / sides, t * 180.0 / segments, radius)
-            val st01 = Spherical(s * 180.0 * 2.0 / sides, (t + 1) * 180.0 / segments, radius)
-            val st10 = Spherical((s + 1) * 180.0 * 2.0 / sides, t * 180.0 / segments, radius)
-            val st11 = Spherical((s + 1) * 180.0 * 2.0 / sides, (t + 1) * 180.0 / segments, radius)
-
-            val thetaMax = 180.0 * 2.0
-            val phiMax = 180.0
-
-            when (t) {
-                0 -> {
-                    writer(st00.cartesian, st00.cartesian.normalized * invertFactor, Vector2(st00.theta / thetaMax, 1.0 - st00.phi / phiMax))
-                    writer(st01.cartesian, st01.cartesian.normalized * invertFactor, Vector2(st01.theta / thetaMax, 1.0 - st01.phi / phiMax))
-                    writer(st11.cartesian, st11.cartesian.normalized * invertFactor, Vector2(st11.theta / thetaMax, 1.0 - st11.phi / phiMax))
-                }
-                segments - 1 -> {
-                    writer(st11.cartesian, st11.cartesian.normalized * invertFactor, Vector2(st11.theta / thetaMax, 1.0 - st11.phi / phiMax))
-                    writer(st10.cartesian, st10.cartesian.normalized * invertFactor, Vector2(st10.theta / thetaMax, 1.0 - st10.phi / phiMax))
-                    writer(st00.cartesian, st00.cartesian.normalized * invertFactor, Vector2(st00.theta / thetaMax, 1.0 - st00.phi / phiMax))
-                }
-                else -> {
-                    writer(st00.cartesian, st00.cartesian.normalized * invertFactor, Vector2(st00.theta / thetaMax, 1.0 - st00.phi / phiMax))
-                    writer(st01.cartesian, st01.cartesian.normalized * invertFactor, Vector2(st01.theta / thetaMax, 1.0 - st01.phi / phiMax))
-                    writer(st11.cartesian, st11.cartesian.normalized * invertFactor, Vector2(st11.theta / thetaMax, 1.0 - st11.phi / phiMax))
-
-                    writer(st11.cartesian, st11.cartesian.normalized * invertFactor, Vector2(st11.theta / thetaMax, 1.0 - st11.phi / phiMax))
-                    writer(st10.cartesian, st10.cartesian.normalized * invertFactor, Vector2(st10.theta / thetaMax, 1.0 - st10.phi / phiMax))
-                    writer(st00.cartesian, st00.cartesian.normalized * invertFactor, Vector2(st00.theta / thetaMax, 1.0 - st00.phi / phiMax))
-                }
-            }
-        }
-    }
+    writer.writePolygons(buildIndexedMesh { sphere(sides, segments, radius, flipNormals) })
 }
 
 /**
@@ -98,47 +60,5 @@ fun generateHemisphere(
     flipNormals: Boolean = false,
     writer: VertexWriter
 ) {
-    val invertFactor = if (flipNormals) -1.0 else 1.0
-    // flipped, the triangles are wound the other way round too, to face inward with their normals
-    val writer = if (flipNormals) reversingTriangles(writer) else writer
-    for (t in 0 until segments) {
-        for (s in 0 until sides) {
-            val st00 = Spherical(s * 180.0 * 2.0 / sides, t * 90.0 / segments, radius)
-            val st01 = Spherical(s * 180.0 * 2.0 / sides, (t + 1) * 90.0 / segments, radius)
-            val st10 = Spherical((s + 1) * 180.0 * 2.0 / sides, t * 90.0 / segments, radius)
-            val st11 = Spherical((s + 1) * 180.0 * 2.0 / sides, (t + 1) * 90.0 / segments, radius)
-
-            val thetaMax = 180.0 * 2.0
-            val phiMax = 180.0 * 0.5
-
-            when (t) {
-                0 -> {
-                    writer(st00.cartesian, st00.cartesian.normalized * invertFactor, Vector2(st00.theta / thetaMax + 0.5, 1.0 - st00.phi / phiMax))
-                    writer(st01.cartesian, st01.cartesian.normalized * invertFactor, Vector2(st01.theta / thetaMax + 0.5, 1.0 - st01.phi / phiMax))
-                    writer(st11.cartesian, st11.cartesian.normalized * invertFactor, Vector2(st11.theta / thetaMax + 0.5, 1.0 - st11.phi / phiMax))
-                }
-                else -> {
-                    writer(st00.cartesian, st00.cartesian.normalized * invertFactor, Vector2(st00.theta / thetaMax + 0.5, 1.0 - st00.phi / phiMax))
-                    writer(st01.cartesian, st01.cartesian.normalized * invertFactor, Vector2(st01.theta / thetaMax + 0.5, 1.0 - st01.phi / phiMax))
-                    writer(st11.cartesian, st11.cartesian.normalized * invertFactor, Vector2(st11.theta / thetaMax + 0.5, 1.0 - st11.phi / phiMax))
-
-                    writer(st11.cartesian, st11.cartesian.normalized * invertFactor, Vector2(st11.theta / thetaMax + 0.5, 1.0 - st11.phi / phiMax))
-                    writer(st10.cartesian, st10.cartesian.normalized * invertFactor, Vector2(st10.theta / thetaMax + 0.5, 1.0 - st10.phi / phiMax))
-                    writer(st00.cartesian, st00.cartesian.normalized * invertFactor, Vector2(st00.theta / thetaMax + 0.5, 1.0 - st00.phi / phiMax))
-                }
-            }
-        }
-    }
-}
-
-/** a writer that passes every triangle to [writer] with its corners in reverse order, which reverses its winding */
-internal fun reversingTriangles(writer: VertexWriter): VertexWriter {
-    val pending = ArrayList<Triple<Vector3, Vector3, Vector2>>(3)
-    return { position, normal, texCoord ->
-        pending.add(Triple(position, normal, texCoord))
-        if (pending.size == 3) {
-            for ((p, n, t) in pending.asReversed()) writer(p, n, t)
-            pending.clear()
-        }
-    }
+    writer.writePolygons(buildIndexedMesh { hemisphere(sides, segments, radius, flipNormals) })
 }

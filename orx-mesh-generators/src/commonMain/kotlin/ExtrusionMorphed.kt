@@ -69,15 +69,17 @@ fun TriangleMeshBuilder.extrudeContourStepsMorphed(
     endCap: Boolean = true,
     contourDistanceTolerance: Double = 0.5,
     pathDistanceTolerance: Double = 0.5
-) = extrudeContourStepsMorphed(
-    contour,
-    path,
-    stepCount,
-    up0,
-    startCap = startCap,
-    endCap = endCap,
-    contourDistanceTolerance = contourDistanceTolerance,
-    pathDistanceTolerance = pathDistanceTolerance,
-    writer = this::write
-)
+) = withPolygons { polygonWriter ->
+    extrudeContourStepsMorphed(
+        contour,
+        path,
+        stepCount,
+        up0,
+        startCap = startCap,
+        endCap = endCap,
+        contourDistanceTolerance = contourDistanceTolerance,
+        pathDistanceTolerance = pathDistanceTolerance,
+        writer = polygonWriter
+    )
+}
 

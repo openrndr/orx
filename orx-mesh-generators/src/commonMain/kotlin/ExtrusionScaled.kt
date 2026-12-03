@@ -80,17 +80,19 @@ fun TriangleMeshBuilder.extrudeContourStepsScaled(
     endCap: Boolean = true,
     scale: (Double) -> Double = { _ -> 1.0 },
     useFaceNormals: Boolean = false
-) = extrudeContourStepsScaled(
-    contour,
-    path,
-    stepCount,
-    up0,
-    contourDistanceTolerance,
-    pathDistanceTolerance,
-    startCap = startCap,
-    endCap = endCap,
-    scale = scale,
-    writer = this::write,
-    useFaceNormals =  useFaceNormals
-)
+) = withPolygons { polygonWriter ->
+    extrudeContourStepsScaled(
+        contour,
+        path,
+        stepCount,
+        up0,
+        contourDistanceTolerance,
+        pathDistanceTolerance,
+        startCap = startCap,
+        endCap = endCap,
+        scale = scale,
+        writer = polygonWriter,
+        useFaceNormals =  useFaceNormals
+    )
+}
 

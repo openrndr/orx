@@ -362,20 +362,22 @@ fun TriangleMeshBuilder.extrudeShape(
     useFaceNormals: Boolean = false
 
 ) {
-    extrudeShape(
-        shape,
-        path,
-        scale,
-        torsion,
-        up0,
-        contourDistanceTolerance,
-        pathDistanceTolerance,
-        startCap,
-        endCap,
-        useFaceNormals = useFaceNormals,
+    withPolygons { polygonWriter ->
+        extrudeShape(
+            shape,
+            path,
+            scale,
+            torsion,
+            up0,
+            contourDistanceTolerance,
+            pathDistanceTolerance,
+            startCap,
+            endCap,
+            useFaceNormals = useFaceNormals,
 
-        this::write
-    )
+            polygonWriter
+        )
+    }
 }
 
 fun extrudeShape(
@@ -454,18 +456,20 @@ fun TriangleMeshBuilder.extrudeShapeSteps(
     startCap: Boolean = true,
     endCap: Boolean = true,
     useFaceNormals: Boolean = false
-) = extrudeShapeSteps(
-    shape,
-    path,
-    stepCount,
-    up0,
-    contourDistanceTolerance,
-    pathDistanceTolerance,
-    startCap = startCap,
-    endCap = endCap,
-    useFaceNormals = useFaceNormals,
-    writer = this::write
-)
+) = withPolygons { polygonWriter ->
+    extrudeShapeSteps(
+        shape,
+        path,
+        stepCount,
+        up0,
+        contourDistanceTolerance,
+        pathDistanceTolerance,
+        startCap = startCap,
+        endCap = endCap,
+        useFaceNormals = useFaceNormals,
+        writer = polygonWriter
+    )
+}
 
 /**
  * Extrude a [shape] along a [path]. The number of resulting steps
@@ -490,17 +494,19 @@ fun TriangleMeshBuilder.extrudeShapeAdaptive(
     startCap: Boolean = true,
     endCap: Boolean = true,
     useFaceNormals: Boolean = false
-) = extrudeShapeAdaptive(
-    shape,
-    path,
-    up0,
-    contourDistanceTolerance,
-    pathDistanceTolerance,
-    startCap = startCap,
-    endCap = endCap,
-    useFaceNormals = useFaceNormals,
-    writer = this::write
-)
+) = withPolygons { polygonWriter ->
+    extrudeShapeAdaptive(
+        shape,
+        path,
+        up0,
+        contourDistanceTolerance,
+        pathDistanceTolerance,
+        startCap = startCap,
+        endCap = endCap,
+        useFaceNormals = useFaceNormals,
+        writer = polygonWriter
+    )
+}
 
 /**
  * Extrude a [contour] along a [path] specifying the number of steps.
@@ -521,16 +527,18 @@ fun TriangleMeshBuilder.extrudeContourSteps(
     contourDistanceTolerance: Double = 0.5,
     pathDistanceTolerance: Double = 0.5,
     useFaceNormals: Boolean = false,
-) = extrudeContourSteps(
-    contour,
-    path,
-    stepCount,
-    up0,
-    contourDistanceTolerance,
-    pathDistanceTolerance,
-    writer = this::write,
-    useFaceNormals = useFaceNormals
-)
+) = withPolygons { polygonWriter ->
+    extrudeContourSteps(
+        contour,
+        path,
+        stepCount,
+        up0,
+        contourDistanceTolerance,
+        pathDistanceTolerance,
+        writer = polygonWriter,
+        useFaceNormals = useFaceNormals
+    )
+}
 
 /**
  * Extrude a [contour] along a [path]. The number of resulting steps
@@ -551,11 +559,13 @@ fun TriangleMeshBuilder.extrudeContourAdaptive(
     contourDistanceTolerance: Double = 0.5,
     pathDistanceTolerance: Double = 0.5,
     useFaceNormals: Boolean = false
-) = extrudeContourAdaptive(
-    contour,
-    path,
-    up0,
-    contourDistanceTolerance,
-    pathDistanceTolerance,
-    writer = this::write, useFaceNormals = useFaceNormals
-)
+) = withPolygons { polygonWriter ->
+    extrudeContourAdaptive(
+        contour,
+        path,
+        up0,
+        contourDistanceTolerance,
+        pathDistanceTolerance,
+        writer = polygonWriter, useFaceNormals = useFaceNormals
+    )
+}

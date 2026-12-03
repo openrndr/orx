@@ -82,9 +82,11 @@ Other available methods are:
 ## Meshes as MeshData
 
 `buildMeshData` takes the same DSL as `buildTriangleMesh` but returns orx-mesh's `MeshData`
-instead of a `VertexBuffer`, with equal positions, normals and texture coordinates shared.
-The result can be transformed, joined, welded, cut with CSG, sampled with orx-mesh-noise or
-given normals and tangents with `estimateNormals()` and `estimateTangents()`.
+instead of a `VertexBuffer`: the quads and other polygons of the generators stay polygons
+(spheres, boxes, cylinders, caps, extrusions; the dodecahedron has pentagons) and equal positions,
+normals and texture coordinates are shared. The result can be transformed, joined, welded, cut with
+CSG, sampled with orx-mesh-noise or given normals and tangents with `estimateNormals()` and
+`estimateTangents()`.
 
 ```kotlin
 val mesh = buildMeshData {
@@ -92,6 +94,14 @@ val mesh = buildMeshData {
 }.estimateTangents()
 val vertexBuffer = mesh.toVertexBuffer()
 ```
+
+`buildIndexedMesh` builds `MeshData` with explicit topology: `vertex()` returns the index of a vertex
+and `polygon()` adds a triangle, quad or other polygon of such indices. The primitives `sphere()`,
+`hemisphere()`, `box()`, `plane()`, `cylinder()`, `taperedCylinder()`, `cap()`, `revolve()` and
+`dodecahedron()` are built this way, and the other functions of this module write them.
+
+On the JVM, `toIndexedVertexBuffer()` of orx-mesh writes every shared vertex once with an index buffer
+for the triangles, drawn with `drawer.indexedVertexBuffer()`.
 
 ## Implicit surfaces
 

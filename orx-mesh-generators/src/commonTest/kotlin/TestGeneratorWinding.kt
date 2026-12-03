@@ -38,14 +38,14 @@ class TestGeneratorWinding {
     )
 
     /** the triangles whose winding disagrees with the normals at their corners */
-    private fun MeshData.misWound(): Int = polygons.count { t ->
+    private fun MeshData.misWound(): Int = triangulate().polygons.count { t ->
         val p = t.positions.map { vertexData.positions[it] }
         val face = (p[1] - p[0]).cross(p[2] - p[0])
         val normal = t.normals.map { vertexData.normals[it] }.reduce { a, b -> a + b }
         face.dot(normal) < 0.0
     }
 
-    private fun MeshData.volume(): Double = polygons.sumOf { t ->
+    private fun MeshData.volume(): Double = triangulate().polygons.sumOf { t ->
         val p = t.positions.map { vertexData.positions[it] }
         p[0].dot(p[1].cross(p[2])) / 6.0
     }
@@ -69,7 +69,7 @@ class TestGeneratorWinding {
         val mesh = buildMeshData { box(1.0, 1.0, 1.0) }
         assertEquals(8, mesh.vertexData.positions.size)
         assertEquals(6, mesh.vertexData.normals.size)
-        assertEquals(12, mesh.polygons.size)
+        assertEquals(6, mesh.polygons.size)
     }
 
     @Test

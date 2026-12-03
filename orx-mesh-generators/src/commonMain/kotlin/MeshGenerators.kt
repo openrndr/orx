@@ -11,6 +11,59 @@ import org.openrndr.shape.triangulate
  */
 typealias VertexWriter = (position: Vector3, normal: Vector3, texCoord: Vector2) -> Unit
 
+/** takes a convex polygon whole: its positions counterclockwise seen from where its normals point */
+internal typealias PolygonSink = (positions: List<Vector3>, normals: List<Vector3>, texCoords: List<Vector2>) -> Unit
+
+/**
+ * The [VertexWriter]s that take polygons whole, by identity, while a [TriangleMeshBuilder] hands one to a generator;
+ * a writer not among them, like [bufferWriter], gets triangles. Kotlin/JS does not let a class implement a function
+ * type, so a writer cannot say this of itself. The list is replaced rather than changed, so that it can be read while
+ * another thread replaces it; a registration lost that way only costs the polygons, which are written as triangles.
+ */
+internal object PolygonWriters {
+    private var active: List<Pair<VertexWriter, PolygonSink>> = emptyList()
+
+    fun <T> with(writer: VertexWriter, sink: PolygonSink, block: () -> T): T {
+        active = active + (writer to sink)
+        try {
+            return block()
+        } finally {
+            active = active.filter { it.first !== writer }
+        }
+    }
+
+    fun of(writer: VertexWriter): PolygonSink? = active.firstOrNull { it.first === writer }?.second
+}
+
+/**
+ * Writes the convex polygon of [positions], counterclockwise seen from where its [normals] point: whole to a writer
+ * that takes polygons, else as a fan of triangles from its first vertex.
+ */
+internal fun VertexWriter.writePolygon(positions: List<Vector3>, normals: List<Vector3>, texCoords: List<Vector2>) {
+    val sink = PolygonWriters.of(this)
+    if (sink != null) {
+        sink(positions, normals, texCoords)
+    } else {
+        for (k in 1 until positions.size - 1) {
+            this(positions[0], normals[0], texCoords[0])
+            this(positions[k], normals[k], texCoords[k])
+            this(positions[k + 1], normals[k + 1], texCoords[k + 1])
+        }
+    }
+}
+
+/** writes the polygons of [mesh] to this writer, see [writePolygon] */
+internal fun VertexWriter.writePolygons(mesh: org.openrndr.extra.mesh.IMeshData) {
+    val d = mesh.vertexData
+    for (polygon in mesh.polygons) {
+        writePolygon(
+            polygon.positions.map { d.positions[it] },
+            polygon.normals.map { d.normals[it] },
+            polygon.textureCoords.map { d.textureCoords[it] }
+        )
+    }
+}
+
 /**
  * create a [VertexWriter] that writes into a `java.nio.ByteBuffer` through [BufferWriter]
  */
@@ -170,13 +223,11 @@ fun extrudeShape(
                 val rnormal =
                     (frontRight - backRight).normalized.cross(right.second.xy0)
 
-                writer(frontLeft, lnormal, frontLeftUV)
-                writer(frontRight, rnormal, frontRightUV)
-                writer(backRight, rnormal, backRightUV)
-
-                writer(backRight, rnormal, backRightUV)
-                writer(backLeft, lnormal, backLeftUV)
-                writer(frontLeft, lnormal, frontLeftUV)
+                writer.writePolygon(
+                    listOf(frontLeft, frontRight, backRight, backLeft),
+                    listOf(lnormal, rnormal, rnormal, lnormal),
+                    listOf(frontLeftUV, frontRightUV, backRightUV, backLeftUV)
+                )
 
                 offset += width
             }
@@ -274,3 +325,12 @@ private val Vector2.safeNormalized: Vector2
             Vector2.ZERO
         }
     }
+
+/** the polygons of [mesh] as triangles in a [meshVertexBuffer] of just their size */
+internal fun meshVertexBuffer(mesh: org.openrndr.extra.mesh.IMeshData): VertexBuffer {
+    val vb = meshVertexBuffer(mesh.polygons.sumOf { it.positions.size - 2 } * 3)
+    vb.put {
+        bufferWriter(this).writePolygons(mesh)
+    }
+    return vb
+}

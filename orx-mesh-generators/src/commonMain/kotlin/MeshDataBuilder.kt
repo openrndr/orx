@@ -8,12 +8,13 @@ import org.openrndr.math.Vector2
 import org.openrndr.math.Vector3
 
 /**
- * Converts the triangles written to this builder into [MeshData]: one [IndexedPolygon] per triangle, with equal
+ * Converts what was written to this builder into [MeshData]: the polygons that generators handed over whole, like the
+ * quads of spheres, boxes, cylinders and extrusions, as polygons, the other triangles as triangles; with equal
  * positions, normals, texture coordinates and colors shared, each attribute indexed on its own. Unlike the
  * [org.openrndr.draw.VertexBuffer] that [buildTriangleMesh] fills, the result can be welded, have its normals or
  * tangents estimated, be sampled or be transformed further with the functions of orx-mesh.
  *
- * @return a [MeshData] of triangles
+ * @return a [MeshData] of polygons
  */
 fun TriangleMeshBuilder.toMeshData(): MeshData {
     val positions = mutableMapOf<Vector3, Int>()
@@ -23,17 +24,36 @@ fun TriangleMeshBuilder.toMeshData(): MeshData {
 
     fun <T> MutableMap<T, Int>.index(value: T) = getOrPut(value) { size }
 
+    fun polygon(vertices: List<TriangleMeshBuilder.VertexData>) = IndexedPolygon(
+        positions = vertices.map { positions.index(it.position) },
+        textureCoords = vertices.map { textureCoords.index(it.texCoord) },
+        colors = vertices.map { colors.index(it.color) },
+        normals = vertices.map { normals.index(it.normal) },
+        tangents = emptyList(),
+        bitangents = emptyList()
+    )
+
+    fun same(a: TriangleMeshBuilder.VertexData, b: TriangleMeshBuilder.VertexData) =
+        a.position == b.position && a.normal == b.normal && a.texCoord == b.texCoord && a.color == b.color
+
     val count = data.size - data.size % 3
-    val polygons = List(count / 3) { t ->
-        val vertices = data.subList(t * 3, t * 3 + 3)
-        IndexedPolygon(
-            positions = vertices.map { positions.index(it.position) },
-            textureCoords = vertices.map { textureCoords.index(it.texCoord) },
-            colors = vertices.map { colors.index(it.color) },
-            normals = vertices.map { normals.index(it.normal) },
-            tangents = emptyList(),
-            bitangents = emptyList()
-        )
+    val spans = polygonSpans.toMap()
+    val polygons = mutableListOf<IndexedPolygon>()
+    var i = 0
+    while (i < count) {
+        val corners = spans[i] ?: 3
+        val end = i + 3 * (corners - 2)
+        // the triangles of a polygon are a fan from its first corner, unless [data] was changed since
+        val fan = corners > 3 && end <= count && (1 until corners - 2).all { k ->
+            same(data[i + 3 * k], data[i]) && same(data[i + 3 * k + 1], data[i + 3 * k - 1])
+        }
+        if (fan) {
+            polygons += polygon(listOf(data[i], data[i + 1]) + (0 until corners - 2).map { data[i + 3 * it + 2] })
+            i = end
+        } else {
+            polygons += polygon(data.subList(i, i + 3))
+            i += 3
+        }
     }
     return MeshData(
         VertexData(

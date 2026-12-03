@@ -136,8 +136,31 @@ class TriangleMeshBuilder {
      * Append [other] data into [data], combining the two meshes.
      */
     fun concat(other: TriangleMeshBuilder) {
+        polygonSpans += other.polygonSpans.map { (start, corners) -> (start + data.size) to corners }
         data.addAll(other.data)
     }
+
+    /**
+     * The polygons that generators handed over whole, each as the index in [data] of the first of its triangles and
+     * its number of corners; its triangles are a fan from its first corner. [TriangleMeshBuilder.toMeshData] makes
+     * them polygons again.
+     */
+    internal val polygonSpans = mutableListOf<Pair<Int, Int>>()
+
+    private fun polygon(positions: List<Vector3>, normals: List<Vector3>, texCoords: List<Vector2>) {
+        polygonSpans += data.size to positions.size
+        for (k in 1 until positions.size - 1) {
+            write(positions[0], normals[0], texCoords[0])
+            write(positions[k], normals[k], texCoords[k])
+            write(positions[k + 1], normals[k + 1], texCoords[k + 1])
+        }
+    }
+
+    private val vertexWriter: VertexWriter = { position, normal, texCoord -> write(position, normal, texCoord) }
+
+    /** runs [block] with a writer that takes polygons whole, see [PolygonWriters] */
+    internal fun <T> withPolygons(block: (writer: VertexWriter) -> T): T =
+        PolygonWriters.with(vertexWriter, ::polygon) { block(vertexWriter) }
 
     /**
      * Returns a [MPPBuffer] representation of [data] used for rendering.
@@ -187,7 +210,9 @@ fun TriangleMeshBuilder.sphere(
     radius: Double,
     flipNormals: Boolean = false
 ) {
-    generateSphere(sides, segments, radius, flipNormals, this::write)
+    withPolygons { polygonWriter ->
+        generateSphere(sides, segments, radius, flipNormals, polygonWriter)
+    }
 }
 
 /**
@@ -204,7 +229,9 @@ fun TriangleMeshBuilder.hemisphere(
     radius: Double,
     flipNormals: Boolean = false
 ) {
-    generateHemisphere(sides, segments, radius, flipNormals, this::write)
+    withPolygons { polygonWriter ->
+        generateHemisphere(sides, segments, radius, flipNormals, polygonWriter)
+    }
 }
 
 /**
@@ -354,16 +381,18 @@ fun TriangleMeshBuilder.box(
     depthSegments: Int = 1,
     flipNormals: Boolean = false
 ) {
-    generateBox(
-        width,
-        height,
-        depth,
-        widthSegments,
-        heightSegments,
-        depthSegments,
-        flipNormals,
-        this::write
-    )
+    withPolygons { polygonWriter ->
+        generateBox(
+            width,
+            height,
+            depth,
+            widthSegments,
+            heightSegments,
+            depthSegments,
+            flipNormals,
+            polygonWriter
+        )
+    }
 }
 
 /**
@@ -384,15 +413,17 @@ fun TriangleMeshBuilder.cylinder(
     flipNormals: Boolean = false,
     center: Boolean = false
 ) {
-    generateCylinder(
-        sides,
-        segments,
-        radius,
-        length,
-        flipNormals,
-        center,
-        this::write
-    )
+    withPolygons { polygonWriter ->
+        generateCylinder(
+            sides,
+            segments,
+            radius,
+            length,
+            flipNormals,
+            center,
+            polygonWriter
+        )
+    }
 }
 
 /**
@@ -401,7 +432,9 @@ fun TriangleMeshBuilder.cylinder(
  * @param radius the radius of the dodecahedron
  */
 fun TriangleMeshBuilder.dodecahedron(radius: Double) {
-    generateDodecahedron(radius, this::write)
+    withPolygons { polygonWriter ->
+        generateDodecahedron(radius, polygonWriter)
+    }
 }
 
 /**
@@ -424,16 +457,18 @@ fun TriangleMeshBuilder.taperedCylinder(
     flipNormals: Boolean = false,
     center: Boolean = false
 ) {
-    generateTaperedCylinder(
-        sides,
-        segments,
-        startRadius,
-        endRadius,
-        length,
-        flipNormals,
-        center,
-        this::write
-    )
+    withPolygons { polygonWriter ->
+        generateTaperedCylinder(
+            sides,
+            segments,
+            startRadius,
+            endRadius,
+            length,
+            flipNormals,
+            center,
+            polygonWriter
+        )
+    }
 }
 
 /**
@@ -450,7 +485,9 @@ fun TriangleMeshBuilder.cap(
     radius: Double,
     envelope: List<Vector2>
 ) {
-    generateCap(sides, radius, envelope, this::write)
+    withPolygons { polygonWriter ->
+        generateCap(sides, radius, envelope, polygonWriter)
+    }
 }
 
 /**
@@ -466,7 +503,9 @@ fun TriangleMeshBuilder.revolve(
     length: Double,
     envelope: List<Vector2>
 ) {
-    generateRevolve(sides, length, envelope, this::write)
+    withPolygons { polygonWriter ->
+        generateRevolve(sides, length, envelope, polygonWriter)
+    }
 }
 
 /**
@@ -486,17 +525,19 @@ fun TriangleMeshBuilder.plane(
     widthSegments: Int = 1,
     heightSegments: Int = 1
 ) {
-    generatePlane(
-        center,
-        right,
-        forward,
-        up,
-        width,
-        height,
-        widthSegments,
-        heightSegments,
-        this::write
-    )
+    withPolygons { polygonWriter ->
+        generatePlane(
+            center,
+            right,
+            forward,
+            up,
+            width,
+            height,
+            widthSegments,
+            heightSegments,
+            polygonWriter
+        )
+    }
 }
 
 /**
@@ -519,19 +560,21 @@ fun TriangleMeshBuilder.extrudeShape(
     backCap: Boolean = true,
     sides: Boolean = true
 ) {
-    extrudeShape(
-        baseTriangles = baseTriangles,
-        contours = contours,
-        front = -length / 2.0,
-        back = length / 2.0,
-        frontScale = scale,
-        backScale = scale,
-        frontCap = frontCap,
-        backCap = backCap,
-        sides = sides,
-        flipNormals = false,
-        writer = this::write
-    )
+    withPolygons { polygonWriter ->
+        extrudeShape(
+            baseTriangles = baseTriangles,
+            contours = contours,
+            front = -length / 2.0,
+            back = length / 2.0,
+            frontScale = scale,
+            backScale = scale,
+            frontCap = frontCap,
+            backCap = backCap,
+            sides = sides,
+            flipNormals = false,
+            writer = polygonWriter
+        )
+    }
 }
 
 /**
@@ -555,19 +598,21 @@ fun TriangleMeshBuilder.extrudeShape(
     sides: Boolean = true,
     distanceTolerance: Double = 0.5
 ) {
-    extrudeShape(
-        shape = shape,
-        front = -length / 2.0,
-        back = length / 2.0,
-        frontScale = scale,
-        backScale = scale,
-        frontCap = frontCap,
-        backCap = backCap,
-        sides = sides,
-        distanceTolerance = distanceTolerance,
-        flipNormals = false,
-        writer = this::write
-    )
+    withPolygons { polygonWriter ->
+        extrudeShape(
+            shape = shape,
+            front = -length / 2.0,
+            back = length / 2.0,
+            frontScale = scale,
+            backScale = scale,
+            frontCap = frontCap,
+            backCap = backCap,
+            sides = sides,
+            distanceTolerance = distanceTolerance,
+            flipNormals = false,
+            writer = polygonWriter
+        )
+    }
 }
 
 /**
@@ -585,19 +630,21 @@ fun TriangleMeshBuilder.extrudeShapes(
     scale: Double = 1.0,
     distanceTolerance: Double = 0.5
 ) {
-    extrudeShapes(
-        shapes = shapes,
-        front = -length / 2.0,
-        back = length / 2.0,
-        frontScale = scale,
-        backScale = scale,
-        frontCap = true,
-        backCap = true,
-        sides = true,
-        distanceTolerance = distanceTolerance,
-        flipNormals = false,
-        writer = this::write
-    )
+    withPolygons { polygonWriter ->
+        extrudeShapes(
+            shapes = shapes,
+            front = -length / 2.0,
+            back = length / 2.0,
+            frontScale = scale,
+            backScale = scale,
+            frontCap = true,
+            backCap = true,
+            sides = true,
+            distanceTolerance = distanceTolerance,
+            flipNormals = false,
+            writer = polygonWriter
+        )
+    }
 }
 
 /**
