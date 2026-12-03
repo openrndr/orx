@@ -78,7 +78,8 @@ fun IndexedMeshBuilder.hemisphere(sides: Int, segments: Int, radius: Double, fli
     sphericalGrid(sides, segments, radius, 90.0, 0.5, southPole = false, flipNormals = flipNormals)
 
 /**
- * Adds a tapered cylinder along the z-axis, open at its ends: a grid of quads.
+ * Adds a tapered cylinder along the z-axis, open at its ends: a grid of quads. Its texture coordinates run around it in
+ * u, to the right seen from outside, and along it in v, from 0 at the start to 1 at the end.
  *
  * @param sides the number of sides
  * @param segments the number of segments along the z-axis
@@ -112,7 +113,8 @@ fun IndexedMeshBuilder.taperedCylinder(
             vertex(
                 Vector3(cos(side * dphi) * radius, sin(side * dphi) * radius, z),
                 normal,
-                Vector2(segment.toDouble() / segments, side.toDouble() / sides)
+                // seen from outside, u to the right around the axis and v up along it; inside out, u the other way
+                Vector2(if (flipNormals) 1.0 - side.toDouble() / sides else side.toDouble() / sides, segment.toDouble() / segments)
             )
         }
     }
@@ -146,7 +148,14 @@ fun IndexedMeshBuilder.cylinder(
 ) = taperedCylinder(sides, segments, radius, radius, length, flipNormals, center)
 
 /**
- * Adds a plane centered at [center], spanned by [right] and [forward], facing [up]: a grid of quads.
+ * Adds a plane centered at [center], spanned by [right] and [forward], facing [up]: a grid of quads, counterclockwise
+ * seen from `forward × right`, which [up] is by default.
+ *
+ * Its texture coordinates are those of OpenRNDR's images, (0, 0) at the bottom left of an image: seen from where [up]
+ * points, u grows along [right] and v against [forward], so that an image reads upright and unmirrored with its top
+ * towards `-forward`. For a positive [width] and [height], u is 0 at the `-right` edge and 1 at the `+right` edge, v is
+ * 0 at the `+forward` edge and 1 at the `-forward` edge; with [textureSize] they go up to the number of its repeats
+ * instead of 1.
  *
  * @param width the size along [right]
  * @param height the size along [forward]
@@ -169,15 +178,14 @@ fun IndexedMeshBuilder.plane(
     val forwardStep = forward.normalized * (height / heightSegments)
     val rightStep = right.normalized * (width / widthSegments)
     val corner = center - forward.normalized * (height * 0.5) - right.normalized * (width * 0.5)
-    // the texture runs along forward in x and along right in y
-    val repeats = textureSize?.let { Vector2(abs(height) / it, abs(width) / it) } ?: Vector2.ONE
+    val repeats = textureSize?.let { Vector2(abs(width) / it, abs(height) / it) } ?: Vector2.ONE
 
     val grid = List(heightSegments + 1) { v ->
         List(widthSegments + 1) { u ->
             vertex(
                 corner + forwardStep * v.toDouble() + rightStep * u.toDouble(),
                 up,
-                Vector2(1.0 - v.toDouble() / heightSegments, 1.0 - u.toDouble() / widthSegments) * repeats
+                Vector2(u.toDouble() / widthSegments, 1.0 - v.toDouble() / heightSegments) * repeats
             )
         }
     }
@@ -190,6 +198,12 @@ fun IndexedMeshBuilder.plane(
 
 /**
  * Adds a box centered at the origin: six planes of quads, see [plane].
+ *
+ * Its texture coordinates are those of OpenRNDR's images, with (0, 0) at the bottom left: seen from outside every face,
+ * u runs to the right and v up, the four sides upright with +y up, the top with -z up and the bottom with +z up. Per
+ * face, its normal, the direction of u and the direction of v:
+ * +x: (-z, +y), -x: (+z, +y), +y: (+x, -z), -y: (+x, +z), +z: (+x, +y), -z: (-x, +y). Inside out, by [flipNormals],
+ * every face is so seen from inside, with v the other way.
  *
  * @param width the size along the x-axis
  * @param height the size along the y-axis
@@ -211,13 +225,33 @@ fun IndexedMeshBuilder.box(
     flipNormals: Boolean = false,
     textureSize: Double? = null
 ) {
-    val sign = if (flipNormals) -1.0 else 1.0
-    plane(Vector3(width / 2.0 * sign, 0.0, 0.0), Vector3.UNIT_Z, Vector3.UNIT_Y, Vector3.UNIT_X, -depth, -height, depthSegments, heightSegments, textureSize)
-    plane(Vector3(-width / 2.0 * sign, 0.0, 0.0), Vector3.UNIT_Z, Vector3.UNIT_Y, -Vector3.UNIT_X, -depth, height, depthSegments, heightSegments, textureSize)
-    plane(Vector3(0.0, height / 2.0 * sign, 0.0), Vector3.UNIT_X, Vector3.UNIT_Z, Vector3.UNIT_Y, width, depth, widthSegments, depthSegments, textureSize)
-    plane(Vector3(0.0, -height / 2.0 * sign, 0.0), Vector3.UNIT_X, Vector3.UNIT_Z, -Vector3.UNIT_Y, width, -depth, widthSegments, depthSegments, textureSize)
-    plane(Vector3(0.0, 0.0, depth / 2.0 * sign), Vector3.UNIT_X, Vector3.UNIT_Y, Vector3.UNIT_Z, -width, height, widthSegments, heightSegments, textureSize)
-    plane(Vector3(0.0, 0.0, -depth / 2.0 * sign), Vector3.UNIT_X, Vector3.UNIT_Y, -Vector3.UNIT_Z, width, height, widthSegments, heightSegments, textureSize)
+    val sizes = Vector3(width, height, depth)
+    val segments = listOf(widthSegments, heightSegments, depthSegments)
+    fun size(axis: Vector3) = abs(axis.dot(sizes))
+    fun segmentsAlong(axis: Vector3) = segments[listOf(abs(axis.x), abs(axis.y), abs(axis.z)).indexOf(1.0)]
+    // every face: its normal, the direction of u and the direction of v, normal = u × v
+    val faces = listOf(
+        Triple(Vector3.UNIT_X, -Vector3.UNIT_Z, Vector3.UNIT_Y),
+        Triple(-Vector3.UNIT_X, Vector3.UNIT_Z, Vector3.UNIT_Y),
+        Triple(Vector3.UNIT_Y, Vector3.UNIT_X, -Vector3.UNIT_Z),
+        Triple(-Vector3.UNIT_Y, Vector3.UNIT_X, Vector3.UNIT_Z),
+        Triple(Vector3.UNIT_Z, Vector3.UNIT_X, Vector3.UNIT_Y),
+        Triple(-Vector3.UNIT_Z, -Vector3.UNIT_X, Vector3.UNIT_Y)
+    )
+    for ((normal, u, v) in faces) {
+        // forward is against v, so that v runs against forward; inside out, forward is along v and the face looks in
+        plane(
+            center = normal * (size(normal) / 2.0),
+            right = u,
+            forward = if (flipNormals) v else -v,
+            up = if (flipNormals) -normal else normal,
+            width = size(u),
+            height = size(v),
+            widthSegments = segmentsAlong(u),
+            heightSegments = segmentsAlong(v),
+            textureSize = textureSize
+        )
+    }
 }
 
 /**

@@ -94,15 +94,33 @@ class TestIndexedPrimitives {
     @Test
     fun theIndexedPrimitivesHaveTheTrianglesOfTheLegacyGenerators() {
         for ((name, generators) in shapes) {
-            val legacy = written(generators.first, true)
-            assertEquals(legacy, triangles(buildIndexedMesh(generators.second), true), "$name, indexed")
+            val indexed = buildIndexedMesh(generators.second)
+            if (name in newTextureCoords) {
+                // the same surface, its quads perhaps split along the other diagonal, with new texture coordinates
+                assertEquals(corners(written(generators.first, false)), corners(triangles(indexed, false)), "$name, indexed")
+            } else {
+                assertEquals(written(generators.first, true), triangles(indexed, true), "$name, indexed")
+            }
         }
+    }
+
+    /** the shapes whose texture coordinates follow OpenRNDR's images now, unlike the legacy generators */
+    private val newTextureCoords = setOf("box", "flipped box", "plane", "cylinder", "flipped cylinder", "tapered cylinder")
+
+    /** the corners of [triangles] and the area they cover, which do not depend on how quads are split */
+    private fun corners(triangles: List<String>): Pair<Set<String>, Long> {
+        val corners = triangles.flatMap { it.split(" | ") }.toSet()
+        val area = triangles.sumOf { t ->
+            val p = t.split(" | ").map { c -> c.split(",").take(3).map { it.toDouble() / 1E6 }.let { Vector3(it[0], it[1], it[2]) } }
+            (p[1] - p[0]).cross(p[2] - p[0]).length / 2.0
+        }
+        return corners to kotlin.math.round(area * 1E4).toLong()
     }
 
     @Test
     fun theTriangleBuilderStillWritesTheTrianglesOfTheLegacyGenerators() {
         assertEquals(written({ w -> legacySphere(16, 8, 1.0, false, w) }, true), triangles({ sphere(16, 8, 1.0) }, true))
-        assertEquals(written({ w -> legacyBox(1.0, 2.0, 3.0, 1, 1, 1, false, w) }, true), triangles({ box(1.0, 2.0, 3.0) }, true))
+        assertEquals(corners(written({ w -> legacyBox(1.0, 2.0, 3.0, 1, 1, 1, false, w) }, false)), corners(triangles({ box(1.0, 2.0, 3.0) }, false)))
         assertEquals(written({ w -> legacyDodecahedron(1.0, w) }, true), written({ w -> generateDodecahedron(1.0, w) }, true))
     }
 
@@ -132,7 +150,7 @@ class TestIndexedPrimitives {
         // the legacy generator gave every quad of a segmented plane a patch of the texture turned and shifted against
         // its neighbours, the indexed one spreads the texture continuously over the face
         val indexed = buildIndexedMesh { box(1.0, 2.0, 3.0, 2, 3, 4) }
-        assertEquals(written({ w -> legacyBox(1.0, 2.0, 3.0, 2, 3, 4, false, w) }, false), triangles(indexed, false))
+        assertEquals(corners(written({ w -> legacyBox(1.0, 2.0, 3.0, 2, 3, 4, false, w) }, false)), corners(triangles(indexed, false)))
         // a quad per segment, two faces for each pair of axes
         assertEquals(2 * (2 * 3 + 2 * 4 + 3 * 4), indexed.polygons.size)
     }

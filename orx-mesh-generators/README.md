@@ -95,6 +95,11 @@ val mesh = buildMeshData {
 val vertexBuffer = mesh.toVertexBuffer()
 ```
 
+Texture coordinates follow OpenRNDR's images, (0, 0) at the bottom left of an image: seen from
+where a face points, u grows to the right and v up. The sides of a box are upright with +y up, its
+top has -z up and its bottom +z; a plane has u along `right` and v against `forward`; a sphere and a
+cylinder have u around their axis and v along it.
+
 `buildIndexedMesh` builds `MeshData` with explicit topology: `vertex()` returns the index of a vertex
 and `polygon()` adds a triangle, quad or other polygon of such indices. The primitives `sphere()`,
 `hemisphere()`, `box()`, `plane()`, `cylinder()`, `taperedCylinder()`, `cap()`, `revolve()` and

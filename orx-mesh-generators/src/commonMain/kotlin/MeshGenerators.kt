@@ -282,11 +282,12 @@ fun extrudeShape(
                 val height = frontRight.distanceTo(backRight)
 
 
-                val backRightUV = Vector2(offset + width, 0.0)
-                val backLeftUV = Vector2(offset, 0.0)
+                // seen from outside, u to the right along the contour and v up from the front to the back
+                val backRightUV = Vector2(offset + width, height)
+                val backLeftUV = Vector2(offset, height)
 
-                val frontLeftUV = Vector2(offset, height)
-                val frontRightUV = Vector2(offset + width, height)
+                val frontLeftUV = Vector2(offset, 0.0)
+                val frontRightUV = Vector2(offset + width, 0.0)
 
 
                 val lnormal =
