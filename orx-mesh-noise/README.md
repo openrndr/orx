@@ -1,6 +1,8 @@
 # orx-mesh-noise
 
-Generate random samples on the surface of a mesh.
+Generate random samples on the surface of a mesh: uniformly distributed with `uniform()`, or
+evenly spread blue noise with `blueNoise()`, by weighted sample elimination (Yuksel 2015).
+`tiledBlueNoise()` makes tileable 2D blue noise.
 
 The points are spread by surface area: a triangle twice as large receives twice as many points,
 however the mesh is tessellated. Use them to scatter objects over a model, such as hair, grass,
