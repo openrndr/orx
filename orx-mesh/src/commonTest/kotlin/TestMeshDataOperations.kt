@@ -54,6 +54,17 @@ class TestMeshDataOperations {
     }
 
     @Test
+    fun triangulatedQuadsKeepTheAttributesOfTheirCorners() {
+        val box = cube(2.0)
+        for (quad in box.polygons) {
+            val corner = quad.positions.zip(quad.textureCoords).toMap()
+            for (triangle in quad.triangulate(box.vertexData)) {
+                assertEquals(triangle.positions.map { corner.getValue(it) }, triangle.textureCoords)
+            }
+        }
+    }
+
+    @Test
     fun aFlatMeshWithoutIndicesIsATriangleSoup() {
         val flat = FlatMeshData(floatArrayOf(0f, 0f, 0f, 1f, 0f, 0f, 0f, 1f, 0f))
         assertEquals(1, flat.triangleCount)

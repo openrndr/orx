@@ -220,6 +220,14 @@ data class IndexedPolygon(
     fun triangulate(vertexData: IVertexData): List<IndexedPolygon> {
         return when {
             positions.size == 3 -> listOf(this)
+            // a quad that is not quite planar, as on curved surfaces, is split along its first diagonal too
+            positions.size == 4 && isConvexQuad(vertexData) -> listOf(listOf(0, 1, 2), listOf(0, 2, 3)).map { corners ->
+                val p = positions.slice(corners)
+                // attributes indexed as the positions are share the list of the positions
+                fun List<Int>.corners() = if (this === positions) p else if (isEmpty()) this else slice(corners)
+                IndexedPolygon(p, textureCoords.corners(), colors.corners(), normals.corners(), tangents.corners(), bitangents.corners())
+            }
+
             isPlanar(vertexData) && isConvex(vertexData) -> {
                 val triangleCount = positions.size - 2
                 (0 until triangleCount).map {
@@ -227,8 +235,8 @@ data class IndexedPolygon(
                         listOf(positions[0], positions[it + 1], positions[it + 2]),
                         listOfNotNull(
                             textureCoords.getOrNull(0),
-                            textureCoords.getOrNull(it),
-                            textureCoords.getOrNull(it + 1)
+                            textureCoords.getOrNull(it + 1),
+                            textureCoords.getOrNull(it + 2)
                         ),
                         listOfNotNull(
                             colors.getOrNull(0),
@@ -237,8 +245,8 @@ data class IndexedPolygon(
                         ),
                         listOfNotNull(
                             normals.getOrNull(0),
-                            normals.getOrNull(it),
-                            normals.getOrNull(it + 1)
+                            normals.getOrNull(it + 1),
+                            normals.getOrNull(it + 2)
                         ),
                         listOfNotNull(
                             tangents.getOrNull(0),
@@ -333,5 +341,18 @@ data class MutableIndexedPolygon(
             vertexData.colors.slice(colors).toMutableList(),
             vertexData.normals.slice(normals).toMutableList()
         )
+    }
+}
+
+/**
+ * Whether the quad turns the same way at each of its corners about the normal of its diagonals, which is true of a
+ * convex quad also when it is not quite planar; cheaper than [IIndexedPolygon.isConvex]
+ */
+private fun IIndexedPolygon.isConvexQuad(vertexData: IVertexData): Boolean {
+    val p = positions.map { vertexData.positions[it] }
+    val normal = (p[2] - p[0]).cross(p[3] - p[1])
+    return (0 until 4).all { i ->
+        val a = p[i]; val b = p[(i + 1) % 4]; val c = p[(i + 2) % 4]
+        (b - a).cross(c - b).dot(normal) > 0.0
     }
 }

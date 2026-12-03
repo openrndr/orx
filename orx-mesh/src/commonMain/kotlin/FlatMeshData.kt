@@ -91,6 +91,41 @@ fun IMeshData.toFlatMeshData(): FlatMeshData {
     val hasTangents = triangles.isNotEmpty() && triangles.all { it.tangents.size == it.positions.size }
     val hasBitangents = hasTangents && hasNormals && triangles.all { it.bitangents.size == it.positions.size }
 
+    // every attribute indexed as the positions are, as IndexedMeshBuilder makes them: the vertices are the positions
+    val unified = vertexData.let { d ->
+        (!hasNormals || d.normals.size == d.positions.size) &&
+            (!hasTextureCoords || d.textureCoords.size == d.positions.size) &&
+            (!hasColors || d.colors.size == d.positions.size) &&
+            (!hasTangents || d.tangents.size == d.positions.size) &&
+            (!hasBitangents || d.bitangents.size == d.positions.size)
+    } && triangles.all { t ->
+        val p = t.positions
+        (!hasNormals || t.normals === p || t.normals == p) && (!hasTextureCoords || t.textureCoords === p || t.textureCoords == p) &&
+            (!hasColors || t.colors === p || t.colors == p) && (!hasTangents || t.tangents === p || t.tangents == p) &&
+            (!hasBitangents || t.bitangents === p || t.bitangents == p)
+    }
+    if (unified) {
+        val d = vertexData
+        val count = d.positions.size
+        fun floats(size: Int, put: (FloatArray, Int) -> Unit) = FloatArray(count * size).also { a ->
+            for (i in 0 until count) put(a, i)
+        }
+        return FlatMeshData(
+            positions = floats(3) { a, i -> val v = d.positions[i]; a[i * 3] = v.x.toFloat(); a[i * 3 + 1] = v.y.toFloat(); a[i * 3 + 2] = v.z.toFloat() },
+            normals = if (hasNormals) floats(3) { a, i -> val v = d.normals[i]; a[i * 3] = v.x.toFloat(); a[i * 3 + 1] = v.y.toFloat(); a[i * 3 + 2] = v.z.toFloat() } else null,
+            textureCoords = if (hasTextureCoords) floats(2) { a, i -> val v = d.textureCoords[i]; a[i * 2] = v.x.toFloat(); a[i * 2 + 1] = v.y.toFloat() } else null,
+            colors = if (hasColors) floats(4) { a, i ->
+                val c = d.colors[i]; a[i * 4] = c.r.toFloat(); a[i * 4 + 1] = c.g.toFloat(); a[i * 4 + 2] = c.b.toFloat(); a[i * 4 + 3] = c.alpha.toFloat()
+            } else null,
+            tangents = if (hasTangents) floats(4) { a, i ->
+                val t = d.tangents[i]
+                val w = if (hasBitangents && d.normals[i].cross(t).dot(d.bitangents[i]) < 0.0) -1.0f else 1.0f
+                a[i * 4] = t.x.toFloat(); a[i * 4 + 1] = t.y.toFloat(); a[i * 4 + 2] = t.z.toFloat(); a[i * 4 + 3] = w
+            } else null,
+            indices = IntArray(triangles.size * 3) { triangles[it / 3].positions[it % 3] }
+        )
+    }
+
     data class Key(val p: Int, val t: Int, val c: Int, val n: Int, val tg: Int, val b: Int)
 
     val vertices = mutableMapOf<Key, Int>()
