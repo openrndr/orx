@@ -1,0 +1,216 @@
+package org.openrndr.extra.meshgenerators.implicit
+
+import org.openrndr.extra.mesh.IndexedPolygon
+import org.openrndr.extra.mesh.MeshData
+import org.openrndr.extra.mesh.VertexData
+import org.openrndr.math.Vector2
+import org.openrndr.math.Vector3
+import org.openrndr.shape.Box
+import kotlin.math.abs
+import kotlin.math.ceil
+import kotlin.math.sqrt
+
+/**
+ * A mesh of the surface where [field] is 0, between [min] and [max], in cells of [cell]: inside where the field is
+ * below 0, as a signed distance field is. By surface nets: a vertex in every cell the surface passes through, at the
+ * mean of where it crosses the edges of the cell, and a quad, two triangles, across every edge of the grid it crosses,
+ * between the four cells around that edge, facing the way the field rises; the normals of the field's gradient there,
+ * so that the surface is shaded smooth; texture coordinates of x and y, a repeat a unit. The surface should be closed
+ * within the box, or it is open where the box cuts it. The vertices are shared by the triangles around them.
+ *
+ * When [sharp], by dual contouring, as Ju, Losasso, Schaefer and Warren have it in Dual Contouring of Hermite Data,
+ * 2002, with the field itself to ask rather than samples of it only: where the surface crosses each edge found by
+ * bisection, its normal there by the gradient of the field, and the vertex of the cell where it best fits the planes
+ * through those crossings, square to those normals; least squares, in the directions the planes do not settle kept to
+ * the mean of the crossings, and kept in its cell; so that edges and corners where the surface folds sharply are
+ * met, rather than rounded off. Its normals then of its faces, each averaged with those around it that turn from it by
+ * less than [crease] degrees, so that a sharp edge is shaded sharp and a curve smooth, see [creasedNormals].
+ *
+ * Surface nets are the fastest and give smooth surfaces; with [sharp] the field is asked more often, for surfaces with
+ * edges and corners. When only distances on a grid are known, not the field, use [sdfDualContouring] instead.
+ */
+fun implicitMesh(
+    min: Vector3,
+    max: Vector3,
+    cell: Double,
+    sharp: Boolean = false,
+    crease: Double = 40.0,
+    field: (Vector3) -> Double
+): MeshData {
+    val nx = ceil((max.x - min.x) / cell).toInt()
+    val ny = ceil((max.y - min.y) / cell).toInt()
+    val nz = ceil((max.z - min.z) / cell).toInt()
+    // the field at the corners of the cells
+    fun corner(i: Int, j: Int, k: Int) = Vector3(min.x + i * cell, min.y + j * cell, min.z + k * cell)
+    val sx = nx + 1
+    val sy = ny + 1
+    val values = DoubleArray(sx * sy * (nz + 1))
+    for (k in 0..nz) for (j in 0..ny) for (i in 0..nx) values[(k * sy + j) * sx + i] = field(corner(i, j, k))
+    fun value(i: Int, j: Int, k: Int) = values[(k * sy + j) * sx + i]
+
+    // a vertex in every cell the surface passes through, at the mean of the crossings of its twelve edges
+    val vertexOf = IntArray(nx * ny * nz) { -1 }
+    val positions = mutableListOf<Vector3>()
+    val edges = listOf(
+        intArrayOf(0, 0, 0, 1, 0, 0), intArrayOf(0, 1, 0, 1, 1, 0), intArrayOf(0, 0, 1, 1, 0, 1), intArrayOf(0, 1, 1, 1, 1, 1),
+        intArrayOf(0, 0, 0, 0, 1, 0), intArrayOf(1, 0, 0, 1, 1, 0), intArrayOf(0, 0, 1, 0, 1, 1), intArrayOf(1, 0, 1, 1, 1, 1),
+        intArrayOf(0, 0, 0, 0, 0, 1), intArrayOf(1, 0, 0, 1, 0, 1), intArrayOf(0, 1, 0, 0, 1, 1), intArrayOf(1, 1, 0, 1, 1, 1)
+    )
+    val crossings = ArrayList<Vector3>(12)
+    for (k in 0 until nz) for (j in 0 until ny) for (i in 0 until nx) {
+        crossings.clear()
+        for (e in edges) {
+            val a = value(i + e[0], j + e[1], k + e[2])
+            val b = value(i + e[3], j + e[4], k + e[5])
+            if ((a < 0.0) == (b < 0.0)) continue
+            val pa = corner(i + e[0], j + e[1], k + e[2])
+            val pb = corner(i + e[3], j + e[4], k + e[5])
+            crossings += if (sharp) crossing(pa, pb, a, field) else pa + (pb - pa) * (a / (a - b))
+        }
+        if (crossings.isNotEmpty()) {
+            vertexOf[(k * ny + j) * nx + i] = positions.size
+            val mean = crossings.fold(Vector3.ZERO) { s, c -> s + c } / crossings.size.toDouble()
+            positions += if (sharp) fitted(crossings, mean, corner(i, j, k), cell, field) else mean
+        }
+    }
+    fun vertex(i: Int, j: Int, k: Int) =
+        if (i in 0 until nx && j in 0 until ny && k in 0 until nz) vertexOf[(k * ny + j) * nx + i] else -1
+
+    // a quad across every edge of the grid the surface crosses, between the four cells around it, facing the way the
+    // field rises along the edge, out of what is inside. The cells go round the edge as the two other axes turn,
+    // y to z about x, z to x about y, x to y about z, so that they face along it, and the other way round when the
+    // field falls along it
+    val indices = mutableListOf<Int>()
+    fun quad(a: Int, b: Int, c: Int, d: Int, along: Boolean) {
+        if (a < 0 || b < 0 || c < 0 || d < 0) return
+        if (along) indices += listOf(a, b, c, a, c, d) else indices += listOf(a, c, b, a, d, c)
+    }
+    for (k in 0..nz) for (j in 0..ny) for (i in 0..nx) {
+        val here = value(i, j, k)
+        if (i < nx && (here < 0.0) != (value(i + 1, j, k) < 0.0))
+            quad(vertex(i, j - 1, k - 1), vertex(i, j, k - 1), vertex(i, j, k), vertex(i, j - 1, k), here < 0.0)
+        if (j < ny && (here < 0.0) != (value(i, j + 1, k) < 0.0))
+            quad(vertex(i - 1, j, k - 1), vertex(i - 1, j, k), vertex(i, j, k), vertex(i, j, k - 1), here < 0.0)
+        if (k < nz && (here < 0.0) != (value(i, j, k + 1) < 0.0))
+            quad(vertex(i - 1, j - 1, k), vertex(i, j - 1, k), vertex(i, j, k), vertex(i - 1, j, k), here < 0.0)
+    }
+
+    if (sharp) return creased(positions, indices, crease)
+
+    // the normals of the gradient of the field, by central differences a tenth of a cell either way
+    val e = cell * 0.1
+    val normals = positions.map { p ->
+        Vector3(
+            field(p + Vector3(e, 0.0, 0.0)) - field(p - Vector3(e, 0.0, 0.0)),
+            field(p + Vector3(0.0, e, 0.0)) - field(p - Vector3(0.0, e, 0.0)),
+            field(p + Vector3(0.0, 0.0, e)) - field(p - Vector3(0.0, 0.0, e))
+        ).let { if (it.length > 1e-12) it.normalized else Vector3.UNIT_Y }
+    }
+    return MeshData(
+        VertexData(positions = positions, textureCoords = positions.map { Vector2(it.x, it.y) }, normals = normals),
+        triangles(indices)
+    )
+}
+
+/**
+ * A mesh of the surface where [field] is 0 within [bounds], in cells of [cell], see the [implicitMesh] of a minimum
+ * and a maximum.
+ */
+fun implicitMesh(
+    bounds: Box,
+    cell: Double,
+    sharp: Boolean = false,
+    crease: Double = 40.0,
+    field: (Vector3) -> Double
+): MeshData = implicitMesh(bounds.corner, bounds.corner + Vector3(bounds.width, bounds.height, bounds.depth), cell, sharp, crease, field)
+
+/** the triangles of [indices], three at a time, their positions, texture coordinates and normals all by the same index */
+internal fun triangles(indices: List<Int>): List<IndexedPolygon> = indices.chunked(3).map {
+    IndexedPolygon(it, it, emptyList(), it, emptyList(), emptyList())
+}
+
+/** where the surface crosses the edge from [pa] to [pb], the field [a] at [pa] of the other sign than at [pb]: by bisection */
+private fun crossing(pa: Vector3, pb: Vector3, a: Double, field: (Vector3) -> Double): Vector3 {
+    var lo = 0.0
+    var hi = 1.0
+    val inside = a < 0.0
+    repeat(12) {
+        val t = (lo + hi) * 0.5
+        if ((field(pa + (pb - pa) * t) < 0.0) == inside) lo = t else hi = t
+    }
+    return pa + (pb - pa) * ((lo + hi) * 0.5)
+}
+
+/** the gradient of [field] at [p], by central differences [e] either way, of unit length */
+private fun gradient(p: Vector3, e: Double, field: (Vector3) -> Double): Vector3 {
+    val g = Vector3(
+        field(p + Vector3(e, 0.0, 0.0)) - field(p - Vector3(e, 0.0, 0.0)),
+        field(p + Vector3(0.0, e, 0.0)) - field(p - Vector3(0.0, e, 0.0)),
+        field(p + Vector3(0.0, 0.0, e)) - field(p - Vector3(0.0, 0.0, e))
+    )
+    return if (g.length > 1e-12) g.normalized else Vector3.ZERO
+}
+
+/**
+ * the point that best fits the planes through [crossings], square to the normals of the field there: the least
+ * squares solution of n · x = n · p for them all, about their [mean], from the eigenvectors of AᵀA, those of
+ * eigenvalues below a hundredth of the largest, a tenth in the singular values of A, left at the mean; kept in the
+ * cell from [low], [cell] a side
+ */
+private fun fitted(crossings: List<Vector3>, mean: Vector3, low: Vector3, cell: Double, field: (Vector3) -> Double): Vector3 {
+    val m = DoubleArray(9)
+    val r = DoubleArray(3)
+    for (c in crossings) {
+        val n = gradient(c, cell * 0.01, field)
+        val d = n.dot(c - mean)
+        val nn = doubleArrayOf(n.x, n.y, n.z)
+        for (a in 0 until 3) {
+            for (b in 0 until 3) m[a * 3 + b] += nn[a] * nn[b]
+            r[a] += nn[a] * d
+        }
+    }
+    val (values, vectors) = symmetricEigen(m)
+    val largest = values.maxOrNull() ?: 0.0
+    var x = Vector3.ZERO
+    for (k in 0 until 3) {
+        if (values[k] < 0.01 * largest || values[k] <= 1e-12) continue
+        val v = Vector3(vectors[k * 3], vectors[k * 3 + 1], vectors[k * 3 + 2])
+        x += v * ((v.x * r[0] + v.y * r[1] + v.z * r[2]) / values[k])
+    }
+    val p = mean + x
+    return Vector3(p.x.coerceIn(low.x, low.x + cell), p.y.coerceIn(low.y, low.y + cell), p.z.coerceIn(low.z, low.z + cell))
+}
+
+/**
+ * the eigenvalues and eigenvectors of the symmetric 3 by 3 matrix [m], by rows, by the rotations of Jacobi: the values,
+ * and the vectors, the k-th at 3k
+ */
+internal fun symmetricEigen(m: DoubleArray): Pair<DoubleArray, DoubleArray> {
+    val a = m.copyOf()
+    val v = doubleArrayOf(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0)
+    repeat(24) {
+        for ((p, q) in listOf(0 to 1, 0 to 2, 1 to 2)) {
+            val apq = a[p * 3 + q]
+            if (abs(apq) < 1e-15) continue
+            val theta = (a[q * 3 + q] - a[p * 3 + p]) / (2.0 * apq)
+            val t = (if (theta >= 0.0) 1.0 else -1.0) / (abs(theta) + sqrt(theta * theta + 1.0))
+            val c = 1.0 / sqrt(t * t + 1.0)
+            val s = t * c
+            for (k in 0 until 3) {
+                val akp = a[k * 3 + p]; val akq = a[k * 3 + q]
+                a[k * 3 + p] = c * akp - s * akq; a[k * 3 + q] = s * akp + c * akq
+            }
+            for (k in 0 until 3) {
+                val apk = a[p * 3 + k]; val aqk = a[q * 3 + k]
+                a[p * 3 + k] = c * apk - s * aqk; a[q * 3 + k] = s * apk + c * aqk
+            }
+            for (k in 0 until 3) {
+                val vkp = v[k * 3 + p]; val vkq = v[k * 3 + q]
+                v[k * 3 + p] = c * vkp - s * vkq; v[k * 3 + q] = s * vkp + c * vkq
+            }
+        }
+    }
+    // the eigenvectors are the columns of v
+    val vectors = DoubleArray(9) { v[(it % 3) * 3 + it / 3] }
+    return doubleArrayOf(a[0], a[4], a[8]) to vectors
+}

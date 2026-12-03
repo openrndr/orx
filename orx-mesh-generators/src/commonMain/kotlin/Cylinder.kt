@@ -119,7 +119,8 @@ fun generateTaperedCylinder(
             val n1 = (Matrix44.rotateZ((side + 1) * ddeg) * baseNormal.xyz0).xyz.normalized * invertFactor
 
 
-            if (flipNormals) {
+            // counterclockwise seen from where the normals point: outward, or inward when flipped
+            if (!flipNormals) {
                 writer(Vector3(x00, y00, z0), n0, Vector2(u0, v0))
                 writer(Vector3(x10, y10, z0), n1, Vector2(u0, v1))
                 writer(Vector3(x11, y11, z1), n1, Vector2(u1, v1))

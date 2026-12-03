@@ -79,6 +79,36 @@ Other available methods are:
 - `twist()`: post-processing effect to twist a mesh around an axis. 
 - `extrudeContourSteps()`: uses Parallel Transport Frames to extrude a contour along a 3D path. 
 
+## Meshes as MeshData
+
+`buildMeshData` takes the same DSL as `buildTriangleMesh` but returns orx-mesh's `MeshData`
+instead of a `VertexBuffer`, with equal positions, normals and texture coordinates shared.
+The result can be transformed, joined, welded, cut with CSG, sampled with orx-mesh-noise or
+given normals and tangents with `estimateNormals()` and `estimateTangents()`.
+
+```kotlin
+val mesh = buildMeshData {
+    box(2.0, 2.0, 2.0)
+}.estimateTangents()
+val vertexBuffer = mesh.toVertexBuffer()
+```
+
+## Implicit surfaces
+
+The `implicit` package turns a signed distance function into a `MeshData`:
+
+- `implicitMesh()` meshes a field by surface nets; with `sharp = true` its vertices are fitted to
+  the planes of the field so edges and corners stay sharp.
+- `sdfDualContouring()` meshes a `DistanceGrid` of orx-mesh by dual contouring.
+- `Sdf` has distance functions of common shapes and their smooth unions, differences and intersections.
+- `creasedNormals()` splits normals at edges sharper than an angle.
+
+```kotlin
+val mesh = implicitMesh(Vector3(-2.0, -2.0, -2.0), Vector3(2.0, 2.0, 2.0), 0.05) { p ->
+    Sdf.union(Sdf.sphere(p, 1.0), Sdf.torus(p, 1.2, 0.3), 0.2)
+}
+```
+
 The [demo folder](src/jvmDemo/kotlin) contains examples using these methods.
 
 Check out the [source code](src/commonMain/kotlin) to learn about function arguments.
