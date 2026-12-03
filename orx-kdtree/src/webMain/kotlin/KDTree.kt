@@ -27,8 +27,11 @@ actual fun <T> buildKDTree(items: MutableList<T>, dimensions: Int, mapper: (T, I
 
             node.median = mapper(median, dimension)
             node.item = median
+            // skip the median only once, the list may hold the same object more than once
+            var medianSkipped = false
             for (item in items) {
-                if (item === median) {
+                if (!medianSkipped && item === median) {
+                    medianSkipped = true
                     continue
                 }
                 if (mapper(item, dimension) < node.median) {
