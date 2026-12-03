@@ -62,6 +62,13 @@ when the tree was built. That is fine when objects move little between frames. W
 move a lot the rectangles of the inner nodes grow and overlap, queries visit more of the
 tree, and rebuilding with `fromObjects` becomes the better choice.
 
+## 3D and meshes
+
+- `BVHNode3D` is a tree of 3D boxes: point and box queries, intersecting pairs, ray casting (first hit or all hits,
+  front to back) and nearest objects, with the test of an object given by the caller.
+- `MeshBVH`, made with `IMeshData.bvh()`, is a tree of the triangles of an orx-mesh mesh: ray casting with barycentric
+  coordinates and interpolated normals, closest points, and inside tests of closed meshes.
+
 ## Related
 
 [orx-quadtree](https://github.com/openrndr/orx/tree/master/orx-quadtree),

@@ -106,8 +106,9 @@ class BVHNode2D(
 
 
             val splitValue = mapper(objects[indices[splitIndex]]).center[axis]
-            val leftIndices = IntArray(indices.size / 2 + 1).apply { fill(-1) }
-            val rightIndices = IntArray(indices.size / 2 + 1).apply { fill(-1) }
+            // either side can take more than half when centers equal the split value
+            val leftIndices = IntArray(indices.size).apply { fill(-1) }
+            val rightIndices = IntArray(indices.size).apply { fill(-1) }
 
             var leftCount = 0
             var rightCount = 0
@@ -122,6 +123,14 @@ class BVHNode2D(
                 }
             }
 
+            // all centers on one side, the same along the axis: split in half
+            if (leftCount == 0 || rightCount == 0) {
+                val half = indices.size / 2
+                indices.copyInto(leftIndices, 0, 0, half)
+                indices.copyInto(rightIndices, 0, half, indices.size)
+                leftCount = half
+                rightCount = indices.size - half
+            }
 
             if (indices.size > 1000) {
                 coroutineScope {
