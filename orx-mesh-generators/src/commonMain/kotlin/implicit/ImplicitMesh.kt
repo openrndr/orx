@@ -28,6 +28,10 @@ import kotlin.math.sqrt
  *
  * Surface nets are the fastest and give smooth surfaces; with [sharp] the field is asked more often, for surfaces with
  * edges and corners. When only distances on a grid are known, not the field, use [sdfDualContouring] instead.
+ *
+ * Most of the time goes into sampling [field] at the corners of every cell. [forEachSlice] runs that, a slice of
+ * constant z at a time: by default one after the other; on the JVM [parallelSlices] runs them on all cores, for a
+ * [field] that can be called from several threads at once.
  */
 fun implicitMesh(
     min: Vector3,
@@ -35,6 +39,7 @@ fun implicitMesh(
     cell: Double,
     sharp: Boolean = false,
     crease: Double = 40.0,
+    forEachSlice: (count: Int, slice: (k: Int) -> Unit) -> Unit = sequentialSlices,
     field: (Vector3) -> Double
 ): MeshData {
     val nx = ceil((max.x - min.x) / cell).toInt()
@@ -45,7 +50,7 @@ fun implicitMesh(
     val sx = nx + 1
     val sy = ny + 1
     val values = DoubleArray(sx * sy * (nz + 1))
-    for (k in 0..nz) for (j in 0..ny) for (i in 0..nx) values[(k * sy + j) * sx + i] = field(corner(i, j, k))
+    forEachSlice(nz + 1) { k -> for (j in 0..ny) for (i in 0..nx) values[(k * sy + j) * sx + i] = field(corner(i, j, k)) }
     fun value(i: Int, j: Int, k: Int) = values[(k * sy + j) * sx + i]
 
     // a vertex in every cell the surface passes through, at the mean of the crossings of its twelve edges
@@ -121,8 +126,14 @@ fun implicitMesh(
     cell: Double,
     sharp: Boolean = false,
     crease: Double = 40.0,
+    forEachSlice: (count: Int, slice: (k: Int) -> Unit) -> Unit = sequentialSlices,
     field: (Vector3) -> Double
-): MeshData = implicitMesh(bounds.corner, bounds.corner + Vector3(bounds.width, bounds.height, bounds.depth), cell, sharp, crease, field)
+): MeshData = implicitMesh(
+    bounds.corner, bounds.corner + Vector3(bounds.width, bounds.height, bounds.depth), cell, sharp, crease, forEachSlice, field
+)
+
+/** runs the slices of [implicitMesh] one after the other */
+val sequentialSlices: (count: Int, slice: (k: Int) -> Unit) -> Unit = { count, slice -> for (k in 0 until count) slice(k) }
 
 /** the triangles of [indices], three at a time, their positions, texture coordinates and normals all by the same index */
 internal fun triangles(indices: List<Int>): List<IndexedPolygon> = indices.chunked(3).map {
