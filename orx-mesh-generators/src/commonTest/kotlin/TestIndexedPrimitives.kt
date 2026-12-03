@@ -128,11 +128,31 @@ class TestIndexedPrimitives {
 
     @Test
     fun segmentedBoxesHaveTheSameSurfaceAndContinuousTextureCoordinates() {
-        // the triangle builder maps every quad of a segmented plane on the whole texture, the indexed one spreads it
+        // the legacy generator gave every quad of a segmented plane a patch of the texture turned and shifted against
+        // its neighbours, the indexed one spreads the texture continuously over the face
         val indexed = buildIndexedMesh { box(1.0, 2.0, 3.0, 2, 3, 4) }
         assertEquals(written({ w -> legacyBox(1.0, 2.0, 3.0, 2, 3, 4, false, w) }, false), triangles(indexed, false))
         // a quad per segment, two faces for each pair of axes
         assertEquals(2 * (2 * 3 + 2 * 4 + 3 * 4), indexed.polygons.size)
+    }
+
+    @Test
+    fun aTextureSizeKeepsTheScaleOfTheTextureOnEveryFace() {
+        // a box of 2 by 3 by 4 with a texture repeating every 0.5: every face spans its size over 0.5
+        val box = buildIndexedMesh { box(2.0, 3.0, 4.0, textureSize = 0.5) }
+        val d = box.vertexData
+        for (face in box.polygons) {
+            val p = face.positions.map { d.positions[it] }
+            val t = face.textureCoords.map { d.textureCoords[it] }
+            // along every edge of the face the texture coordinates change by the length of the edge over 0.5
+            for (k in p.indices) {
+                val edge = p[(k + 1) % 4].distanceTo(p[k])
+                assertEquals(edge / 0.5, t[(k + 1) % 4].distanceTo(t[k]), 1E-9)
+            }
+        }
+        // without, every face once
+        val unit = buildIndexedMesh { box(2.0, 3.0, 4.0) }
+        assertTrue(unit.vertexData.textureCoords.all { it.x in 0.0..1.0 && it.y in 0.0..1.0 })
     }
 
     @Test

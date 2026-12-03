@@ -10,6 +10,8 @@ import org.openrndr.shape.Rectangle
  * [width] and [height] specify the dimensions of the plane.
  * [widthSegments] and [heightSegments] control the plane's number of
  * segments.
+ * @param textureSize the size of one repeat of the texture, so that it keeps its scale whatever the size; by default
+ *   the texture covers every face once
  * @return A vertex buffer containing the triangles to render the 3D shape.
  */
 fun planeMesh(
@@ -20,18 +22,11 @@ fun planeMesh(
     width: Double = 1.0,
     height: Double = 1.0,
     widthSegments: Int = 1,
-    heightSegments: Int = 1
-): VertexBuffer {
-    val vertexCount = (widthSegments * heightSegments) * 6
-    val vb = meshVertexBuffer(vertexCount)
-    vb.put {
-        generatePlane(
-            center, right, forward, up,
-            width, height, widthSegments, heightSegments, bufferWriter(this)
-        )
-    }
-    return vb
-}
+    heightSegments: Int = 1,
+    textureSize: Double? = null
+): VertexBuffer = meshVertexBuffer(buildIndexedMesh {
+    plane(center, right, forward, up, width, height, widthSegments, heightSegments, textureSize)
+})
 
 /**
  * Converts a [Rectangle] to a [VertexBuffer] 2D mesh matching its location and

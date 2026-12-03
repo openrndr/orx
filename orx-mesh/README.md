@@ -119,7 +119,8 @@ Others:
   normals, tangents and bitangents each on their own.
 - `FlatMeshData`: triangles as flat float arrays with one shared index per vertex, the layout of
   GPU buffers, solvers and glTF, converted both ways with `toFlatMeshData()` and `toMeshData()`.
-- `transform()`, `join()`, `weld()`, `triangulate()` and `withPlanarTextureCoords()`.
+- `transform()`, `join()`, `weld()`, `triangulate()`, `withPlanarTextureCoords()`, `mapTextureCoords()` and
+  `scaleTextureCoords()`.
 - `csg`: constructive solid geometry after csg.js: `solidOf(mesh)`, then `+`, `-` and
   `intersect`, and `toMeshData()`.
 - `distance`: signed distance grids of meshes or of distance functions, `signedDistanceGrid()`,

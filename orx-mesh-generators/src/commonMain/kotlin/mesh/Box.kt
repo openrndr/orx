@@ -19,6 +19,7 @@ class MeshBuilder {
  * @param width the size along the x-axis
  * @param height the size along the y-axis
  * @param depth the size along the z-axis
+ * @param textureSize the size of one repeat of the texture, so that it keeps its scale on boxes of any size
  */
 fun box(
     width: Double = 1.0,
@@ -26,8 +27,11 @@ fun box(
     depth: Double = 1.0,
     widthSegments: Int = 1,
     heightSegments: Int = 1,
-    depthSegments: Int = 1
-): MeshData = buildIndexedMesh { boxPolygons(width, height, depth, widthSegments, heightSegments, depthSegments) }
+    depthSegments: Int = 1,
+    textureSize: Double? = null
+): MeshData = buildIndexedMesh {
+    boxPolygons(width, height, depth, widthSegments, heightSegments, depthSegments, textureSize = textureSize)
+}
 
 /**
  * A sphere centered at the origin as [MeshData], its poles on the y-axis: rows of quads with triangles at the poles,

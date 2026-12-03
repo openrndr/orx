@@ -9,6 +9,7 @@ import org.openrndr.math.mix
 import org.openrndr.math.transforms.rotateY
 import org.openrndr.math.transforms.rotateZ
 import kotlin.math.PI
+import kotlin.math.abs
 import kotlin.math.cos
 import kotlin.math.sin
 import kotlin.math.sqrt
@@ -151,6 +152,8 @@ fun IndexedMeshBuilder.cylinder(
  * @param height the size along [forward]
  * @param widthSegments the number of quads along [right]
  * @param heightSegments the number of quads along [forward]
+ * @param textureSize the size of one repeat of the texture, so that it has the same scale on planes of any size; by
+ * default the texture covers the plane once
  */
 fun IndexedMeshBuilder.plane(
     center: Vector3,
@@ -160,18 +163,21 @@ fun IndexedMeshBuilder.plane(
     width: Double = 1.0,
     height: Double = 1.0,
     widthSegments: Int = 1,
-    heightSegments: Int = 1
+    heightSegments: Int = 1,
+    textureSize: Double? = null
 ) {
     val forwardStep = forward.normalized * (height / heightSegments)
     val rightStep = right.normalized * (width / widthSegments)
     val corner = center - forward.normalized * (height * 0.5) - right.normalized * (width * 0.5)
+    // the texture runs along forward in x and along right in y
+    val repeats = textureSize?.let { Vector2(abs(height) / it, abs(width) / it) } ?: Vector2.ONE
 
     val grid = List(heightSegments + 1) { v ->
         List(widthSegments + 1) { u ->
             vertex(
                 corner + forwardStep * v.toDouble() + rightStep * u.toDouble(),
                 up,
-                Vector2(1.0 - v.toDouble() / heightSegments, 1.0 - u.toDouble() / widthSegments)
+                Vector2(1.0 - v.toDouble() / heightSegments, 1.0 - u.toDouble() / widthSegments) * repeats
             )
         }
     }
@@ -192,6 +198,8 @@ fun IndexedMeshBuilder.plane(
  * @param heightSegments the number of quads along the y-axis
  * @param depthSegments the number of quads along the z-axis
  * @param flipNormals creates an inside-out shape if true
+ * @param textureSize the size of one repeat of the texture, so that it has the same scale on every face of boxes of
+ * any size; by default the texture covers every face once
  */
 fun IndexedMeshBuilder.box(
     width: Double = 1.0,
@@ -200,15 +208,16 @@ fun IndexedMeshBuilder.box(
     widthSegments: Int = 1,
     heightSegments: Int = 1,
     depthSegments: Int = 1,
-    flipNormals: Boolean = false
+    flipNormals: Boolean = false,
+    textureSize: Double? = null
 ) {
     val sign = if (flipNormals) -1.0 else 1.0
-    plane(Vector3(width / 2.0 * sign, 0.0, 0.0), Vector3.UNIT_Z, Vector3.UNIT_Y, Vector3.UNIT_X, -depth, -height, depthSegments, heightSegments)
-    plane(Vector3(-width / 2.0 * sign, 0.0, 0.0), Vector3.UNIT_Z, Vector3.UNIT_Y, -Vector3.UNIT_X, -depth, height, depthSegments, heightSegments)
-    plane(Vector3(0.0, height / 2.0 * sign, 0.0), Vector3.UNIT_X, Vector3.UNIT_Z, Vector3.UNIT_Y, width, depth, widthSegments, depthSegments)
-    plane(Vector3(0.0, -height / 2.0 * sign, 0.0), Vector3.UNIT_X, Vector3.UNIT_Z, -Vector3.UNIT_Y, width, -depth, widthSegments, depthSegments)
-    plane(Vector3(0.0, 0.0, depth / 2.0 * sign), Vector3.UNIT_X, Vector3.UNIT_Y, Vector3.UNIT_Z, -width, height, widthSegments, heightSegments)
-    plane(Vector3(0.0, 0.0, -depth / 2.0 * sign), Vector3.UNIT_X, Vector3.UNIT_Y, -Vector3.UNIT_Z, width, height, widthSegments, heightSegments)
+    plane(Vector3(width / 2.0 * sign, 0.0, 0.0), Vector3.UNIT_Z, Vector3.UNIT_Y, Vector3.UNIT_X, -depth, -height, depthSegments, heightSegments, textureSize)
+    plane(Vector3(-width / 2.0 * sign, 0.0, 0.0), Vector3.UNIT_Z, Vector3.UNIT_Y, -Vector3.UNIT_X, -depth, height, depthSegments, heightSegments, textureSize)
+    plane(Vector3(0.0, height / 2.0 * sign, 0.0), Vector3.UNIT_X, Vector3.UNIT_Z, Vector3.UNIT_Y, width, depth, widthSegments, depthSegments, textureSize)
+    plane(Vector3(0.0, -height / 2.0 * sign, 0.0), Vector3.UNIT_X, Vector3.UNIT_Z, -Vector3.UNIT_Y, width, -depth, widthSegments, depthSegments, textureSize)
+    plane(Vector3(0.0, 0.0, depth / 2.0 * sign), Vector3.UNIT_X, Vector3.UNIT_Y, Vector3.UNIT_Z, -width, height, widthSegments, heightSegments, textureSize)
+    plane(Vector3(0.0, 0.0, -depth / 2.0 * sign), Vector3.UNIT_X, Vector3.UNIT_Y, -Vector3.UNIT_Z, width, height, widthSegments, heightSegments, textureSize)
 }
 
 /**

@@ -74,3 +74,26 @@ internal fun IndexedPolygon.reversed(): IndexedPolygon = IndexedPolygon(
     tangents.reversed(),
     bitangents.reversed()
 )
+
+/**
+ * Maps every texture coordinate of the mesh by [transform], for example to scale, offset or rotate the texture.
+ *
+ * @return a new [MeshData] with the mapped texture coordinates and the same polygons
+ */
+fun IMeshData.mapTextureCoords(transform: (Vector2) -> Vector2): MeshData {
+    val d = vertexData
+    return MeshData(
+        VertexData(d.positions, d.textureCoords.map(transform), d.colors, d.normals, d.tangents, d.bitangents),
+        polygons.map { it as? IndexedPolygon ?: it.toIndexedPolygon() }
+    )
+}
+
+/**
+ * Scales the texture coordinates of the mesh by [scale], which repeats a texture [scale] times where it wraps.
+ *
+ * @return a new [MeshData] with the scaled texture coordinates
+ */
+fun IMeshData.scaleTextureCoords(scale: Vector2): MeshData = mapTextureCoords { it * scale }
+
+/** see [scaleTextureCoords] */
+fun IMeshData.scaleTextureCoords(scale: Double): MeshData = scaleTextureCoords(Vector2(scale, scale))

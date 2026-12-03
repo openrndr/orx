@@ -12,6 +12,8 @@ import org.openrndr.draw.VertexBuffer
  * @param heightSegments the number of segments along the z-axis
  * @param depthSegments the number of segments along the y-axis
  * @param flipNormals generates inside-out geometry if true
+ * @param textureSize the size of one repeat of the texture, so that it keeps its scale whatever the size; by default
+ *   the texture covers every face once
  * @return A vertex buffer containing the triangles to render the 3D shape
  */
 fun boxMesh(
@@ -21,22 +23,11 @@ fun boxMesh(
     widthSegments: Int = 1,
     heightSegments: Int = 1,
     depthSegments: Int = 1,
-    flipNormals: Boolean = false
-): VertexBuffer {
-    val vb = meshVertexBuffer(
-        widthSegments * heightSegments * 6 * 2 +
-                widthSegments * depthSegments * 6 * 2 +
-                heightSegments * depthSegments * 6 * 2
-    )
-    vb.put {
-        generateBox(
-            width, height, depth,
-            widthSegments, heightSegments, depthSegments,
-            flipNormals, bufferWriter(this)
-        )
-    }
-    return vb
-}
+    flipNormals: Boolean = false,
+    textureSize: Double? = null
+): VertexBuffer = meshVertexBuffer(buildIndexedMesh {
+    box(width, height, depth, widthSegments, heightSegments, depthSegments, flipNormals, textureSize)
+})
 
 /**
  * Generate a box

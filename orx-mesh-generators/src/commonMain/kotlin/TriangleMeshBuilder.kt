@@ -371,6 +371,8 @@ fun TriangleMeshBuilder.twist(
  * Generate a box of size [width], [height] and [depth].
  * Specify the number of segments with [widthSegments], [heightSegments] and
  * [depthSegments]. Use [flipNormals] for an inside-out shape.
+ * @param textureSize the size of one repeat of the texture, so that it keeps its scale whatever the size; by default
+ *   the texture covers every face once
  */
 fun TriangleMeshBuilder.box(
     width: Double,
@@ -379,19 +381,13 @@ fun TriangleMeshBuilder.box(
     widthSegments: Int = 1,
     heightSegments: Int = 1,
     depthSegments: Int = 1,
-    flipNormals: Boolean = false
+    flipNormals: Boolean = false,
+    textureSize: Double? = null
 ) {
     withPolygons { polygonWriter ->
-        generateBox(
-            width,
-            height,
-            depth,
-            widthSegments,
-            heightSegments,
-            depthSegments,
-            flipNormals,
-            polygonWriter
-        )
+        polygonWriter.writePolygons(buildIndexedMesh {
+            box(width, height, depth, widthSegments, heightSegments, depthSegments, flipNormals, textureSize)
+        })
     }
 }
 
@@ -514,6 +510,8 @@ fun TriangleMeshBuilder.revolve(
  * [width] and [height] specify the dimensions of the plane.
  * [widthSegments] and [heightSegments] control the plane's number of
  * segments.
+ * @param textureSize the size of one repeat of the texture, so that it keeps its scale whatever the size; by default
+ *   the texture covers every face once
  */
 fun TriangleMeshBuilder.plane(
     center: Vector3,
@@ -523,20 +521,13 @@ fun TriangleMeshBuilder.plane(
     width: Double = 1.0,
     height: Double = 1.0,
     widthSegments: Int = 1,
-    heightSegments: Int = 1
+    heightSegments: Int = 1,
+    textureSize: Double? = null
 ) {
     withPolygons { polygonWriter ->
-        generatePlane(
-            center,
-            right,
-            forward,
-            up,
-            width,
-            height,
-            widthSegments,
-            heightSegments,
-            polygonWriter
-        )
+        polygonWriter.writePolygons(buildIndexedMesh {
+            plane(center, right, forward, up, width, height, widthSegments, heightSegments, textureSize)
+        })
     }
 }
 

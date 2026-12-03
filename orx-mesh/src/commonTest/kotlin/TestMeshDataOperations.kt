@@ -3,9 +3,12 @@ import org.openrndr.extra.mesh.IndexedPolygon
 import org.openrndr.extra.mesh.MeshData
 import org.openrndr.extra.mesh.VertexData
 import org.openrndr.extra.mesh.join
+import org.openrndr.extra.mesh.mapTextureCoords
+import org.openrndr.extra.mesh.scaleTextureCoords
 import org.openrndr.extra.mesh.toFlatMeshData
 import org.openrndr.extra.mesh.transform
 import org.openrndr.extra.mesh.withPlanarTextureCoords
+import org.openrndr.math.Vector2
 import org.openrndr.math.Vector3
 import org.openrndr.math.transforms.buildTransform
 import kotlin.math.abs
@@ -62,6 +65,16 @@ class TestMeshDataOperations {
                 assertEquals(triangle.positions.map { corner.getValue(it) }, triangle.textureCoords)
             }
         }
+    }
+
+    @Test
+    fun textureCoordinatesAreMappedAndScaled() {
+        val box = cube(1.0)
+        val scaled = box.scaleTextureCoords(Vector2(2.0, 3.0))
+        assertEquals(box.vertexData.textureCoords.map { it * Vector2(2.0, 3.0) }, scaled.vertexData.textureCoords)
+        assertEquals(box.polygons, scaled.polygons)
+        val flipped = box.mapTextureCoords { Vector2(1.0 - it.x, it.y) }
+        assertEquals(box.vertexData.textureCoords.map { Vector2(1.0 - it.x, it.y) }, flipped.vertexData.textureCoords)
     }
 
     @Test

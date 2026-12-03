@@ -16,7 +16,8 @@ import org.openrndr.shape.Path3D
 
 /**
  * Meshes of [buildIndexedMesh]: a sphere, a box and a cylinder whose vertices are shared and whose quads are kept,
- * drawn shaded from an [org.openrndr.extra.mesh.IndexedVertexBuffer] with the edges of their polygons on top. The edges show quads where [org.openrndr.extra.meshgenerators.buildTriangleMesh]
+ * drawn from an [org.openrndr.extra.mesh.IndexedVertexBuffer] with a checkerboard of their texture coordinates and the
+ * edges of their polygons on top. The box has a texture size, so the checkerboard has the same scale on every face. The edges show quads where [org.openrndr.extra.meshgenerators.buildTriangleMesh]
  * would have two triangles.
  *
  * Drag to orbit the camera.
@@ -33,7 +34,8 @@ fun main() = application {
                 translate(-2.5, 0.0, 0.0)
                 sphere(24, 12, 1.0)
             }
-            box(1.6, 1.6, 1.6, 2, 2, 2)
+            // a texture repeat every 0.4 units on every face
+            box(1.6, 1.6, 1.6, 2, 2, 2, textureSize = 0.4)
             isolated {
                 translate(2.5, 0.0, 0.0)
                 rotate(Vector3.UNIT_X, 90.0)
@@ -51,7 +53,12 @@ fun main() = application {
             drawer.clear(ColorRGBa.GRAY.shade(0.2))
             drawer.isolated {
                 drawer.shadeStyle = shadeStyle {
-                    fragmentTransform = "x_fill.rgb = vec3(0.25, 0.45, 0.7) * (v_viewNormal.z * 0.7 + 0.3);"
+                    // a checkerboard of the texture coordinates
+                    fragmentTransform = """
+                        vec2 c = floor(va_texCoord0 * 4.0);
+                        float check = mod(c.x + c.y, 2.0);
+                        x_fill.rgb = mix(vec3(0.25, 0.45, 0.7), vec3(0.9, 0.6, 0.3), check) * (v_viewNormal.z * 0.7 + 0.3);
+                    """
                 }
                 drawer.indexedVertexBuffer(buffer)
             }
