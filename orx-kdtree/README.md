@@ -2,6 +2,17 @@
 
 Fast search of points closest to the queried point in a data set. 2D, 3D and 4D.
 
+A [k-d tree](https://en.wikipedia.org/wiki/K-d_tree) splits the points by one coordinate
+at a time, alternating between axes, so a query only visits the parts of the tree that can
+hold a match. It answers three kinds of questions:
+
+ - which point is nearest to a query point
+ - which `k` points are nearest to a query point, ordered from nearest to farthest
+ - which points lie within a radius of a query point
+
+Trees can be built directly from lists of `Vector2`, `Vector3` and `Vector4`, or from any
+other type with a mapper function. On the JVM the tree is built concurrently.
+
 ## Usage
 
 ```kotlin
@@ -27,6 +38,59 @@ val inRangeIndices = tree.findAllInRadius(query, radius = 50.0).map { it.index }
 ```
 
 Points at the same position keep their own indices.
+
+### Neighbours of a point in the set
+
+By default, a query leaves the query point itself out of the results, so passing one of
+the points in the tree finds its neighbours rather than the point itself:
+
+```kotlin
+val tree = points.kdTree()
+val neighbours = tree.findKNearest(points[0], k = 3) // does not contain points[0]
+```
+
+Pass `includeQuery = true` to keep it. Queries on an indexed tree never leave a point out:
+querying with one of the points in the set returns that point as well, which you can drop by its index.
+
+### Other types of items
+
+`buildKDTree` builds a tree of any type, given the number of dimensions and a mapper
+function that returns the coordinate of an item along a dimension. The mappers
+`vector2Mapper`, `vector3Mapper`, `vector4Mapper` and `intVector2Mapper` cover the
+common vector types:
+
+```kotlin
+class Particle(val position: Vector2, var color: ColorRGBa)
+
+// buildKDTree reorders the list it receives, pass a copy
+val tree = buildKDTree(particles.toMutableList(), 2) { particle, dimension ->
+    vector2Mapper(particle.position, dimension)
+}
+
+val neighbours = tree.findAllInRadius(particles[0], radius = 20.0)
+```
+
+Distances are Euclidean, measured over the coordinates the mapper returns. Queries take an
+item of the same type as the tree, so to query an arbitrary position, wrap it in an item
+of that type.
+
+### Changing the tree
+
+`insert(item)` adds an item to an existing tree and returns the node that holds it.
+`remove(node)` takes that node out again, so keep the nodes returned by `insert` for the
+items you plan to remove. `findAllNodes(tree)` lists every node of a tree, which can be used
+to look up the node of an item.
+
+Inserting does not rebalance the tree, so queries get slower as many items are added.
+When most of the points change, for example points that move every frame, building a new
+tree is usually faster than updating the existing one.
+
+## Related
+
+[orx-quadtree](https://github.com/openrndr/orx/tree/master/orx-quadtree) and
+[orx-hash-grid](https://github.com/openrndr/orx/tree/master/orx-hash-grid) also index 2D points.
+[orx-bvh](https://github.com/openrndr/orx/tree/master/orx-bvh) indexes objects that have a size,
+such as circles or shapes, and finds which of them overlap.
 
 <!-- __demos__ -->
 ## Demos
