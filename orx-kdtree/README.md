@@ -94,6 +94,19 @@ such as circles or shapes, and finds which of them overlap.
 
 <!-- __demos__ -->
 ## Demos
+### DemoIndexedKNearestNeighbour01
+
+Demonstrates a KD-tree that returns the indices of the points it finds, not only their positions.
+
+Building the tree from `points.withIndex()` makes every query return `IndexedValue`s, which carry
+both the position of a point and its index in the original list. The index is used to update data
+kept in a parallel array: each of the 7 points nearest to the cursor is heated up, and its heat slowly
+fades afterward, leaving a trail behind the cursor. The index of each nearest point is written next to it.
+
+![DemoIndexedKNearestNeighbour01Kt](https://raw.githubusercontent.com/openrndr/orx/media/orx-kdtree/images/DemoIndexedKNearestNeighbour01Kt.webp)
+
+[source code](src/jvmDemo/kotlin/DemoIndexedKNearestNeighbour01.kt)
+
 ### DemoKNearestNeighbour01
 
 This demo initializes an interactive graphical application where 1000 randomly distributed points
