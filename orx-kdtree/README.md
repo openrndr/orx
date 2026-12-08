@@ -2,6 +2,32 @@
 
 Fast search of points closest to the queried point in a data set. 2D, 3D and 4D.
 
+## Usage
+
+```kotlin
+val tree = points.kdTree()
+
+val nearest = tree.findNearest(query)                    // Vector2?
+val kNearest = tree.findKNearest(query, k = 7)           // List<Vector2>
+val inRange = tree.findAllInRadius(query, radius = 50.0) // List<Vector2>
+```
+
+### Getting the indices of the points found
+
+Build the tree from `points.withIndex()` and the queries return `IndexedValue`s,
+which carry both the position of each point found and its index in the original list.
+Use the index to look up data kept alongside the points, such as colors or velocities.
+
+```kotlin
+val tree = points.withIndex().kdTree()
+
+val nearestIndex = tree.findNearest(query)?.index
+val kNearestIndices = tree.findKNearest(query, k = 7).map { it.index }
+val inRangeIndices = tree.findAllInRadius(query, radius = 50.0).map { it.index }
+```
+
+Points at the same position keep their own indices.
+
 <!-- __demos__ -->
 ## Demos
 ### DemoKNearestNeighbour01
