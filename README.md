@@ -20,7 +20,7 @@ To make use of these extensions clone the [OPENRNDR template](https://github.com
 | name&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | description |
 | --- | --- |
 | [`openrndr-demos`](openrndr-demos/) | OPENRNDR demos for testing functionality. |
-| [`orx-bvh`](orx-bvh/) | Bounding Volume Hierarchy: a tree structure used to speed up ray/geometry intersection tests. |
+| [`orx-bvh`](orx-bvh/) | A 2D [Bounding Volume Hierarchy](https://en.wikipedia.org/wiki/Bounding_volume_hierarchy) (BVH): a binary tree of axis-aligned bounding rectangles, used to speed up spatial queries over collections of objects that have a size, such as circles, shapes or sprites. |
 | [`orx-camera`](orx-camera/) | 2D and 3D cameras controllable via mouse and keyboard. |
 | [`orx-color`](orx-color/) | Color spaces, palettes, histograms, named colors. |
 | [`orx-composition`](orx-composition/) | Create, inspect, and modify vector-based designs. |
@@ -36,7 +36,7 @@ To make use of these extensions clone the [OPENRNDR template](https://github.com
 | [`orx-fx`](orx-fx/) | Ready-to-use GPU-based visual effects or filters. Most include [orx-parameters](https://github.com/openrndr/orx/tree/master/orx-parameters) annotations  so they can be easily controlled via orx-gui. |
 | [`orx-g-code`](orx-g-code/) | G-code generator for CNC Machines such as pen plotters, laser engravers, 3D printers, and more. |
 | [`orx-gradient-descent`](orx-gradient-descent/) | Finds equation inputs that output a minimum value: easy to use gradient descent based minimizer. |
-| [`orx-hash-grid`](orx-hash-grid/) | 2D space partitioning for fast point queries. |
+| [`orx-hash-grid`](orx-hash-grid/) | 2D and 3D space partitioning for fast minimum-distance tests between points. |
 | [`orx-image-fit`](orx-image-fit/) | Draws an image ensuring it fits or covers the specified `Rectangle`. |
 | [`orx-integral-image`](orx-integral-image/) | CPU and GPU-based implementation for integral images (summed area tables) |
 | [`orx-interval-tree`](orx-interval-tree/) | Query a data set containing time segments (with start and end time) to get all entries containing a specific time value. Useful when creating a timeline. |
@@ -54,7 +54,7 @@ To make use of these extensions clone the [OPENRNDR template](https://github.com
 | [`orx-palette`](orx-palette/) | Collections of color palettes and tools for interacting with them. |
 | [`orx-parameters`](orx-parameters/) | Annotations for turning Kotlin properties into introspectable parameters. Used by [`orx-gui`](../orx-jvm/orx-gui/README.md) to generate user interfaces, and  by [`orx-midi`](../orx-jvm/orx-midi/README.md) to bind hardware inputs to variables. |
 | [`orx-property-watchers`](orx-property-watchers/) | Tools for setting up property watcher based pipelines |
-| [`orx-quadtree`](orx-quadtree/) | A [Quadtree](https://en.wikipedia.org/wiki/Quadtree) is a spatial partioning tree structure meant to provide fast spatial queries such as nearest points within a range. |
+| [`orx-quadtree`](orx-quadtree/) | A [Quadtree](https://en.wikipedia.org/wiki/Quadtree) is a spatial partitioning tree structure meant to provide fast spatial queries such as nearest points within a range. |
 | [`orx-shade-styles`](orx-shade-styles/) | Shader based fills and strokes, including various types of gradient fills. |
 | [`orx-shader-phrases`](orx-shader-phrases/) | Provides a `#pragma import` statement for shaders. |
 | [`orx-shapes`](orx-shapes/) | 2D and 3D shape generators and modifiers. |
