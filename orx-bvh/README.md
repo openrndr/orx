@@ -1,9 +1,74 @@
 # orx-bvh
 
-Bounding Volume Hierarchy: a tree structure used to speed up ray/geometry intersection tests. 
+A 2D [Bounding Volume Hierarchy](https://en.wikipedia.org/wiki/Bounding_volume_hierarchy) (BVH):
+a binary tree of axis-aligned bounding rectangles, used to speed up spatial queries over
+collections of objects that have a size, such as circles, shapes or sprites.
 
-It wraps groups of geometric objects in progressively larger bounding volumes, so you can test the simpler boxes first and only test the detailed geometry when needed.
+Each leaf of the tree holds one object; each inner node holds a rectangle enclosing all the
+objects below it. A query can skip a whole branch as soon as its rectangle is out of reach,
+so only a small part of the collection is ever tested.
 
+`BVHNode2D` answers three kinds of questions:
+
+ - which objects contain a point
+ - which objects overlap a rectangle
+ - which pairs of objects overlap, within one collection or between two collections
+
+## Usage
+
+```kotlin
+val circles: List<Circle> = drawer.bounds.scatter(20.0).map { Circle(it, 10.0) }
+
+// fromObjects is a suspend function, call it from a coroutine
+val bvh = runBlocking {
+    BVHNode2D.fromObjects(circles) { Rectangle.fromCenter(it.center, it.radius * 2.0, it.radius * 2.0) }
+}
+
+// find the circles whose bounds overlap the query rectangle
+val indices = bvh.queryRectangle(Rectangle(100.0, 100.0, 200.0, 200.0))
+val hits = indices.map { circles[it] }
+```
+
+The tree does not store the objects themselves: it is built from a list and a function that
+maps each object to its bounding rectangle, and every query returns indices into that list.
+
+## API
+
+ - `BVHNode2D.fromObjects(objects) { bounds }` builds the tree. It is a `suspend` function:
+   for collections of more than 1000 objects the subtrees are built concurrently. Run it in
+   a multithreaded dispatcher, such as `Dispatchers.IO`, to benefit from it.
+ - `queryPoint(point)` returns the indices of the objects whose bounds contain `point`.
+ - `queryRectangle(rectangle)` returns the indices of the objects whose bounds intersect `rectangle`.
+ - `findIntersectingPairs(root)` returns the pairs of indices of objects whose bounds overlap
+   within one tree.
+ - `findIntersectingPairs(a, b)` returns the pairs of indices of objects whose bounds overlap
+   between two trees; the first index of each pair refers to `a`, the second to `b`.
+ - `refit(objects) { bounds }` recomputes the bounds of every node after the objects moved,
+   keeping the structure of the tree.
+
+`queryPoint` and `queryRectangle` accept an optional `result` list to reuse between calls.
+
+### Bounding rectangles, not exact shapes
+
+All tests are done on the bounding rectangles, so the results are candidates: two circles can
+have overlapping bounds without touching. Follow up with an exact test where it matters, for
+example comparing the distance between circle centers with the sum of their radii, as
+[DemoIntersections01](src/jvmDemo/kotlin/DemoIntersections01.kt) does.
+
+### Moving objects: refit or rebuild
+
+`refit` is cheaper than building a new tree, but it keeps the grouping of objects decided
+when the tree was built. That is fine when objects move little between frames. When they
+move a lot the rectangles of the inner nodes grow and overlap, queries visit more of the
+tree, and rebuilding with `fromObjects` becomes the better choice.
+
+## Related
+
+[orx-quadtree](https://github.com/openrndr/orx/tree/master/orx-quadtree),
+[orx-kdtree](https://github.com/openrndr/orx/tree/master/orx-kdtree) and
+[orx-hash-grid](https://github.com/openrndr/orx/tree/master/orx-hash-grid) index points,
+and are the better fit for nearest-neighbour and radius queries. orx-bvh indexes objects
+with an extent, and is best at finding which of them overlap.
 
 <!-- __demos__ -->
 ## Demos
@@ -37,7 +102,7 @@ The original circles are then rendered white, and the intersecting ones in red.
 ### DemoRectangleQuery01
 
 Interactive demonstration of how to quickly find the scattered circles that are touching or contained by a rectangle
-placed at the mouse position, using BHV.
+placed at the mouse position, using BVH.
 
 The `bvh.queryRectangle(q)` method is used to get the indices of all the circles that are intersecting the query
 rectangle.
