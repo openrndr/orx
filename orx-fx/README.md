@@ -34,6 +34,7 @@ Blend filters take two inputs ("source" and "destination"), they are intended to
  - `Screen`
  - `Add`, add source and destination inputs
  - `Subtract`, substract destination color from source color
+ - `MultiplyContrast`, a multiply blend that also boosts contrast. Unlike the other blends it does not preserve opacity: the output is fully opaque
 
 #### Porter-Duff blends
 
@@ -71,12 +72,14 @@ Most blur effects are opacity preserving
  - `ColorCorrection`, corrections for brightness, contrast, saturation and hue
  - `ColorLookup`, Color LUT filter
  - `ColorMix`, filter implementation of OPENRNDR's color matrix mixing
+ - `ColorTint`, multiplies the source color by a tint color
  - `Duotone`, maps luminosity to two colors, very similar to `LumaMap` but uses LAB color interpolation. 
  - `DuotoneGradient`, a two-point gradient version of `Duotone`
  - `Invert`
  - `LumaMap`, maps luminosity to two colors
  - `LumaOpacity`, maps luminosity to opacity but retains source color
  - `LumaThreshold`, applies a treshold on the input luminosity and maps to two colors
+ - `Pal`, a PAL TV effect with adjustable amount and pixelation
  - `Posterize`, a posterize effect
  - `Sepia`, applies a reddish-brown monochrome tint that imitates an old photograph
  - `SetBackground`
@@ -86,6 +89,8 @@ Most blur effects are opacity preserving
 
  - `OkLabToRgb`
  - `RgbToOkLab`
+ - `RgbToYCbcr`
+ - `YcbcrToRgb`
  
 ### Distortion
 
@@ -118,13 +123,23 @@ All distortion effects are opacity preserving
 ### Edges
  
   - `LumaSobel` - A Sobel-kernel based luminosity edge detector
+  - `LumaLaplacian` - A Laplacian-kernel based luminosity edge detector
   - `EdgesWork` - An edges filter doubling as erosion
   - `Contour` - detects multi-level contours
-  - New: `CannyEdgeDetector`
+  - `CannyEdgeDetector` - A Canny edge detector
   
 ### Grain
  
   - `FilmGrain` - adds film-like grain to the source input
+
+### Math
+
+  - `Square` - squares the input values
+  - `MultiplyU` / `MultiplyV` - multiply the input by the u or v texture coordinate
+
+### Patterns
+
+  - `Checkers` - draws a checkerboard pattern
  
 ### Shadow
  
@@ -132,6 +147,8 @@ All distortion effects are opacity preserving
   
 ### Tonemap
  
+  - `ACESTonemap` - implements the ACES filmic tonemapper
+  - `ReinhardTonemap` - implements the Reinhard tonemapper with a maximum luminance
   - `Uncharted2Tonemap` - implements the Uncharted2 tonemapper
  
 ### Transform
@@ -184,6 +201,32 @@ shaping `curve` within this range:
 - `TurboColormap` - maps to Turbo Colormap according to
   [Turbo, An Improved Rainbow Colormap for Visualization](https://ai.googleblog.com/2019/08/turbo-improved-rainbow-colormap-for.html)
   by Google.
+
+## Composite filters
+
+`CompositeFilter` chains two filters into a single filter, keeping an intermediate
+color buffer between them. Create one with the `then` operator and set the
+parameters of each filter in the builder:
+
+```kotlin
+val directional = DirectionalBlur()
+val bidirectional = directional.then(directional) {
+    firstParameters {
+        perpendicular = false
+    }
+    secondParameters {
+        perpendicular = true
+    }
+}
+```
+
+See [DemoCompositeFilter01](src/jvmDemo/kotlin/DemoCompositeFilter01.kt) for a complete example.
+
+## Effect chains
+
+The `EffectChain` used in the `DemoEffectChain` demos below comes from
+[orx-shade-styles](https://github.com/openrndr/orx/tree/master/orx-shade-styles):
+it combines its presets with orx-fx filters and fuses stages into as few passes as possible.
 
 
 
