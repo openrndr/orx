@@ -9,7 +9,7 @@ import org.openrndr.shape.Rectangle
 
 /**
  * Interactive demonstration of how to quickly find the scattered circles that are touching or contained by a rectangle
- * placed at the mouse position, using BHV.
+ * placed at the mouse position, using BVH.
  *
  * The `bvh.queryRectangle(q)` method is used to get the indices of all the circles that are intersecting the query
  * rectangle.
