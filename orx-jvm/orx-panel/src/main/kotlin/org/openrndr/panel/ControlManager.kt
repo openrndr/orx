@@ -4,6 +4,7 @@ import io.github.oshai.kotlinlogging.KotlinLogging
 import org.openrndr.*
 import org.openrndr.color.ColorRGBa
 import org.openrndr.draw.*
+import org.openrndr.events.Event
 import org.openrndr.math.Matrix44
 import org.openrndr.math.Vector2
 import org.openrndr.panel.document.Document
@@ -879,12 +880,17 @@ class ControlManager : Extension {
         program.mouse.dragged.listen { mouseInput.drag(it) }
         program.mouse.buttonDown.listen { mouseInput.press(it) }
 
-        program.keyboard.keyDown.listen {
+        // the panel hears the keys before the listeners that were there before it, of the program and of the
+        // extensions installed earlier, such as Screenshots, so that the keys typed into a control, which cancels
+        // their propagation, do not reach them as well
+        fun <T> Event<T>.listenFirst(listener: (T) -> Unit) = listeners.add(0, listener)
+
+        program.keyboard.keyDown.listenFirst {
             // the shortcuts of commands, before the keys reach the controls
             if (commands.handle(it)) {
                 it.cancelPropagation()
                 window.requestDraw()
-                return@listen
+                return@listenFirst
             }
             // F12 shows the inspector, shift-F12 pins the inspected element
             if (it.name == KEYNAME_F12) {
@@ -894,13 +900,13 @@ class ControlManager : Extension {
                     if (inspector.enabled) inspector.hide() else inspector.show()
                 }
                 window.requestDraw()
-                return@listen
+                return@listenFirst
             }
             keyboardInput.press(it)
         }
-        program.keyboard.keyUp.listen { keyboardInput.release(it) }
-        program.keyboard.keyRepeat.listen { keyboardInput.repeat(it) }
-        program.keyboard.character.listen { keyboardInput.character(it) }
+        program.keyboard.keyUp.listenFirst { keyboardInput.release(it) }
+        program.keyboard.keyRepeat.listenFirst { keyboardInput.repeat(it) }
+        program.keyboard.character.listenFirst { keyboardInput.character(it) }
 
         program.window.drop.listen { dropInput.drop(it) }
 

@@ -353,6 +353,8 @@ open class TextArea : Element(ElementType("text-area")) {
         keyboard.repeated.listen { handleKey(it) }
     }
 
+    private val functionKey = Regex("f\\d+")
+
     private fun handleKey(event: KeyEvent) {
         val shift = KeyModifier.SHIFT in event.modifiers
         val word = KeyModifier.ALT in event.modifiers || KeyModifier.CTRL in event.modifiers
@@ -397,7 +399,15 @@ open class TextArea : Element(ElementType("text-area")) {
                 if (anchor == caret) anchor = if (word) wordBoundary(caret, 1) else right(caret)
                 insert("")
             }
-            else -> return
+            else -> {
+                // Any other key is assumed to type a character. The text itself is inserted by the character
+                // listener, but the key press is a separate event, so it is cancelled here: otherwise typing "s"
+                // in the text area would also trigger a program shortcut bound to the S key.
+                // Escape, the function keys and ctrl/super combinations are not text input, so they are left
+                // to propagate to the other listeners.
+                if (event.key != KEY_ESCAPE && !command && !functionKey.matches(event.name)) event.cancelPropagation()
+                return
+            }
         }
         preferredX = null
         event.cancelPropagation()
