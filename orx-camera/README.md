@@ -97,9 +97,12 @@ fun main() = application {
 * `Left` or `a` - strafe left (-x)
 * `Right` or `d` - strafe right (+x)
 * `Up` or `e`  -  move up (+y)
-* `Down` or `q` -  move up (-y)
+* `Down` or `q` -  move down (-y)
 * `Page Up` -  zoom in
 * `Page Down` -  zoom out
+
+The camera moves smoothly for as long as a key is held, by the time of every frame: `keySpeed` (default 1.0)
+30 times a second. Opposite keys cancel out, and keys can be combined, for example `w` and `d` to move diagonally.
 
 ## OrbitalManual 3D camera
 
