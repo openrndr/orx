@@ -76,6 +76,7 @@ To make use of these extensions clone the [OPENRNDR template](https://github.com
 | [`orx-axidraw`](orx-jvm/orx-axidraw/) | GUI for configuring and plotting with an Axidraw pen-plotter. |
 | [`orx-boofcv`](orx-jvm/orx-boofcv/) | Helper functions to ease working with the BoofCV computer vision library and its data types. |
 | [`orx-chataigne`](orx-jvm/orx-chataigne/) | Expose variables to [Chataigne](http://benjamin.kuperberg.fr/chataigne/en) and any other applications that can interface with it. The current implementation makes use of the OSC protocol and supports `Double` and `ColorRGBa`. |
+| [`orx-crash-handler`](orx-jvm/orx-crash-handler/) | Extension for reporting unhandled exceptions. |
 | [`orx-depth-camera-calibrator`](orx-jvm/orx-depth-camera-calibrator/) | Depth camera calibration helper. |
 | [`orx-dnk3`](orx-jvm/orx-dnk3/) | A scene-graph based 3D renderer with support for Gltf based assets |
 | [`orx-file-watcher`](orx-jvm/orx-file-watcher/) | Monitor files on disk and auto-reload them if they change. |
@@ -92,6 +93,7 @@ To make use of these extensions clone the [OPENRNDR template](https://github.com
 | [`orx-panel`](orx-jvm/orx-panel/) | The OPENRNDR UI toolkit. Provides buttons, sliders, text, a color picker and much more. HTML/CSS-like. |
 | [`orx-poisson-fill`](orx-jvm/orx-poisson-fill/) | Post processing effect that fills transparent parts of the image interpolating the edge pixel colors. GPU-based. |
 | [`orx-processing`](orx-jvm/orx-processing/) | Seamless conversion between [Processing](https://processing.org) and OPENRNDR types to bridge the gap between the two frameworks. |
+| [`orx-python`](orx-jvm/orx-python/) | Utilities for invoking Python interpreters and managing Python virtual environments. |
 | [`orx-rabbit-control`](orx-jvm/orx-rabbit-control/) | Creates a web-based remote UI to control your OPENRNDR program from a mobile device or a different computer. Alternative to `orx-gui`. |
 | [`orx-remote-control`](orx-jvm/orx-remote-control/) | Add remote control functionality to Programs via HTTP API. |
 | [`orx-syphon`](orx-jvm/orx-syphon/) | Send frames to- and from OPENRNDR to other applications in real time using _Syphon_ for Mac. |
