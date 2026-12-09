@@ -1,13 +1,6 @@
 package org.openrndr.extra.camera
 
 import org.openrndr.Extension
-import org.openrndr.KEY_ARROW_DOWN
-import org.openrndr.KEY_ARROW_LEFT
-import org.openrndr.KEY_ARROW_RIGHT
-import org.openrndr.KEY_ARROW_UP
-import org.openrndr.KEY_PAGE_DOWN
-import org.openrndr.KEY_PAGE_UP
-import org.openrndr.KeyEvent
 import org.openrndr.MouseButton
 import org.openrndr.MouseEvent
 import org.openrndr.PinchEvent
@@ -326,8 +319,7 @@ class GeneralizedOrbital(
         program.mouse.buttonUp.listen { mouseState = MouseState.NONE }
         program.mouse.scrolled.listen { onMouseScrolled(it) }
         program.gestures.pinchUpdated.listen { onPinch(it) }
-        program.keyboard.keyDown.listen { onKeyPressed(it) }
-        program.keyboard.keyRepeat.listen { onKeyPressed(it) }
+        navigationKeys.listen(program) { userInteraction && !it.propagationCancelled }
     }
 
     override fun beforeDraw(drawer: Drawer, program: Program) {
@@ -336,6 +328,12 @@ class GeneralizedOrbital(
         if (lastSeconds == -1.0) lastSeconds = program.seconds
         val delta = program.seconds - lastSeconds
         lastSeconds = program.seconds
+        // the navigation keys held move the camera smoothly, see [NavigationKeys]
+        if (userInteraction && navigationKeys.active) {
+            val (panBy, zoomBy) = navigationKeys.motion(delta, keySpeed)
+            if (panBy != Vector3.ZERO) pan(panBy.x, panBy.y, panBy.z)
+            if (zoomBy != 0.0) zoom(zoomBy)
+        }
         update(delta)
 
         applyTo(drawer)
@@ -440,25 +438,7 @@ class GeneralizedOrbital(
         if (previousState == MouseState.NONE) lastMousePosition = event.position
     }
 
-    private fun onKeyPressed(keyEvent: KeyEvent) {
-        if (!userInteraction || keyEvent.propagationCancelled) return
-        when (keyEvent.key) {
-            KEY_ARROW_RIGHT -> pan(keySpeed, 0.0, 0.0)
-            KEY_ARROW_LEFT -> pan(-keySpeed, 0.0, 0.0)
-            KEY_ARROW_UP -> pan(0.0, keySpeed, 0.0)
-            KEY_ARROW_DOWN -> pan(0.0, -keySpeed, 0.0)
-            KEY_PAGE_UP -> zoom(keySpeed)
-            KEY_PAGE_DOWN -> zoom(-keySpeed)
-        }
-        when (keyEvent.name) {
-            "q" -> pan(0.0, -keySpeed, 0.0)
-            "e" -> pan(0.0, keySpeed, 0.0)
-            "w" -> pan(0.0, 0.0, -keySpeed)
-            "s" -> pan(0.0, 0.0, keySpeed)
-            "a" -> pan(-keySpeed, 0.0, 0.0)
-            "d" -> pan(keySpeed, 0.0, 0.0)
-        }
-    }
+    private val navigationKeys = NavigationKeys()
 
     companion object {
         private const val EPSILON = 0.000001

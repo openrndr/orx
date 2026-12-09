@@ -54,6 +54,8 @@ class Orbital : Extension, ChangeEvents {
     }
 
     override fun beforeDraw(drawer: Drawer, program: Program) {
+        // the navigation keys held move the camera before it is updated
+        controls.beforeDraw(drawer, program)
         camera.beforeDraw(drawer, program)
     }
 
