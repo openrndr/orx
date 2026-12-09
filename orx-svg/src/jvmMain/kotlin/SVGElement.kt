@@ -361,7 +361,27 @@ internal class SVGSVGElement(element: Element) : SVGGroup(element) {
         documentStyle.preserveAspectRatio = SVGParse.preserveAspectRatio(this.element)
     }
 
-    var bounds = SVGParse.bounds(this.element)
+    /**
+     * The viewport of the document. A width or height that is missing, auto or a percentage has no size to refer to
+     * in a document on its own: it is that of the view box, or follows from the other by the aspect ratio of the view
+     * box, rather than 0, which would hide the document.
+     */
+    var bounds = SVGParse.bounds(this.element).let { bounds ->
+        val viewBox = (documentStyle.viewBox as? ViewBox.Value)?.value
+        fun auto(attribute: String) = this.element.attr(attribute).trim().let { it.isEmpty() || it == "auto" || it.endsWith("%") }
+        val autoWidth = auto(Attr.WIDTH)
+        val autoHeight = auto(Attr.HEIGHT)
+        if (viewBox == null || viewBox.width <= 0.0 || viewBox.height <= 0.0 || !(autoWidth || autoHeight)) {
+            bounds
+        } else {
+            val (width, height) = when {
+                autoWidth && autoHeight -> viewBox.width to viewBox.height
+                autoWidth -> bounds.dimensions.y * viewBox.width / viewBox.height to bounds.dimensions.y
+                else -> bounds.dimensions.x to bounds.dimensions.x * viewBox.height / viewBox.width
+            }
+            CompositionDimensions(bounds.x, bounds.y, width.pixels, height.pixels)
+        }
+    }
 }
 
 /** <g> element but practically works with anything that has child elements */
