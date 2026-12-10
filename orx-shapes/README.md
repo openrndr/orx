@@ -2,6 +2,113 @@
 
 2D and 3D shape generators and modifiers.
 
+`orx-shapes` extends OPENRNDR's `Shape`, `ShapeContour`, `Rectangle` and `Path3D` with tools to
+create shapes, to draw smooth curves through points, to edit and transform contours, and to
+analyze them. Most of the functionality is provided as extension functions, grouped in packages
+under `org.openrndr.extra.shapes`.
+
+```kotlin
+val star = regularStar(5, 100.0, 200.0, drawer.bounds.center)
+val rounded = star.roundCorners(20.0)
+val outline = rounded.offset(10.0)
+
+drawer.contour(rounded)
+drawer.shape(outline)
+```
+
+## Creating shapes
+
+**Primitives** (`primitives`)
+
+* `regularPolygon`, `regularStar` and their `Rounded` and `Beveled` variants.
+* `RoundedRectangle` (also `Rectangle.toRounded()` and `drawer.roundedRectangle()`), `Arc` and
+  `Sector`.
+* `Net`, `Tear` and `Pulley`: shapes made of circles connected by tangent lines.
+* `Circle.tangents()` for tangent lines between circles and from a point to a circle, and
+  `Circle.invert()` for circle inversion.
+
+**Layout with rectangles and boxes** (`primitives`)
+
+* `Rectangle.grid()` and `irregularGrid()` split a rectangle into cells, with margins and
+  gutters.
+* `sub()`, `take()`, `splitAtX()` and `splitAtY()` cut out parts of a rectangle. `place()`,
+  `placeIn()` and `adjacent()` position rectangles relative to each other.
+* `alignToHorizontally()`, `distributeHorizontally()`, `fitHorizontally()` and their vertical
+  versions arrange lists of rectangles.
+* `intersection()` and `subtract()` for rectangles, and the same operations for 3D `Box`es.
+
+**Text** (`text`)
+
+* `shapesFromText()` turns text in a font face into shapes.
+
+**Shapes from point sets**
+
+* `convexHull()` (`hull`) and `alphaShape()` (`alphashape`).
+
+## Curves through points
+
+These functions turn a list of points into a smooth `ShapeContour`. They differ in how smooth the
+result is and how it behaves between the points. [DemoCurveMethods01](#splinesdemocurvemethods01)
+shows them side by side:
+
+* `hobbyCurve()` (`hobbycurve`): John Hobby's curves, as used in METAFONT. Pleasing results with
+  little tuning. Also works in 3D.
+* `catmullRom()`, `interpolatingBSpline()`, `kochanekBartels()` and `circleSpline()` (`splines`).
+* `arcer()` (`arcer`) and `biarcs()` (`biarc`): curves made of circular arcs, useful for CNC and
+  plotters.
+* `clothoids()` (`clothoid`), `elastica()` (`elastica`), `kCurve()` (`kcurve`),
+  `minimumVariationCurve()` (`mvc`) and `phQuinticSpline()` (`ph`): fair curves with continuous
+  curvature, based on clothoids, elastic rods, curvature maxima, curvature variation and
+  Pythagorean-hodograph quintics.
+* `filletCorners()` (`operators`) keeps the straight lines of a polyline and rounds its corners
+  with circular arcs.
+* `fitCubicBeziers()` (`fit`) approximates noisy input, such as hand-drawn strokes, with as few
+  Béziers as possible. `simplify()` and `chaikinSmooth()` (`simplify`) reduce or smooth polylines.
+
+Paths for vehicles that turn with a minimum radius are made with `dubinsPath()` (`dubins`), which
+only drives forwards, and `reedsSheppPath()` (`reedsshepp`), which can also reverse.
+
+## Modifying contours
+
+* `adjustContour { }` (`adjust`): select vertices and edges of a contour and move, rotate, scale,
+  insert or remove them. The Tunni point and line of a segment (`tunni`, see
+  [tunni/README.md](src/commonMain/kotlin/tunni/README.md)) give another way to adjust curves.
+* `roundCorners()`, `bevelCorners()`, `chamferCorners()`, `arcCorners()` and `bulgeSegments()`
+  (`operators`).
+* `offset()` (`offset`) for `Shape`, `ShapeContour` and `Segment2D`, and `expand()` (`expand`),
+  which turns a stroke of a given width into a filled outline.
+* `deform()` (`deform`) pulls a contour towards an attractor. `distort()` and `convolute()`
+  (`distort`) move points along a contour with any function, adding detail where needed.
+* `envelope()` and `warp()` (`distort`) map shapes into a `BezierPatch` or between contours.
+* `blend()` and `mix()` (`blend`) interpolate between two contours.
+* `shift()`, `splitAt()`, `insertPointAt()` and `ShapeContour.fromContours()` (`utilities`).
+
+## Analysis
+
+* `rectified()` (`rectify`): reparameterizes a contour by arc length, so that `t = 0.5` is
+  halfway along its length. Many other functions in this module build on it.
+* `medialAxis()` (`medialaxis`, see
+  [medial-axis.md](src/commonMain/kotlin/medialaxis/medial-axis.md)): the skeleton of a shape.
+* `Arrangement` (`arrangement`, see
+  [arrangement.md](src/commonMain/kotlin/arrangement/arrangement.md)): cuts overlapping shapes at
+  their crossings and gives access to the resulting faces, edges and vertices.
+* `metro()` (`metro`, see [metro.md](src/commonMain/kotlin/metro/metro.md)): simplifies shapes
+  into the style of a metro map, with lines in a few fixed directions.
+* `findCusps()` (`cusps`), `findLocalMaxima()` (`extrema`), `segmentByCurvature()`
+  (`segmentation`) and `smoothNormalAngular()`/`smoothNormalLinear()` (`smoothnormal`).
+* `extractEigenModes()` (`eigenmodes`): the vibration patterns of a shape, like a drum.
+* `hilbertOrder()` and `mortonOrder()` (`ordering`): sort 2D or 3D points along a space-filling
+  curve, so that points close in the list are also close in space.
+
+## 3D
+
+* `ShapeContour.toPath3D()` and `Path3D.projectToContour()` (`path3d`) convert between 2D and 3D.
+* `frames()` (`frames`) and `PosePath3D` (`pose`): rotation minimizing frames along a 3D path,
+  to orient objects along it.
+* `loft()` (`loft`): sweeps a 2D cross-section along a 3D path.
+* `BezierPatch`, `BezierPatch3D` and `BezierVolume` (`bezierpatches`): bicubic patches, with
+  colors and drawing support, and a tricubic volume that bends whatever is placed inside it.
+
 <!-- __demos__ -->
 ## Demos
 - **adjust**
@@ -78,6 +185,8 @@
   - [DemoRectifiedPath3D01](#rectifydemorectifiedpath3d01)
 - **smoothnormal**
   - [DemoSmoothNormal01](#smoothnormaldemosmoothnormal01)
+- **splines**
+  - [DemoCurveMethods01](#splinesdemocurvemethods01)
 - **text**
   - [DemoText01](#textdemotext01)
 - **tunni**
@@ -1589,6 +1698,32 @@ See [RectifiedContour.smoothNormalAngular](https://orx.openrndr.org/orx-shapes/o
 ![smoothnormal-DemoSmoothNormal01Kt](https://raw.githubusercontent.com/openrndr/orx/media/orx-shapes/images/smoothnormal-DemoSmoothNormal01Kt.webp)
 
 [source code](src/jvmDemo/kotlin/smoothnormal/DemoSmoothNormal01.kt)
+
+### splines/DemoCurveMethods01
+
+Compares the methods in orx-shapes that create a smooth closed curve from a list of points.
+
+Random points are generated in the first tile, at least 25 pixels apart, and sorted
+by angle around the center of the tile, to avoid self-intersections. The same points, moved
+to each of the other tiles, are then turned into curves using a different method per tile.
+
+Notice how some curves stay close to the polygon, while others swing
+wider to keep their curvature smooth. Curves that leave their tile are clipped.
+Curves through the points: Hobby, Catmull-Rom, B-spline, Kochanek-Bartels,
+circle spline, clothoids, elastica, minimum variation, κ-curve, PH quintics.
+Curves made of circular arcs: arcer and biarcs.
+Note that when the number of points is even, the `arcer` curve sometimes has a kink at the
+first point: each of its arcs mirrors its entry direction in its chord, and with an even
+number of arcs no start direction makes the curve arrive back in that same direction,
+unless the points happen to allow it.
+Curves that do not pass through the points: Chaikin smoothing.
+Curves that keep the straight lines and round the corners: fillet corners.
+
+Click the mouse to generate a new set of points.
+
+![splines-DemoCurveMethods01Kt](https://raw.githubusercontent.com/openrndr/orx/media/orx-shapes/images/splines-DemoCurveMethods01Kt.webp)
+
+[source code](src/jvmDemo/kotlin/splines/DemoCurveMethods01.kt)
 
 ### text/DemoText01
 
