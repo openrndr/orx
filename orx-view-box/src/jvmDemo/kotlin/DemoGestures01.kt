@@ -3,12 +3,12 @@ import org.openrndr.extra.shapes.primitives.grid
 import org.openrndr.extra.viewbox.viewBox
 
 /**
- * Demonstrates how to draw multiple view boxes. The first two feature
- * interactive 2D cameras, the third one uses an Orbital 3D camera.
- * All three can be controlled with the mouse wheel and buttons.
+ * Demonstrates how view boxes receive pinch gestures. The window is split
+ * into two view boxes, each drawing a circle. A pinch gesture (on a touch
+ * screen or trackpad) scales the circle of the view box under the cursor.
  *
- * The `shouldDraw` viewBox variable is used to avoid re-rendering the view
- * unnecessarily when the camera has not changed.
+ * Gesture events are forwarded only to the view box that has input focus,
+ * so each circle can be resized independently.
  *
  */
 fun main() = application {

@@ -5,12 +5,13 @@ import org.openrndr.extra.shapes.primitives.grid
 import org.openrndr.extra.viewbox.viewBox
 
 /**
- * Demonstrates how to draw multiple view boxes. The first two feature
- * interactive 2D cameras, the third one uses an Orbital 3D camera.
- * All three can be controlled with the mouse wheel and buttons.
+ * Demonstrates how view boxes receive pointer events. The window is split
+ * into two view boxes. Each one uses a `PointerTracker` to follow the active
+ * pointers (for example, fingers on a touch screen) and draws a circle at each
+ * of them. The circles in the left view box are pink.
  *
- * The `shouldDraw` viewBox variable is used to avoid re-rendering the view
- * unnecessarily when the camera has not changed.
+ * Pointer positions are translated to be relative to the top-left
+ * corner of each view box.
  *
  */
 fun main() = application {
