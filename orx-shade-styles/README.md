@@ -2,6 +2,173 @@
 
 Shader based fills and strokes, including various types of gradient fills.
 
+This module provides ready-made shade styles that change how shapes, text, images and meshes are
+filled: gradients, clipping masks, patterns, noise and image fills. Each one is created with a
+small builder DSL and assigned to `drawer.shadeStyle`. Shade styles can be combined with `+`.
+
+It also provides presets: small, configurable GLSL building blocks (warps, color adjustments,
+masks, gradient paints) that are combined into paint styles for fills and strokes, and into
+effect chains that post-process images.
+
+## Fill styles
+
+```kotlin
+extend {
+    drawer.shadeStyle = gradient<ColorRGBa> {
+        stops[0.0] = ColorRGBa.PINK
+        stops[1.0] = ColorRGBa.BLUE
+        linear {
+            start = Vector2(0.0, 0.0)
+            end = Vector2(1.0, 1.0)
+        }
+    }
+    drawer.circle(drawer.bounds.center, 200.0)
+}
+```
+
+The fill styles share a few settings that control how their coordinates are mapped to the
+shape being drawn:
+
+* **`FillUnits`**: what coordinates are measured in. `BOUNDS` (the default) uses normalized
+  coordinates over the shape's bounding box, from `(0, 0)` to `(1, 1)` with `(0.5, 0.5)` at the
+  center. `WORLD`, `VIEW` and `SCREEN` use pixel coordinates in that space instead, so a single
+  fill can span several shapes.
+* **`FillFit`**: how a `BOUNDS` fill adapts to shapes that are not square. `STRETCH` distorts the
+  fill to match the bounds, `COVER` keeps the aspect ratio and covers the bounds, and `CONTAIN`
+  keeps the aspect ratio and fits inside the bounds.
+* **`SpreadMethod`**: what happens beyond the range of the fill. `PAD` extends the edge color,
+  `REFLECT` mirrors back and forth, and `REPEAT` loops.
+
+Most fill styles also accept GLSL functions as strings (`domainWarpFunction`, and for gradients
+`levelWarpFunction`) to distort the fill.
+
+### Gradients
+
+`gradient<C> { ... }` creates a gradient from color `stops`, positions from `0.0` to `1.0` mapped
+to colors. The shape of the gradient is chosen with one of:
+
+* `linear { start; end }`
+* `radial { center; radius; focalCenter; focalRadius }`
+* `elliptic { center; radiusX; radiusY; rotation }`
+* `conic { center; angle; startAngle; rotation }`
+* `stellar { center; radius; sides; sharpness; rotation }`, a star-shaped gradient
+* `luma { minLevel; maxLevel }`, which maps the brightness of what is drawn (for example an
+  image) to the gradient colors
+
+The type parameter sets the color space the gradient is interpolated in: `ColorRGBa` (linear
+RGB) or `ColorOKLABa` (OKLab). Other useful settings are `quantization`, to split the gradient into
+a number of flat color bands, and `fillUnits`, `fillFit` and `spreadMethod` as described above.
+
+### Clipping
+
+`clip { ... }` masks out part of whatever is drawn, using a `circle`, `rectangle`, `ellipse`,
+`star` or `line` shape. `feather` softens the edge, `invert` keeps the outside instead of the
+inside, and `clipTransform` moves, rotates or scales the mask. A custom mask can be written as a
+signed distance function in `clipMaskFunction`.
+
+```kotlin
+drawer.shadeStyle = clip {
+    clipFit = FillFit.CONTAIN
+    feather = 0.1
+    star {
+        sides = 5
+        radius = 0.5
+        sharpness = 0.5
+    }
+}
+drawer.image(image)
+```
+
+### Patterns
+
+`pattern { ... }` draws a two-color pattern using `foregroundColor` and `backgroundColor`:
+`checkers`, `dots`, `boxes`, `crosses`, `xorMod` or `xorMod2`. `scale` and `patternTransform`
+size and orient the pattern. Like the other fill styles, it can be warped with a
+`domainWarpFunction`.
+
+### Noise
+
+`noise { ... }` fills with `whiteNoise`, `blueNoise` or `simplex` noise. It can be layered with
+`fbm` or `anisotropicFbm` for fractal detail, and animated with `phase`. By default the noise value
+multiplies the fill color. Combine it with a `luma` gradient to map noise values to colors.
+
+### Image fills
+
+`imageFill { image = ... }` fills shapes with an image, controlled by `fillUnits`, `fillFit`,
+`spreadMethodX`, `spreadMethodY` and `fillTransform`. For example, to draw a circle with an image
+inside, or to tile an image across several shapes.
+
+### Combining fill styles
+
+Shade styles can be added together. The result applies both, in order:
+
+```kotlin
+val style = clip {
+    star { sides = 5; radius = 0.4; sharpness = 0.74 }
+} + gradient<ColorRGBa> {
+    stops[0.0] = ColorRGBa.BLACK
+    stops[1.0] = ColorRGBa.WHITE
+    conic { }
+}
+```
+
+## Presets
+
+The `presets` package contains small, configurable GLSL functions: warps (`Ripple`, `Swirl`,
+`Kaleidoscope`, `Fisheye`, `NoiseWarp`, ...), color adjustments (`Grade`, `Levels`, `Tint`,
+`Vignette`, `Duotone`, `Dither`, `FilmGrain`, `LumaHalftone`, ...), masks, samplers, sources and
+gradient paints. Their properties are annotated with
+[orx-parameters](../orx-parameters/README.md), so they can be shown in a GUI.
+
+### Paint styles
+
+`paintStyle { ... }` paints fills and strokes with sources such as gradients, in the style of SVG.
+Fills and strokes can have different paints, and each paint can use its own units and transform:
+
+```kotlin
+drawer.shadeStyle = paintStyle {
+    fill(LinearGradientPaint(stops = listOf(ColorStop(0.0, ColorRGBa.PINK), ColorStop(1.0, ColorRGBa.BLUE))))
+    stroke(NoiseSource(), PaintUnits.OBJECT, transform = Matrix44.scale(100.0, 100.0, 1.0))
+}
+```
+
+`LinearGradientPaint` and `RadialGradientPaint` work like their SVG counterparts and interpolate
+in sRGB, linear RGB or OKLab.
+
+### Effect chains
+
+`effectChain { ... }` builds a filter from a list of stages. Consecutive warp, color, source and
+blend stages are fused into a single shader pass:
+
+```kotlin
+val chain = effectChain {
+    warp(Ripple())
+    color(Grade())
+    sample(ChromaticAberration())
+    color(Vignette())
+}
+val result = image.createEquivalent()
+
+extend {
+    chain.time = seconds
+    chain.apply(image, result)
+    drawer.image(result)
+}
+```
+
+Any `Filter1to1`, such as a blur, can also be added as a stage with `filter(...)`.
+
+## 3D helpers
+
+The `spatial` package has two shade styles for meshes: `HemisphereLight`, a simple light that
+blends between an `upColor` and a `downColor` based on the surface normal, and
+`visualizeNormals`, which shows normals as colors for debugging.
+
+## Deprecated gradients
+
+The older `linearGradient`, `radialGradient`, `angularGradient`, `halfAngularGradient` and the
+`NPoint*Gradient` classes are deprecated. Use `gradient { ... }` instead.
+
 <!-- __demos__ -->
 ## Demos
 - **clip**
@@ -18,6 +185,9 @@ Shader based fills and strokes, including various types of gradient fills.
   - [DemoWhiteNoise01](#noisedemowhitenoise01)
 - **patterns**
   - DemoPatterns [01](#patternsdemopatterns01), [02](#patternsdemopatterns02), [03](#patternsdemopatterns03)
+- **presets**
+  - [DemoEffectChain01](#presetsdemoeffectchain01)
+  - [DemoPaintStyle01](#presetsdemopaintstyle01)
 - **spatial**
   - [DemoHemisphere01](#spatialdemohemisphere01)
   - [DemoVisualizeNormals01](#spatialdemovisualizenormals01)
@@ -313,6 +483,43 @@ animated `pattern`, a `gradient` and a `clip`.
 ![patterns-DemoPatterns03Kt](https://raw.githubusercontent.com/openrndr/orx/media/orx-shade-styles/images/patterns-DemoPatterns03Kt.webp)
 
 [source code](src/jvmDemo/kotlin/patterns/DemoPatterns03.kt)
+
+### presets/DemoEffectChain01
+
+Demonstrates how to post-process an image with an `effectChain`.
+
+The chain warps the image with an animated `Ripple`, boosts its saturation
+with `Grade`, blends a checkerboard over it in `OVERLAY` mode,
+splits the color channels with `ChromaticAberration` and darkens the edges
+with a `Vignette`.
+
+The warp, color and blend stages before the sample stage are fused into
+a single shader pass. The sample stage starts a second pass.
+
+The presets are regular objects: changing their properties every frame
+animates the effect without compiling new shaders.
+
+![presets-DemoEffectChain01Kt](https://raw.githubusercontent.com/openrndr/orx/media/orx-shade-styles/images/presets-DemoEffectChain01Kt.webp)
+
+[source code](src/jvmDemo/kotlin/presets/DemoEffectChain01.kt)
+
+### presets/DemoPaintStyle01
+
+Demonstrates how to paint fills and strokes with `paintStyle`.
+
+Both rows of circles use the same gradient for their fills, but in different units:
+- in the top row the gradient is in `PaintUnits.BOUNDS` units,
+so every circle gets its own copy of the gradient.
+- in the bottom row it is in `PaintUnits.WORLD` units, so one gradient
+spans all circles. Its `fillTransform` is animated to rotate the gradient
+around the center of the window.
+
+The strokes are painted with a `NoiseSource` in world units, so the noise
+continues from one circle to the next.
+
+![presets-DemoPaintStyle01Kt](https://raw.githubusercontent.com/openrndr/orx/media/orx-shade-styles/images/presets-DemoPaintStyle01Kt.webp)
+
+[source code](src/jvmDemo/kotlin/presets/DemoPaintStyle01.kt)
 
 ### spatial/DemoHemisphere01
 
