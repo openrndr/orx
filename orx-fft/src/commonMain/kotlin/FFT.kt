@@ -27,12 +27,16 @@ This is the original license (GPLv2). I am not sure if my low-effort Kotlin port
 
 class FFT(val size: Int, private val windowFunction: WindowFunction = IdentityWindow()) {
 
+    init {
+        require(size > 0 && size and (size - 1) == 0) { "FFT: size must be a power of two, was $size" }
+    }
+
     var real = FloatArray(size)
     var imag = FloatArray(size)
 
     private fun setComplex(r: FloatArray, i: FloatArray) {
-        if (real.size != r.size && imag.size != i.size) {
-            error("FourierTransform.setComplex: the two arrays must be the same length as their member counterparts.")
+        if (real.size != r.size || imag.size != i.size) {
+            error("FFT.setComplex: the length of the passed arrays must be equal to size ($size).")
         } else {
             r.copyInto(real)
             i.copyInto(imag)
@@ -130,7 +134,7 @@ class FFT(val size: Int, private val windowFunction: WindowFunction = IdentityWi
 
     fun forward(buffer: FloatArray) {
         if (buffer.size != size) {
-            error("FFT.forward: The length of the passed sample buffer must be equal to timeSize().")
+            error("FFT.forward: the length of the passed sample buffer (${buffer.size}) must be equal to size ($size).")
         }
         doWindow(buffer)
         // copy samples to real/imag in bit-reversed order
@@ -142,8 +146,8 @@ class FFT(val size: Int, private val windowFunction: WindowFunction = IdentityWi
     fun forward(buffer: FloatArray, startAt: Int) {
         if (buffer.size - startAt < size) {
             error(
-                "FourierTransform.forward: not enough samples in the buffer between " +
-                        startAt + " and " + buffer.size + " to perform a transform."
+                "FFT.forward: not enough samples in the buffer between " +
+                        startAt + " and " + buffer.size + " to perform a transform of size " + size + "."
             )
         }
         windowFunction.apply(buffer, startAt, size)
@@ -159,7 +163,7 @@ class FFT(val size: Int, private val windowFunction: WindowFunction = IdentityWi
      */
     fun forward(buffReal: FloatArray, buffImag: FloatArray) {
         if (buffReal.size != size || buffImag.size != size) {
-            error("FFT.forward: The length of the passed buffers must be equal to timeSize().")
+            error("FFT.forward: the length of the passed buffers (${buffReal.size} and ${buffImag.size}) must be equal to size ($size).")
         }
         setComplex(buffReal, buffImag)
         bitReverseComplex()
@@ -168,7 +172,7 @@ class FFT(val size: Int, private val windowFunction: WindowFunction = IdentityWi
 
     fun inverse(buffer: FloatArray) {
         if (buffer.size > real.size) {
-            error("FFT.inverse: the passed array's length must equal FFT.timeSize().")
+            error("FFT.inverse: the length of the passed buffer (${buffer.size}) must not be larger than size ($size).")
         }
         // conjugate
         for (i in 0 until size) {
