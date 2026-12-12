@@ -23,9 +23,10 @@ import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.ceil
 import kotlin.math.cos
-import kotlin.math.exp
 import kotlin.math.floor
 import kotlin.math.pow
+import kotlin.math.roundToInt
+import kotlin.math.sqrt
 import kotlin.reflect.KMutableProperty0
 
 /** the tools of a [FCurveEditor] */
@@ -328,18 +329,27 @@ class FCurveEditor : Element(ElementType("fcurve-editor")) {
         return first until last
     }
 
-    /** the parameter of [s] where its time is [x], by bisection: function shaped segments move forward in time */
+    /**
+     * The parameter of [s] where its time is [x], by Newton steps: function shaped segments move forward in time. A
+     * step that leaves the range the time is known to be in is replaced by a bisection of that range
+     */
     private fun tAt(s: Segment2D, x: Double): Double {
         if (x <= s.start.x) return 0.0
         if (x >= s.end.x) return 1.0
         if (s.linear) return (x - s.start.x) / (s.end.x - s.start.x)
+        val epsilon = (s.end.x - s.start.x) * 1E-12
         var lo = 0.0
         var hi = 1.0
-        repeat(40) {
-            val mid = (lo + hi) / 2.0
-            if (s.position(mid).x < x) lo = mid else hi = mid
+        var t = (x - s.start.x) / (s.end.x - s.start.x)
+        repeat(60) {
+            val error = s.position(t).x - x
+            if (abs(error) <= epsilon || hi - lo < 1E-15) return t
+            if (error < 0.0) lo = t else hi = t
+            val slope = s.derivative(t).x
+            val next = if (slope > 0.0) t - error / slope else lo
+            t = if (next > lo && next < hi) next else (lo + hi) / 2.0
         }
-        return (lo + hi) / 2.0
+        return t
     }
 
     private val keyCount get() = if (segments.isEmpty()) 0 else segments.size + 1
@@ -1144,6 +1154,18 @@ class FCurveEditor : Element(ElementType("fcurve-editor")) {
         return s.position(tAt(s, x)).y
     }
 
+    /** the averages of [values] over [half] values to both sides, fewer at the ends */
+    private fun boxBlur(values: DoubleArray, half: Int): DoubleArray {
+        if (half <= 0) return values
+        val prefix = DoubleArray(values.size + 1)
+        for (i in values.indices) prefix[i + 1] = prefix[i] + values[i]
+        return DoubleArray(values.size) { i ->
+            val first = maxOf(0, i - half)
+            val last = minOf(values.size - 1, i + half)
+            (prefix[last + 1] - prefix[first]) / (last - first + 1)
+        }
+    }
+
     private fun noise(x: Double): Double {
         fun hash(i: Long): Double {
             var h = i * 0x9E3779B97F4A7C15uL.toLong()
@@ -1171,20 +1193,30 @@ class FCurveEditor : Element(ElementType("fcurve-editor")) {
                 if (dy != 0.0) sculpt(center0 - r, center0 + r) { x, y, _ -> y + dy * falloff(x, center0) }
             }
             FCurveTool.SMOOTH -> {
-                // the values move toward their average over half the brush, within their run
+                // the values move toward their average over half the brush, within their run: each run is sampled
+                // every quarter pixel over the reach of the brush and blurred once, the values look up the blur
                 val from = segments.toList()
                 val window = r * 0.5
                 val k = brushStrength * 0.5
+                // three box blurs make a Gaussian that reaches about 1.2 times the window
+                val step = 0.25 / zoomX
+                val sigma = window / step / sqrt(6.0)
+                val half = ((sqrt(4.0 * sigma * sigma + 1.0) - 1.0) / 2.0).roundToInt()
+                val lo = center - r - window * 1.5
+                val count = ceil((2.0 * r + window * 3.0) / step).toInt() + 2
+                val blurred = HashMap<IntRange, DoubleArray>()
                 sculpt(center - r, center + r) { x, y, run ->
-                    var sum = 0.0
-                    var weights = 0.0
-                    for (j in -6..6) {
-                        val o = j / 6.0
-                        val w = exp(-o * o * 3.0)
-                        sum += valueIn(from, run, x + o * window) * w
-                        weights += w
+                    val strength = k * falloff(x, center)
+                    if (strength == 0.0) return@sculpt y
+                    val table = blurred.getOrPut(run) {
+                        var values = DoubleArray(count) { valueIn(from, run, lo + it * step) }
+                        repeat(3) { values = boxBlur(values, half) }
+                        values
                     }
-                    y + (sum / weights - y) * k * falloff(x, center)
+                    val q = ((x - lo) / step).coerceIn(0.0, count - 1.0)
+                    val i = floor(q).toInt().coerceAtMost(count - 2)
+                    val average = table[i] + (table[i + 1] - table[i]) * (q - i)
+                    y + (average - y) * strength
                 }
             }
             FCurveTool.FLATTEN -> {
