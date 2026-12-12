@@ -58,7 +58,8 @@ fun ColorBuffer.toGrayF64(target: GrayF64? = null) : GrayF64 {
 
 /**
  * Converts this [ColorBuffer] to an image represented as a Planar<GrayF32> object
- * with the same number of channels (bands) as the original.
+ * with the same number of channels (bands) as the original. The bands hold red, green, blue and alpha, in that
+ * order, as many as the image has.
  *
  * @param target An optional `Planar<GrayF32>` instance to store the result.
  * If not provided, a new instance will be created.
@@ -69,14 +70,16 @@ fun ColorBuffer.toPlanarF32(target: Planar<GrayF32>? = null) : Planar<GrayF32> {
     shadow.download()
 
     val bands = p.bands
+    // red, green, blue and alpha, as many as the image has bands
+    val bandCount = minOf(bands.size, 4)
 
     var offset = 0
     for (y in 0 until height) {
         for (x in 0 until width) {
             val c = shadow.read(x, y)
-            bands[0].data[offset] = (c.r * 255).toFloat()
-            bands[1].data[offset] = (c.g * 255).toFloat()
-            bands[2].data[offset] = (c.b * 255).toFloat()
+            for (b in 0 until bandCount) {
+                bands[b].data[offset] = (c[b] * 255).toFloat()
+            }
             offset++
         }
     }
@@ -85,7 +88,8 @@ fun ColorBuffer.toPlanarF32(target: Planar<GrayF32>? = null) : Planar<GrayF32> {
 
 /**
  * Converts this [ColorBuffer] to an image represented as a Planar<GrayU8> object
- * with the same number of channels (bands) as the original.
+ * with the same number of channels (bands) as the original. The bands hold red, green, blue and alpha, in that
+ * order, as many as the image has.
  *
  * @param target An optional `Planar<GrayU8>` instance to store the result.
  * If not provided, a new instance will be created.
@@ -96,14 +100,16 @@ fun ColorBuffer.toPlanarU8(target: Planar<GrayU8>? = null) : Planar<GrayU8> {
     shadow.download()
 
     val bands = p.bands
+    // red, green, blue and alpha, as many as the image has bands
+    val bandCount = minOf(bands.size, 4)
 
     var offset = 0
     for (y in 0 until height) {
         for (x in 0 until width) {
             val c = shadow.read(x, y)
-            bands[0].data[offset] = (c.r * 255).toInt().toByte()
-            bands[1].data[offset] = (c.g * 255).toInt().toByte()
-            bands[2].data[offset] = (c.b * 255).toInt().toByte()
+            for (b in 0 until bandCount) {
+                bands[b].data[offset] = (c[b] * 255).toInt().coerceIn(0, 255).toByte()
+            }
             offset++
         }
     }
@@ -218,7 +224,7 @@ fun Planar<GrayU8>.toColorBuffer(target: ColorBuffer? = null) : ColorBuffer {
             val r = (bands[0].data[offset].toInt() and 0xff).toDouble() / 255.0
             val g = if (bandCount >= 2) (bands[1].data[offset].toInt() and 0xff).toDouble() / 255.0 else 0.0
             val b = if (bandCount >= 3) (bands[2].data[offset].toInt() and 0xff).toDouble() / 255.0 else 0.0
-            val a = if (bandCount >= 4) (bands[2].data[offset].toInt() and 0xff).toDouble() / 255.0 else 1.0
+            val a = if (bandCount >= 4) (bands[3].data[offset].toInt() and 0xff).toDouble() / 255.0 else 1.0
             offset++
             shadow.write(x, y, ColorRGBa(r, g, b, a))
         }
@@ -249,7 +255,7 @@ fun Planar<GrayF32>.toColorBuffer(target: ColorBuffer? = null) : ColorBuffer {
     }
 
     val bands = bands
-    val cb = target ?: colorBuffer(width, height, 1.0, format, ColorType.UINT8)
+    val cb = target ?: colorBuffer(width, height, 1.0, format, ColorType.FLOAT32)
     val shadow = cb.shadow
     shadow.buffer.rewind()
     var offset = 0
