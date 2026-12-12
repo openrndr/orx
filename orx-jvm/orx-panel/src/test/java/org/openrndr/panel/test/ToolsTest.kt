@@ -1373,6 +1373,37 @@ class ToolsTest : PanelTestFixture() {
     }
 
     @Test
+    fun `sculpting while dragging straight up or down leaves no empty segments or jumps`() {
+        lateinit var editor: FCurveEditor
+        val cm = panel {
+            css("fcurve-editor { width: 600px; height: 300px }")
+            layout {
+                editor = fcurveEditor {
+                    value = org.openrndr.extra.fcurve.fcurve("M0 L1,1 L1,0 L1,1 L1,0")
+                }
+            }
+        }
+        cm.frames()
+        fun at(t: Double, v: Double) = editor.screenPosition(Vector2(t, v))
+        // the first step of each stroke splits the curve at the edges of the brush; the pointer then only moves
+        // vertically, so every later step has its edges right where those splits are
+        for (tool in listOf(FCurveTool.FLATTEN, FCurveTool.SMOOTH, FCurveTool.NOISE)) {
+            editor.tool = tool
+            val start = at(2.0, 0.5)
+            cm.move(start); cm.press(start)
+            for (i in 1..4) {
+                cm.drag(start + Vector2(0.0, i * 10.0))
+                cm.frames(1)
+            }
+            cm.release(start + Vector2(0.0, 40.0))
+            cm.frames(1)
+            assertTrue(editor.value.segments.all { it.end.x > it.start.x }, "$tool leaves an empty segment")
+            // and the curve stays in one piece, without jumps at the edges of the brush
+            assertEquals(1, editor.value.contours().size, "$tool breaks the curve")
+        }
+    }
+
+    @Test
     fun `a selection of an fcurve is simplified, keeping its jumps and its ends`() {
         // a sine in 400 short segments, with a jump in the middle
         val segments = mutableListOf<org.openrndr.shape.Segment2D>()

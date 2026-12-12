@@ -1224,8 +1224,11 @@ class FCurveEditor : Element(ElementType("fcurve-editor")) {
             // the parts of the segment outside the brush are kept as they are, only the part under it is refitted
             val a = maxOf(s.start.x, x0)
             val b = minOf(s.end.x, x1)
-            val splitStart = (a - s.start.x) * zoomX > 0.5
-            val splitEnd = (s.end.x - b) * zoomX > 0.5
+            // a segment that only touches an edge of the brush is reshaped as a whole: split there, the piece under
+            // the brush would be so thin that reshaping it collapses it to a point
+            val isWideEnough = (b - a) * zoomX > 0.5
+            val splitStart = isWideEnough && (a - s.start.x) * zoomX > 0.5
+            val splitEnd = isWideEnough && (s.end.x - b) * zoomX > 0.5
             val ta = if (splitStart) tAt(s, a) else 0.0
             val tb = if (splitEnd) tAt(s, b) else 1.0
             if (splitStart) result.add(fix(s.sub(0.0, ta)))
