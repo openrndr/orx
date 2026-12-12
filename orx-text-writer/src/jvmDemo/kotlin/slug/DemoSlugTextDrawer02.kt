@@ -13,6 +13,11 @@ import org.openrndr.internal.Driver
 import org.openrndr.math.Vector2
 import org.openrndr.shape.Rectangle
 
+/**
+ * Demonstrates styled spans that flow from one box into the next: filled text, text stroked inside and outside its
+ * outlines with [StrokeMode], and Korean and Japanese text in a second font. The OpenType scripts and features of one
+ * of the fonts are printed to the console.
+ */
 fun main() {
     application {
         configure {

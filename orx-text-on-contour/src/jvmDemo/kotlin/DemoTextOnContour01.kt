@@ -5,11 +5,8 @@ import org.openrndr.extra.textoncontour.textOnContour
 import org.openrndr.shape.Circle
 
 /**
- * Demo Functionality includes:
- * - Loading and applying a specific font (`IBMPlexMono-Regular`) with a size of 32.0.
- * - Creating a circular contour at the center of the screen with a radius of 200.0.
- * - Rendering text along the rectified circle's contour.
- * - Offsetting text positions, enabling repeated text rendering along the same contour.
+ * Demonstrates [textOnContour]: text along a circle, drawn with the font map of the drawer, the simplest way to place
+ * text on a contour.
  */
 fun main() = application {
     configure {

@@ -10,6 +10,11 @@ import org.openrndr.extra.textwriter.TextStyle
 import org.openrndr.math.Vector2
 import org.openrndr.shape.Rectangle
 
+/**
+ * Demonstrates [SlugTextDrawer]: the same paragraph in two boxes, on the left centered horizontally and
+ * vertically, on the right justified with a line height of 1.2. Move the mouse down to zoom in: the glyphs are drawn
+ * from their outlines, so the text stays sharp at every scale.
+ */
 fun main() {
     application {
         configure {

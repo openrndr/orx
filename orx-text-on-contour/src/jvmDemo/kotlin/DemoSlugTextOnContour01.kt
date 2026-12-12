@@ -12,11 +12,8 @@ import kotlin.math.PI
 import kotlin.math.cos
 
 /**
- * Demo Functionality includes:
- * - Loading and applying a specific font (`IBMPlexMono-Regular`) with a size of 32.0.
- * - Creating a circular contour at the center of the screen with a radius of 200.0.
- * - Rendering text along the rectified circle's contour.
- * - Offsetting text positions, enabling repeated text rendering along the same contour.
+ * Demonstrates [slugTextOnContour]: shaped text along a circle, where every character is a span with its own size and
+ * width that change over time. The text moves around the circle by animating `startT`.
  */
 fun main() = application {
     configure {

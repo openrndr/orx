@@ -11,6 +11,10 @@ import org.openrndr.extra.textwriter.composeText
 import org.openrndr.extra.textwriter.TextStyle
 import kotlin.math.cos
 
+/**
+ * Demonstrates the four [StrokeMode]s: the outline of the glyphs stroked centered on it, inside it, outside it, and
+ * eroding the glyph. The stroke weight changes over time, so the text is composed again every frame.
+ */
 fun main() {
     application {
         configure {

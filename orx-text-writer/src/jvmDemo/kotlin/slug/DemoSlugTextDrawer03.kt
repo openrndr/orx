@@ -11,6 +11,10 @@ import org.openrndr.internal.Driver
 import org.openrndr.math.Vector2
 import org.openrndr.shape.Rectangle
 
+/**
+ * Demonstrates [composeText]: chemical formulas with subscripts, made smaller with `sizeInEm` and lowered with
+ * `baselineShiftInEm`, flowing across two columns.
+ */
 fun main() {
     application {
         configure {
