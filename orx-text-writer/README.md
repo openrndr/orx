@@ -267,22 +267,8 @@ dynamically changing over time.
 
 ### DemoTextBreaker01
 
-This demo features the drawing of a centered rectangle and the addition of styled text inside
-the rectangle. The application manages the drawing of shapes and implementation of text rendering
-with specific font and settings.
-
-The following operations are performed:
-- A rectangle is created from the center of the drawing bounds.
-- The rectangle is drawn without a fill and with a white stroke.
-- A custom font is loaded and applied to the drawer.
-- A `TextWriter` is utilized to display the text "hello world" inside the rectangle, adhering to
-specific styling and formatting rules.
-
-Key Components:
-- `application` establishes the visual environment.
-- `Rectangle` provides a way to define the rectangular area.
-- `drawer` enables isolated operations for drawing elements.
-- `writer` facilitates text rendering with alignment and spacing adjustments.
+Demonstrates how [writer] breaks text: a long sentence wraps at the edges of a box whose height changes over time.
+The `ellipsis` is disabled, so text that does not fit is cut off without marking it.
 
 ![DemoTextBreaker01Kt](https://raw.githubusercontent.com/openrndr/orx/media/orx-text-writer/images/DemoTextBreaker01Kt.webp)
 
@@ -290,22 +276,8 @@ Key Components:
 
 ### DemoTextWriter01
 
-This demo features the drawing of a centered rectangle and the addition of styled text inside
-the rectangle. The application manages the drawing of shapes and implementation of text rendering
-with specific font and settings.
-
-The following operations are performed:
-- A rectangle is created from the center of the drawing bounds.
-- The rectangle is drawn without a fill and with a white stroke.
-- A custom font is loaded and applied to the drawer.
-- A `TextWriter` is utilized to display the text "hello world" inside the rectangle, adhering to
-specific styling and formatting rules.
-
-Key Components:
-- `application` establishes the visual environment.
-- `Rectangle` provides a way to define the rectangular area.
-- `drawer` enables isolated operations for drawing elements.
-- `writer` facilitates text rendering with alignment and spacing adjustments.
+Demonstrates [writer]: three lines written with [org.openrndr.extra.textwriter.TextWriter.newLine] into a box, with
+the horizontal alignment moving between left and right over time.
 
 ![DemoTextWriter01Kt](https://raw.githubusercontent.com/openrndr/orx/media/orx-text-writer/images/DemoTextWriter01Kt.webp)
 
@@ -350,7 +322,9 @@ fractions and radicals as rectangles.
 
 ### slug/DemoSlugTextDrawer01
 
-
+Demonstrates [SlugTextDrawer]: the same paragraph in two boxes, on the left centered horizontally and
+vertically, on the right justified with a line height of 1.2. Move the mouse down to zoom in: the glyphs are drawn
+from their outlines, so the text stays sharp at every scale.
 
 ![slug-DemoSlugTextDrawer01Kt](https://raw.githubusercontent.com/openrndr/orx/media/orx-text-writer/images/slug-DemoSlugTextDrawer01Kt.webp)
 
@@ -358,7 +332,9 @@ fractions and radicals as rectangles.
 
 ### slug/DemoSlugTextDrawer02
 
-
+Demonstrates styled spans that flow from one box into the next: filled text, text stroked inside and outside its
+outlines with [StrokeMode], and Korean and Japanese text in a second font. The OpenType scripts and features of one
+of the fonts are printed to the console.
 
 ![slug-DemoSlugTextDrawer02Kt](https://raw.githubusercontent.com/openrndr/orx/media/orx-text-writer/images/slug-DemoSlugTextDrawer02Kt.webp)
 
@@ -366,7 +342,8 @@ fractions and radicals as rectangles.
 
 ### slug/DemoSlugTextDrawer03
 
-
+Demonstrates [composeText]: chemical formulas with subscripts, made smaller with `sizeInEm` and lowered with
+`baselineShiftInEm`, flowing across two columns.
 
 ![slug-DemoSlugTextDrawer03Kt](https://raw.githubusercontent.com/openrndr/orx/media/orx-text-writer/images/slug-DemoSlugTextDrawer03Kt.webp)
 
@@ -374,7 +351,8 @@ fractions and radicals as rectangles.
 
 ### slug/DemoSlugTextDrawer04
 
-
+Demonstrates the four [StrokeMode]s: the outline of the glyphs stroked centered on it, inside it, outside it, and
+eroding the glyph. The stroke weight changes over time, so the text is composed again every frame.
 
 ![slug-DemoSlugTextDrawer04Kt](https://raw.githubusercontent.com/openrndr/orx/media/orx-text-writer/images/slug-DemoSlugTextDrawer04Kt.webp)
 

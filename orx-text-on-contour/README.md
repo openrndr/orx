@@ -150,11 +150,8 @@ placement, 0.3 units deep and centered on the path. Drag with the mouse to orbit
 
 ### DemoSlugTextOnContour01
 
-Demo Functionality includes:
-- Loading and applying a specific font (`IBMPlexMono-Regular`) with a size of 32.0.
-- Creating a circular contour at the center of the screen with a radius of 200.0.
-- Rendering text along the rectified circle's contour.
-- Offsetting text positions, enabling repeated text rendering along the same contour.
+Demonstrates [slugTextOnContour]: shaped text along a circle, where every character is a span with its own size and
+width that change over time. The text moves around the circle by animating `startT`.
 
 ![DemoSlugTextOnContour01Kt](https://raw.githubusercontent.com/openrndr/orx/media/orx-text-on-contour/images/DemoSlugTextOnContour01Kt.webp)
 
@@ -196,11 +193,8 @@ such that it overflows from one wavy contour to the next.
 
 ### DemoTextOnContour01
 
-Demo Functionality includes:
-- Loading and applying a specific font (`IBMPlexMono-Regular`) with a size of 32.0.
-- Creating a circular contour at the center of the screen with a radius of 200.0.
-- Rendering text along the rectified circle's contour.
-- Offsetting text positions, enabling repeated text rendering along the same contour.
+Demonstrates [textOnContour]: text along a circle, drawn with the font map of the drawer, the simplest way to place
+text on a contour.
 
 ![DemoTextOnContour01Kt](https://raw.githubusercontent.com/openrndr/orx/media/orx-text-on-contour/images/DemoTextOnContour01Kt.webp)
 
