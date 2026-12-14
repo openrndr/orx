@@ -1,11 +1,9 @@
 import org.openrndr.application
 import org.openrndr.color.ColorRGBa
 import org.openrndr.extra.noise.scatter
-import org.openrndr.extra.noise.uniform
 import org.openrndr.extra.shapes.hobbycurve.hobbyCurve
 import org.openrndr.extra.shapes.ordering.hilbertOrder
 import org.openrndr.extra.triangulation.constrainedDelaunayTriangulation
-import org.openrndr.math.Vector3
 import org.openrndr.shape.LineSegment
 import kotlin.random.Random
 
@@ -16,7 +14,7 @@ import kotlin.random.Random
  * The program first creates a list of scattered points sorted via `hilbertOrder`, then connects those points using
  * a Hobby curve. By sorting the points this way, the resulting curve does not cross itself.
  *
- * Next, it calculates a Delaunay triangulation and a Voronoi diagram for it.
+ * Next, it calculates a constrained Delaunay triangulation of the curve's shape and a Voronoi diagram for it.
  *
  * The program then draws the hobby curve, the Voronoi cells, and the internal Voronoi edges in RED, revealing the
  * inner contours of the blob.

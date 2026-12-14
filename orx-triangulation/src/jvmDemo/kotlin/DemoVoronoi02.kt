@@ -16,7 +16,7 @@ import org.openrndr.shape.Circle
  *
  * 1. A white dot for each point in the set.
  * 2. Pink contours for the Delaunay half edges.
- * 3. Yellow contours with a Voronoi diagram discarding the ones touching the edges
+ * 3. Yellow contours with the Voronoi cells, clipped to the 50 pixel margin
  * 4. Gray contours with the Delaunay triangles.
  *
  * The structure is recalculated on every animation frame, making it easy

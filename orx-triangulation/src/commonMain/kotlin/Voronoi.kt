@@ -31,7 +31,6 @@ THIS SOFTWARE.
  * in the Delaunay triangulation.
  *
  * @description Port of d3-delaunay (JavaScript) library - https://github.com/d3/d3-delaunay
- * @property points flat positions' array - [x0, y0, x1, y1..]
  *
  * @since 9258fa3 - commit
  * @author Ricardo Matias
@@ -146,15 +145,9 @@ class Voronoi(val delaunay: Delaunay, val bounds: Rectangle) {
             vectors[p0 + 3] = x10
             vectors[p1 + 1] = x10
         }
-
     }
 
-
-
     private fun cell(i: Int): MutableList<Double>? {
-
-
-
         val inedges = delaunay.inedges
         val halfedges = delaunay.halfedges
         val triangles = delaunay.triangles
@@ -191,8 +184,8 @@ class Voronoi(val delaunay: Delaunay, val bounds: Rectangle) {
                 if (cj != null) {
                     val li = ci.size
                     val lj = cj.size
-                    loop@ for (ai in 0 until ci.size step 2) {
-                        for (aj in 0 until cj.size step 2) {
+                    loop@ for (ai in ci.indices step 2) {
+                        for (aj in cj.indices step 2) {
                             if (ci[ai] == cj[aj]
                                 && ci[ai + 1] == cj[aj + 1]
                                 && ci[(ai + 2) % li] == cj[(aj + lj - 2) % lj]
@@ -249,14 +242,20 @@ class Voronoi(val delaunay: Delaunay, val bounds: Rectangle) {
         var P: MutableList<Double>? = points.mutableCopyOf()
 
         P!!
-        project(P[0], P[1], vx0, vy0)?.let { p -> P!!.add(0, p[1]); P!!.add(0, p[0]) }
-        project(P[P.size - 2], P[P.size - 1], vxn, vyn)?.let { p -> P!!.add(p[0]); P!!.add(p[1]) }
+        project(P[0], P[1], vx0, vy0)?.let { p ->
+            P.add(0, p[1])
+            P.add(0, p[0])
+        }
+        project(P[P.size - 2], P[P.size - 1], vxn, vyn)?.let { p ->
+            P.add(p[0])
+            P.add(p[1])
+        }
 
-        P = this.clipFinite(i, P!!)
-        var n = 0
+        P = this.clipFinite(i, P)
+        var n: Int
         if (P != null) {
-            n = P!!.size
-            var c0 = -1
+            n = P.size
+            var c0: Int
             var c1 = edgeCode(P[n - 2], P[n - 1])
             var j = 0
             var n = P.size
@@ -294,7 +293,7 @@ class Voronoi(val delaunay: Delaunay, val bounds: Rectangle) {
         var y1 = points[n - 1]
         var c0: Int
         var c1: Int = regionCode(x1, y1)
-        var e0: Int? = null
+        var e0: Int?
         var e1: Int? = 0
 
         for (j in 0 until n step 2) {
@@ -343,9 +342,9 @@ class Voronoi(val delaunay: Delaunay, val bounds: Rectangle) {
                 }
 
                 e0 = e1
-                e1 = this.edgeCode(sx1, sy1);
+                e1 = this.edgeCode(sx1, sy1)
 
-                if (e0.isTruthy() && e1.isTruthy()) this.edge(i, e0!!, e1, P, P.size);
+                if (e0.isTruthy() && e1.isTruthy()) this.edge(i, e0!!, e1, P, P.size)
 
                 P.add(sx1)
                 P.add(sy1)
@@ -356,7 +355,7 @@ class Voronoi(val delaunay: Delaunay, val bounds: Rectangle) {
             e0 = e1
             e1 = this.edgeCode(P[0], P[1])
 
-            if (e0.isTruthy() && e1.isTruthy()) this.edge(i, e0!!, e1!!, P, P.size);
+            if (e0.isTruthy() && e1.isTruthy()) this.edge(i, e0!!, e1, P, P.size)
         } else if (this.contains(i, (bounds.xmin + bounds.xmax) / 2, (bounds.ymin + bounds.ymax) / 2)) {
             return mutableListOf(
                 bounds.xmax,
@@ -394,7 +393,7 @@ class Voronoi(val delaunay: Delaunay, val bounds: Rectangle) {
             when {
                 (c and 0b1000) != 0 -> {
                     x = nx0 + (nx1 - nx0) * (bounds.ymax - ny0) / (ny1 - ny0)
-                    y = bounds.ymax;
+                    y = bounds.ymax
                 }
                 (c and 0b0100) != 0 -> {
                     x = nx0 + (nx1 - nx0) * (bounds.ymin - ny0) / (ny1 - ny0)
@@ -406,7 +405,7 @@ class Voronoi(val delaunay: Delaunay, val bounds: Rectangle) {
                 }
                 else -> {
                     y = ny0 + (ny1 - ny0) * (bounds.xmin - nx0) / (nx1 - nx0)
-                    x = bounds.xmin;
+                    x = bounds.xmin
                 }
             }
 
@@ -439,7 +438,7 @@ class Voronoi(val delaunay: Delaunay, val bounds: Rectangle) {
 
     private fun contains(i: Int, x: Double, y: Double): Boolean {
         if (x.isNaN() || y.isNaN()) return false
-        return this.delaunay.step(i, x, y) == i;
+        return this.delaunay.step(i, x, y) == i
     }
 
     private fun edge(i: Int, e0: Int, e1: Int, p: MutableList<Double>, j: Int): Int {

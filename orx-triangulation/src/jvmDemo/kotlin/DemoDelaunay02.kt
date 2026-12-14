@@ -7,8 +7,8 @@ import org.openrndr.extra.triangulation.delaunayTriangulation
  * Demonstrates the `DelaunayTriangulation.halfedges()` method,
  * which returns the boundaries between the triangles in the set.
  *
- * Commented out one can also discover the `hull()` method,
- * which returns a ShapeContour of a convex hull containing
+ * It also draws the result of the `hull()` method in green:
+ * a ShapeContour of the convex hull containing
  * all the points in the set.
  */
 fun main() = application {

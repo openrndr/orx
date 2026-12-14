@@ -15,7 +15,7 @@ import org.openrndr.shape.Circle
  * A 3x6 grid of rectangles is produced, leaving a 100 pixel margin around the bounds of the window.
  * Those rectangles are mapped to circles, and each circle contour sampled in 16 locations.
  * This is the set of points used for the Delaunay triangulation.
- **
+ *
  * Next, four layers are rendered:
  *
  * 1. A white dot for each point in the set.

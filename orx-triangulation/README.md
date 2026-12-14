@@ -2,24 +2,34 @@
 
 **Delaunay** triangulation and **Voronoi** diagrams.
 
-The functionality comes from a Javascript port of the following libraries:
+A Delaunay triangulation connects a set of points into triangles such that no point lies inside the
+circle through the corners of any triangle. This avoids long, thin triangles where possible, which
+makes it a good way to turn points into a mesh. The Voronoi diagram of the same points divides the
+plane into one cell per point, holding everything closer to that point than to any other. The two
+are each other's dual: the triangulation connects the points whose Voronoi cells touch.
+
+`orx-triangulation` also computes **constrained** Delaunay triangulations of shapes, which keep the
+shape's edges and leave out the triangles outside it and in its holes.
+
+The functionality comes from ports of the following libraries:
 
 * [delaunator](https://github.com/ricardomatias/delaunator) (external)
 * [d3-delaunay](https://github.com/d3/d3-delaunay) (the port is included in this package)
+* [TRIPACK](https://people.math.sc.edu/Burkardt/f_src/tripack/tripack.html), for constrained triangulations (the port is included in this package)
 
 ## Usage
 
-### DelaunayTriangulation
+### Delaunay triangulation
 
-The entry point is the `DelaunayTriangulation` class.
+The entry point is the `DelaunayTriangulation` class:
 
 ```kotlin
-    val points: List<Vector2>
-    val delaunay = DelaunayTriangulation(points)
+val points: List<Vector2>
+val delaunay = DelaunayTriangulation(points)
 
-    // or
-    
-    val delaunay = points.delaunayTriangulation()
+// or
+
+val delaunay = points.delaunayTriangulation()
 ```
 
 This is how you retrieve the triangulation results:
@@ -28,12 +38,43 @@ This is how you retrieve the triangulation results:
 val triangles: List<Triangle> = delaunay.triangles()
 val halfedges: List<ShapeContour> = delaunay.halfedges()
 val hull: ShapeContour = delaunay.hull()
-
 ```
 
-### Voronoi
+* `triangles()` returns the triangles, wound clockwise like other OPENRNDR shapes. Draw them with
+  `drawer.contours(triangles.map { it.contour })`.
+* `halfedges()` returns the edges between the triangles, each once, as single-segment contours. The
+  edges of the convex hull are not included.
+* `hull()` returns the convex hull of the points, the outline of the triangulation.
 
-The bounds specify where the Voronoi diagram will be clipped.
+`triangleIndices()` returns the same triangles as triples of indices into `points`, which is handy
+for building a mesh or looking up data stored per point. `triangles()` accepts a predicate on these
+indices to keep only some triangles:
+
+```kotlin
+// leave out the triangles between the boundary points, which all come after the interior points
+val triangles = delaunay.triangles { a, b, c -> a < interiorCount || b < interiorCount || c < interiorCount }
+```
+
+A triangulation also answers questions about its points: `neighbors(i)` returns the indices of the
+points connected to point `i` by an edge, `neighborPoints(i)` their positions, and `nearest(query)`
+the index of the point closest to `query`, with `nearestPoint(query)` returning the point itself.
+
+To triangulate the inside of a shape with unconstrained Delaunay, combine points scattered inside
+it with points along its outline:
+
+```kotlin
+val circle = Circle(Vector2(400.0), 250.0)
+val points = circle.shape.scatter(30.0) + circle.contour.equidistantPositions(40)
+val triangles = points.delaunayTriangulation().triangles()
+```
+
+This only works well for convex shapes, because the triangulation always fills the convex hull of
+the points. For other shapes, use a constrained triangulation, described below.
+
+### Voronoi diagram
+
+The bounds specify where the Voronoi diagram will be clipped. The cells of the outermost points are
+open towards the outside, so this rectangle closes them.
 
 ```kotlin
 val bounds: Rectangle
@@ -44,19 +85,105 @@ val voronoi = delaunay.voronoiDiagram(bounds)
 val voronoi = points.voronoiDiagram(bounds)
 ```
 
+Without `bounds`, the diagram is clipped to the bounding rectangle of the points themselves, which cuts
+the outer cells off at the outermost points.
+
 See [To Infinity and Back Again](https://observablehq.com/@mbostock/to-infinity-and-back-again) for an interactive explanation of Voronoi cell clipping.
 
-This is how you retrieve th results:
+This is how you retrieve the results:
 
 ```kotlin
-val cells: List<ShapeContour> = voronoi.cellPolygons()
-val cell: ShapeContour = voronoi.cellPolygon(int) // index
-val circumcenters: List<Vector2> = voronoi.circumcenters
-
-// Returns true if the cell with the specified index i contains the specified vector
-val containsVector = voronoi.contains(int, Vector2)
+val cells: List<ShapeContour> = voronoi.cellPolygons()   // one per point, in the order of the points
+val cell: ShapeContour = voronoi.cellPolygon(i)          // the cell of point i
+val neighbors: Sequence<Int> = voronoi.neighbors(i)      // the cells that share an edge with cell i
+val circumcenters: List<Vector2> = voronoi.circumcenters // the corners of the cells, one per triangle
 ```
 
+`cellArea(i)` and `cellCentroid(i)` measure a cell, and `cellCentroids()` returns the centroids of all
+cells. Moving every point to the centroid of its cell, and repeating, spreads the points out evenly
+(Lloyd relaxation):
+
+```kotlin
+var points = drawer.bounds.scatter(20.0)
+repeat(10) {
+    points = points.voronoiDiagram(drawer.bounds).cellCentroids()
+}
+```
+
+`internalEdges()` returns the edges of the diagram that do not touch its bounds, as a list of vertices
+and a list of index pairs into it:
+
+```kotlin
+val (vertices, edges) = voronoi.internalEdges()
+drawer.lineSegments(edges.map { (a, b) -> LineSegment(vertices[a], vertices[b]) })
+```
+
+### Constrained Delaunay triangulation
+
+`constrainedDelaunayTriangulation` triangulates a `Shape`. Every edge of its contours becomes an edge
+of the triangulation, and only the triangles inside the shape are kept, so the result also works for
+concave shapes and shapes with holes:
+
+```kotlin
+val outline = ShapeContour.fromPoints(starPoints, closed = true)
+val hole = Rectangle(260.0, 260.0, 60.0, 60.0).contour.reversed
+val shape = Shape(listOf(outline, hole))
+
+val cdt = shape.constrainedDelaunayTriangulation()
+drawer.contours(cdt.triangles().map { it.contour })
+```
+
+* The contours must consist of straight segments only. Convert curves first, for example with
+  `contour.sampleLinear(4.0)`; otherwise the constructor throws an `IllegalArgumentException`.
+* A hole must be wound in the opposite direction to the outline around it, as with `.reversed` above.
+  Shapes produced by boolean operations such as `difference` already are. A hole with the same
+  winding is filled in.
+* The triangulation only has vertices on the contours. To get more, smaller triangles, pass extra
+  points that lie inside the shape:
+
+  ```kotlin
+  val cdt = shape.constrainedDelaunayTriangulation(interiorPoints = shape.scatter(20.0))
+  ```
+
+  In `cdt.points`, the interior points come first, followed by the vertices of the contours.
+
+A constrained triangulation has the same functions as an unconstrained one, apart from `halfedges()`
+and `hull()`. Its Voronoi diagram is clipped to the shape as well, and its `internalEdges()` are the
+ones that lie inside the shape. For a finely sampled outline, these edges approximate the shape's
+skeleton, the line that runs through its middle:
+
+```kotlin
+val shape = hobbyCurve(points, closed = true).sampleLinear(4.0).shape
+val (vertices, edges) = shape.constrainedDelaunayTriangulation().voronoiDiagram().internalEdges()
+```
+
+### Evenly spread points in a shape
+
+`smoothScatter` scatters points inside a shape and then relaxes them a number of times as described
+above, while points along the outline keep them from drifting out. The result is more evenly spread
+than plain `scatter`:
+
+```kotlin
+val points = Circle(drawer.bounds.center, 300.0).shape.smoothScatter(20.0, iterations = 10)
+```
+
+`placementRadius` is the approximate distance between the points, `distanceToEdge` how far the
+initial points stay from the outline, and `smoothing` how much of its old position each point keeps
+per iteration. `smoothScatterSeq` returns a sequence that yields the points after every iteration,
+to watch the relaxation happen.
+
+### Lower-level access
+
+`DelaunayTriangulation.delaunay` is the underlying `Delaunay` object, a port of d3-delaunay's class
+with the same flat arrays (`triangles`, `halfedges`, `hull`), for code that follows d3's examples.
+
+### Things to keep in mind
+
+* Duplicate points are left out of the triangulation, and their Voronoi cells are empty contours.
+  Check `cell.segments.isEmpty()` before drawing or measuring a cell.
+* Fewer than three points, or points that all lie on one line, give triangles with zero area and
+  a warning on the console.
+* Points must be finite: `NaN` or infinite coordinates throw an `IllegalArgumentException`.
 
 ### Authors
 
@@ -82,7 +209,7 @@ Demonstrates
 The program first creates a list of scattered points sorted via `hilbertOrder`, then connects those points using
 a Hobby curve. By sorting the points this way, the resulting curve does not cross itself.
 
-Next, it calculates a Delaunay triangulation and a Voronoi diagram for it.
+Next, it calculates a constrained Delaunay triangulation of the curve's shape and a Voronoi diagram for it.
 
 The program then draws the hobby curve, the Voronoi cells, and the internal Voronoi edges in RED, revealing the
 inner contours of the blob.
@@ -119,8 +246,8 @@ rendering.
 Demonstrates the `DelaunayTriangulation.halfedges()` method,
 which returns the boundaries between the triangles in the set.
 
-Commented out one can also discover the `hull()` method,
-which returns a ShapeContour of a convex hull containing
+It also draws the result of the `hull()` method in green:
+a ShapeContour of the convex hull containing
 all the points in the set.
 
 ![DemoDelaunay02Kt](https://raw.githubusercontent.com/openrndr/orx/media/orx-triangulation/images/DemoDelaunay02Kt.webp)
@@ -156,7 +283,7 @@ Next, the four layers are rendered:
 
 1. A white dot for each point in the set.
 2. Pink contours for the Delaunay half edges.
-3. Yellow contours with a Voronoi diagram discarding the ones touching the edges
+3. Yellow contours with the Voronoi cells, clipped to the 50 pixel margin
 4. Gray contours with the Delaunay triangles.
 
 The structure is recalculated on every animation frame, making it easy
