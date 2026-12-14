@@ -47,6 +47,7 @@ catalog {
         library("keyframer", "org.openrndr.extra:orx-keyframer:$version")
         library("kinect-v1-core", "org.openrndr.extra:orx-kinect-v1:$version")
         library("kotlin-parser", "org.openrndr.extra:orx-kotlin-parser:$version")
+        library("mediapipe", "org.openrndr.extra:orx-mediapipe:$version")
         library("midi", "org.openrndr.extra:orx-midi:$version")
         library("minim", "org.openrndr.extra:orx-minim:$version")
         library("olive", "org.openrndr.extra:orx-olive:$version")
