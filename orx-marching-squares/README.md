@@ -2,9 +2,16 @@
 
 Extract contours from mathematical functions.
 
-## How to use it?
+The function takes a point and returns a number: negative inside the shape, positive or zero
+outside. Marching squares samples it on a grid and traces the lines where it changes sign. Any
+shape that can be written as such a function becomes a list of `ShapeContour`s: signed distance
+functions, metaballs, lines of equal height in noise, or areas of equal brightness in an image.
 
-`orx-marching-squares` provides the `findContours()` function
+## Usage
+
+### findContours
+
+`findContours` samples the function over an area, on a grid with square cells of `cellSize`:
 
 ```kotlin
 fun f(v: Vector2) = v.distanceTo(drawer.bounds.center) - 200.0
@@ -12,13 +19,108 @@ val contours = findContours(::f, drawer.bounds, 16.0)
 drawer.contours(contours)
 ```
 
-With a small adjustment to the given function one can use `findContours` to find iso contours. The trick is to add a cosine over the distance function.
+Here `f` is negative within 200 units of the center, so the contour is a circle.
+
+The contours are closed. Parts of a shape that extend past the area are closed along its edge.
+Each contour is wound by how deeply it is nested: outlines are clockwise and holes
+counter-clockwise, as OPENRNDR expects. `Shape(contours)` is therefore the region where the function
+is negative, holes included, ready to be filled or used in boolean operations:
+
+```kotlin
+drawer.fill = ColorRGBa.PINK
+drawer.shape(Shape(contours))
+```
+
+### Lines of equal value
+
+To trace the places where a function equals some other value than zero, subtract that value. Functions that
+repeatedly cross zero produce nested contours. Wrapping a distance in a cosine gives concentric rings:
 
 ```kotlin
 fun f(v: Vector2) = cos((v.distanceTo(drawer.bounds.center) / 100.0) * 2 * PI)
 val contours = findContours(::f, drawer.bounds.offsetEdges(32.0), 16.0)
 drawer.contours(contours)
 ```
+
+The same works for noise, giving lines of equal height like on a map, or for the pixels of an image.
+For an image, download its shadow once and read from it, returning a value for points outside
+the image as well:
+
+```kotlin
+val image = loadImage("data/images/photo.png")
+image.shadow.download()
+val threshold = 0.5
+
+fun f(v: Vector2): Double {
+    val x = v.x.toInt()
+    val y = v.y.toInt()
+    val luminance = if (x in 0 until image.width && y in 0 until image.height) image.shadow[x, y].luminance else 0.0
+    return threshold - luminance   // negative where the image is brighter than threshold
+}
+```
+
+### Resolution and cost
+
+The function is called once for every corner of the grid, so halving `cellSize` makes four times as
+many calls. Small cells follow the shape closely and cost more; large cells are cheap but cut
+corners and miss details smaller than a cell. Calling `findContours` every frame with a function of
+`seconds` animates the contours, as long as the grid stays coarse enough.
+
+Pick a `cellSize` that divides the width and height of the area: the grid only covers whole cells,
+and a remaining strip along the right or bottom edge is left out.
+
+Where a contour crosses a cell, its position is interpolated between the values at the corners.
+With `useInterpolation = false` it is placed halfway instead, which gives a stepped look.
+
+### Adaptive contours
+
+`findContoursAdaptive` and `findContoursAdaptiveMarchingSquares` work on a quadtree instead of a
+uniform grid. The quadtree is subdivided only where the boundary passes, down to `maxDepth`; areas
+that are completely inside or outside the shape collapse into single cells.
+
+```kotlin
+val contours = findContoursAdaptive(::f, drawer.bounds, 7)
+```
+
+Instead of a cell size they take `maxDepth`: the longer side of the area is split into `2^maxDepth`
+cells, so a depth of 6 on a 720 × 720 area gives cells of about 11 units. The cells are always square.
+
+`findContoursAdaptive` uses dual contouring, as described in
+[Matt Keeter's article on 2D contouring](https://www.mattkeeter.com/projects/contours/). It places
+contour points on sharp features: on a rotated square, its corner lands within a hundredth of a unit
+of the real corner, where the grid-based methods miss it by several units. It is also the slowest of
+the three. `findContoursAdaptiveMarchingSquares` runs plain marching squares in each quadtree cell, so
+corners come out bevelled, like with `findContours`.
+
+The quadtree still evaluates the function at every corner of the finest grid, so neither method
+makes fewer calls than `findContours` with the same cell size, and the contours have about as many points.
+
+### Quadtrees
+
+The quadtree behind the adaptive methods is available on its own. `QuadTree.buildQuadTree` builds it,
+and `findDualGraph` turns it into a mesh: one point at the center of each cell, and polygons that
+connect the points of neighbouring cells:
+
+```kotlin
+val tree = QuadTree.buildQuadTree(::f, area, 7)
+val (points, polygons) = tree.findDualGraph()
+
+for (polygon in polygons) {
+    drawer.contour(ShapeContour.fromPoints(polygon.map { points[it] }, closed = true))
+}
+```
+
+Each `QuadTree` node has a `cell` and either four `children` (lower-left, lower-right, upper-left,
+upper-right) or none. A node without children is `isFull` (inside the shape), `isEmpty` (outside) or
+`isLeaf` (crossed by the boundary).
+
+### Things to keep in mind
+
+* Values of exactly zero count as outside, and the area's border is treated as zero.
+* `findContours` with interpolation currently fails when the function returns exactly 0 at grid
+  points, as a function returning -1 inside and 0 outside does: it throws an exception. Return a
+  positive value outside, such as 1, or use `findContoursAdaptive`.
+
 <!-- __demos__ -->
 ## Demos
 ### DemoCollapse01
@@ -43,7 +145,7 @@ Demonstrates three different marching squares methods:
 - [findContoursAdaptive](https://orx.openrndr.org/orx-marching-squares/org.openrndr.extra.marchingsquares/find-contours-adaptive.html) (pink-red, top-right)
 - [findContoursAdaptiveMarchingSquares](https://orx.openrndr.org/orx-marching-squares/org.openrndr.extra.marchingsquares/find-contours-adaptive-marching-squares.html) (acid-green, bottom-left)
 
-One can appreciate that the animated effect of the adaptive methods is smoother than what the hplain
+One can appreciate that the animated effect of the adaptive methods is smoother than what the plain
 [findContours] provides.
 
 ![DemoCompareContours01Kt](https://raw.githubusercontent.com/openrndr/orx/media/orx-marching-squares/images/DemoCompareContours01Kt.webp)

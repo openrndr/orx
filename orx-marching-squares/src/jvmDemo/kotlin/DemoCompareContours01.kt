@@ -17,7 +17,7 @@ import kotlin.math.cos
  * - [findContoursAdaptive](https://orx.openrndr.org/orx-marching-squares/org.openrndr.extra.marchingsquares/find-contours-adaptive.html) (pink-red, top-right)
  * - [findContoursAdaptiveMarchingSquares](https://orx.openrndr.org/orx-marching-squares/org.openrndr.extra.marchingsquares/find-contours-adaptive-marching-squares.html) (acid-green, bottom-left)
  *
- * One can appreciate that the animated effect of the adaptive methods is smoother than what the hplain
+ * One can appreciate that the animated effect of the adaptive methods is smoother than what the plain
  * [findContours] provides.
  */
 fun main() = application {
