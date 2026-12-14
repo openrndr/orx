@@ -21,8 +21,12 @@ class Tooltip(val parent: Element, val position: Vector2, val message: String) {
             val lineHeight = face.ascent - face.descent + face.lineGap
             val lines = message.split("\n")
             val width = lines.maxOf { text.width(style, it) }
-            return Rectangle(position.x + 10.0, position.y, width + 20.0, (lines.size + 1) * lineHeight)
+            return Rectangle(position.x + 10.0, position.y, width + 20.0, height(lines.size, lineHeight, face.ascent, face.descent))
         }
+
+    /** as much space below the descent of the last line as above the ascent of the first */
+    private fun height(lines: Int, lineHeight: Double, ascent: Double, descent: Double) =
+        (lines + 1) * lineHeight - ascent - descent
 
     fun draw(drawer: Drawer) {
         val text = parent.panelText ?: return
@@ -30,7 +34,7 @@ class Tooltip(val parent: Element, val position: Vector2, val message: String) {
         val lineHeight = face.ascent - face.descent + face.lineGap
         val lines = message.split("\n")
         val width = lines.maxOf { text.width(style, it) }
-        val height = (lines.size + 1) * lineHeight
+        val height = height(lines.size, lineHeight, face.ascent, face.descent)
 
         drawer.isolated {
             drawer.translate(position)

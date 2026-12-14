@@ -58,7 +58,8 @@ internal class Tooltips(private val clock: () -> Double = { System.nanoTime() / 
         val lines = tip.lines()
         val width = lines.maxOf { text.width(style, it) } + 16.0
         val lineHeight = (face.ascent - face.descent) * 1.3
-        val height = lines.size * lineHeight + 10.0
+        // 5 px above the first line and below the last, which takes only its own height
+        val height = (lines.size - 1) * lineHeight + (face.ascent - face.descent) + 10.0
         // below and right of the pointer, moved into the bounds where it does not fit
         val x = (position.x + 12.0).coerceAtMost(bounds.x + bounds.width - width - 4.0).coerceAtLeast(bounds.x + 4.0)
         val y = (position.y + 18.0).let { if (it + height > bounds.y + bounds.height - 4.0) position.y - height - 8.0 else it }

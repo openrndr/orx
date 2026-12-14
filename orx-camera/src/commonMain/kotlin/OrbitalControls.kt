@@ -1,6 +1,7 @@
 package org.openrndr.extra.camera
 
 import org.openrndr.*
+import org.openrndr.draw.Drawer
 import org.openrndr.math.Vector2
 import org.openrndr.math.Vector3
 import org.openrndr.math.asRadians
@@ -96,47 +97,21 @@ class OrbitalControls(
         }
     }
 
-    fun keyPressed(keyEvent: KeyEvent) {
-        if (userInteraction && !keyEvent.propagationCancelled) {
-            if (keyEvent.key == KEY_ARROW_RIGHT) {
-                orbitalCamera.pan(keySpeed, 0.0, 0.0)
-            }
-            if (keyEvent.key == KEY_ARROW_LEFT) {
-                orbitalCamera.pan(-keySpeed, 0.0, 0.0)
-            }
-            if (keyEvent.key == KEY_ARROW_UP) {
-                orbitalCamera.pan(0.0, keySpeed, 0.0)
-            }
-            if (keyEvent.key == KEY_ARROW_DOWN) {
-                orbitalCamera.pan(0.0, -keySpeed, 0.0)
-            }
+    private val navigationKeys = NavigationKeys()
+    private var lastSeconds = -1.0
 
-            if (keyEvent.name == "q") {
-                orbitalCamera.pan(0.0, -keySpeed, 0.0)
-            }
-            if (keyEvent.name == "e") {
-                orbitalCamera.pan(0.0, keySpeed, 0.0)
-            }
-            if (keyEvent.name == "w") {
-                orbitalCamera.pan(0.0, 0.0, -keySpeed)
-            }
-            if (keyEvent.name == "s") {
-                orbitalCamera.pan(0.0, 0.0, keySpeed)
-            }
-            if (keyEvent.name == "a") {
-                orbitalCamera.pan(-keySpeed, 0.0, 0.0)
-            }
-            if (keyEvent.name == "d") {
-                orbitalCamera.pan(keySpeed, 0.0, 0.0)
-            }
-
-            if (keyEvent.key == KEY_PAGE_UP) {
-                orbitalCamera.zoom(keySpeed)
-            }
-            if (keyEvent.key == KEY_PAGE_DOWN) {
-                orbitalCamera.zoom(-keySpeed)
-            }
-        }
+    /**
+     * Moves the camera by the navigation keys held, see [NavigationKeys]: smoothly, by the time since the last frame,
+     * [NavigationKeys.RATE] times [keySpeed] a second.
+     */
+    override fun beforeDraw(drawer: Drawer, program: Program) {
+        val seconds = program.seconds
+        val delta = if (lastSeconds < 0.0) 0.0 else seconds - lastSeconds
+        lastSeconds = seconds
+        if (!userInteraction || !navigationKeys.active) return
+        val (pan, zoom) = navigationKeys.motion(delta, keySpeed)
+        if (pan != Vector3.ZERO) orbitalCamera.pan(pan.x, pan.y, pan.z)
+        if (zoom != 0.0) orbitalCamera.zoom(zoom)
     }
 
     // EXTENSION
@@ -152,7 +127,6 @@ class OrbitalControls(
         program.gestures.pinchUpdated.listen {
             if (userInteraction && !it.propagationCancelled) orbitalCamera.pinch(it.scale)
         }
-        program.keyboard.keyDown.listen { keyPressed(it) }
-        program.keyboard.keyRepeat.listen { keyPressed(it) }
+        navigationKeys.listen(program) { userInteraction && !it.propagationCancelled }
     }
 }

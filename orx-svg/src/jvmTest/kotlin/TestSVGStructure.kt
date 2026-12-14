@@ -37,6 +37,18 @@ class TestSVGStructure {
     }
 
     @Test
+    fun sizesDocumentWithoutWidthOrHeightByItsViewBox() {
+        fun size(attributes: String) = parseSVG(
+            """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 200" $attributes><rect width="10" height="10"/></svg>"""
+        ).bounds.dimensions
+        assertEquals(Vector2(400.0, 200.0), size(""))
+        assertEquals(Vector2(400.0, 200.0), size("""width="100%" height="100%""""))
+        assertEquals(Vector2(800.0, 400.0), size("""width="800""""))
+        assertEquals(Vector2(200.0, 100.0), size("""height="100""""))
+        assertEquals(Vector2(300.0, 50.0), size("""width="300" height="50""""))
+    }
+
+    @Test
     fun placesNestedSVG() {
         val c = parse(
             """
