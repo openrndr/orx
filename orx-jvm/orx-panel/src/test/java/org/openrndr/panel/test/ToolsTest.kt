@@ -8,6 +8,7 @@ import org.openrndr.KEY_ENTER
 import org.openrndr.KEY_ESCAPE
 import org.openrndr.KEY_BACKSPACE
 import org.openrndr.KEY_DELETE
+import org.openrndr.KEY_SPACEBAR
 import org.openrndr.KEY_TAB
 import org.openrndr.KeyEvent
 import org.openrndr.KeyEventType
@@ -816,6 +817,26 @@ class ToolsTest : PanelTestFixture() {
         cm.key(KEY_ENTER, Shortcut.parse("mod+enter")!!.modifiers.single(), name = "enter")
         assertEquals(listOf("hi\nthere"), submitted)
         assertEquals("hi\nthere", area.value)
+    }
+
+    @Test
+    fun `a text area keeps the keys that type, and leaves escape, function keys and shortcuts to the program`() {
+        lateinit var area: TextArea
+        val cm = panel { layout { area = textArea { } } }
+        cm.frames()
+        cm.keyboardInput.target = area
+        fun down(key: Int, name: String, vararg modifiers: KeyModifier, repeat: Boolean = false) =
+            KeyEvent(if (repeat) KeyEventType.KEY_REPEAT else KeyEventType.KEY_DOWN, key, name, modifiers.toSet()).also {
+                if (repeat) cm.keyboardInput.repeat(it) else cm.keyboardInput.press(it)
+            }
+        assertTrue(down(KEY_SPACEBAR, "space").propagationCancelled, "space")
+        assertTrue(down(KEY_SPACEBAR, "space", repeat = true).propagationCancelled, "space held")
+        assertTrue(down('a'.code, "a").propagationCancelled, "a letter")
+        assertTrue(down('a'.code, "a", KeyModifier.SHIFT).propagationCancelled, "a capital")
+        assertFalse(down(KEY_ESCAPE, "escape").propagationCancelled, "escape")
+        assertFalse(down(290, "f1").propagationCancelled, "a function key")
+        assertFalse(down('s'.code, "s", KeyModifier.CTRL).propagationCancelled, "a shortcut the area does not know")
+        assertTrue(down('a'.code, "a", KeyModifier.CTRL).propagationCancelled, "select all")
     }
 
     @Test
