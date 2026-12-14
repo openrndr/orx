@@ -1,3 +1,11 @@
+package org.openrndr.extra.intervaltree
+
+/**
+ * A node of an interval tree, built by [buildIntervalTree].
+ *
+ * Intervals contain their start but not their end: an interval from `start` to `end` contains `x`
+ * when `start <= x < end`.
+ */
 class IntervalNode<T>(val center: Double) {
     val overlapBegin = mutableListOf<Pair<Double, T>>()
     val overlapEnd = mutableListOf<Pair<Double, T>>()
@@ -5,6 +13,9 @@ class IntervalNode<T>(val center: Double) {
     var left: IntervalNode<T>? = null
     var right: IntervalNode<T>? = null
 
+    /**
+     * Returns the items whose interval contains [x], in no particular order.
+     */
     fun queryPoint(x: Double): MutableList<T> {
         val results = mutableListOf<T>()
         queryPoint(x, results)
@@ -36,60 +47,62 @@ class IntervalNode<T>(val center: Double) {
     }
 }
 
-
+/**
+ * Builds an interval tree of [items].
+ *
+ * @param intervalFunction returns the start and end of an item's interval. Items with an empty
+ * interval, where `start >= end` or either value is NaN, contain no values and are left out.
+ */
 fun <T : Any> buildIntervalTree(items: List<T>, intervalFunction: (T) -> Pair<Double, Double>): IntervalNode<T> {
-    val ranges = items.map { intervalFunction(it) }
-    val center = ranges.sumOf { (it.first + it.second) / 2.0 } / ranges.size
-    val node = IntervalNode<T>(center)
-    val leftItems = mutableListOf<T>()
-    val rightItems = mutableListOf<T>()
-    for (item in items) {
+    val intervals = items.mapNotNull { item ->
         val interval = intervalFunction(item)
+        if (interval.first < interval.second) Pair(item, interval) else null
+    }
+    return buildIntervalNode(intervals)
+}
+
+private fun <T : Any> buildIntervalNode(intervals: List<Pair<T, Pair<Double, Double>>>): IntervalNode<T> {
+    if (intervals.isEmpty()) {
+        return IntervalNode(0.0)
+    }
+
+    // the average of the midpoints keeps the tree balanced for most data
+    var center = intervals.sumOf { (_, interval) -> (interval.first + interval.second) / 2.0 } / intervals.size
+
+    // The average can fail to split the intervals: with infinite bounds it becomes ±Infinity or NaN,
+    // and with very short intervals rounding can push it just outside every interval. Then every
+    // interval would go to the same child and the recursion would never end. Any interval's start
+    // always works as a center, because that interval contains its own start; the median start also
+    // keeps the tree balanced.
+    val splits = center.isFinite() &&
+            !intervals.all { (_, interval) -> interval.second <= center } &&
+            !intervals.all { (_, interval) -> interval.first > center }
+    if (!splits) {
+        center = intervals.map { (_, interval) -> interval.first }.sorted()[intervals.size / 2]
+    }
+
+    val node = IntervalNode<T>(center)
+    val leftIntervals = mutableListOf<Pair<T, Pair<Double, Double>>>()
+    val rightIntervals = mutableListOf<Pair<T, Pair<Double, Double>>>()
+    for (entry in intervals) {
+        val (item, interval) = entry
         if (interval.first <= center && interval.second > center) {
             node.overlapBegin.add(Pair(interval.first, item))
             node.overlapEnd.add(Pair(interval.second, item))
         } else if (interval.second <= center) {
-            leftItems.add(item)
-        } else if (interval.first > center) {
-            rightItems.add(item)
+            leftIntervals.add(entry)
+        } else {
+            rightIntervals.add(entry)
         }
     }
     node.overlapBegin.sortBy { it.first }
     node.overlapEnd.sortByDescending { it.first }
 
-    if (leftItems.isNotEmpty()) {
-        node.left = buildIntervalTree(leftItems, intervalFunction)
+    if (leftIntervals.isNotEmpty()) {
+        node.left = buildIntervalNode(leftIntervals)
     }
-    if (rightItems.isNotEmpty()) {
-        node.right = buildIntervalTree(rightItems, intervalFunction)
+    if (rightIntervals.isNotEmpty()) {
+        node.right = buildIntervalNode(rightIntervals)
     }
     return node
-}
-
-fun time(f: () -> Unit) {
-    val start = System.currentTimeMillis()
-    f()
-    val end = System.currentTimeMillis()
-    println("that took ${end - start}ms")
-}
-
-fun main() {
-    class Test(val start: Double, val end: Double)
-
-    val items = List(100000) { Test(Math.random(), 1.0 + Math.random()) }
-    val root = buildIntervalTree(items) {
-        Pair(it.start, it.end)
-    }
-
-    time {
-        for (i in 0 until 10000) {
-            val results = items.filter { it.start <= 0.05 && it.end > 0.05 }
-        }
-    }
-
-    time {
-        for (i in 0 until 10000) {
-            root.queryPoint(0.05)
-        }
-    }
 }
