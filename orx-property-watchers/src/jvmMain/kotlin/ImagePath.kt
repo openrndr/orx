@@ -7,9 +7,17 @@ import java.io.File
 import kotlin.reflect.KProperty0
 
 /**
- * Delegate property value by watching a path property
- * @param pathProperty the property holding a path to watch
- * @param imageTransform an optional image transform function
+ * Delegate property value to an image that is loaded from a watched path property
+ *
+ * The image is loaded when the delegated property is read for the first time, and reloaded on a later
+ * read only if the path has changed since. The previous image is destroyed before a new one is loaded.
+ *
+ * @param pathProperty the property holding the path of the image file to load
+ * @param imageChangedEvent an optional event that is triggered with the new image after it is loaded
+ * @param imageTransform an optional image transform function, when it returns a different
+ * [ColorBuffer] than it received, the received one is destroyed
+ * @return a delegate to be used with `by`
+ * @throws IllegalArgumentException when the path does not exist or is not a file
  * @since 0.4.3
  */
 fun watchingImagePath(
