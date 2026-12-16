@@ -53,7 +53,7 @@ To make use of these extensions clone the [OPENRNDR template](https://github.com
 | [`orx-obj-loader`](orx-obj-loader/) | OBJ reader and writer library (Wavefront 3D mesh files). |
 | [`orx-palette`](orx-palette/) | Collections of color palettes and tools for interacting with them. |
 | [`orx-parameters`](orx-parameters/) | Annotations for turning Kotlin properties into introspectable parameters. Used by [`orx-gui`](../orx-jvm/orx-gui/README.md) to generate user interfaces, and  by [`orx-midi`](../orx-jvm/orx-midi/README.md) to bind hardware inputs to variables. |
-| [`orx-property-watchers`](orx-property-watchers/) | Tools for setting up property watcher based pipelines |
+| [`orx-property-watchers`](orx-property-watchers/) | Variables that recalculate themselves when the variables they depend on change. |
 | [`orx-quadtree`](orx-quadtree/) | A [Quadtree](https://en.wikipedia.org/wiki/Quadtree) is a spatial partitioning tree structure meant to provide fast spatial queries such as nearest points within a range. |
 | [`orx-shade-styles`](orx-shade-styles/) | Shader based fills and strokes, including various types of gradient fills. |
 | [`orx-shader-phrases`](orx-shader-phrases/) | Provides a `#pragma import` statement for shaders. |
