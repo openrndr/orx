@@ -222,9 +222,9 @@ inner contours of the blob.
 
 This demo shows how to use Delaunay triangulation to convert a Shape into a list of triangular ShapeContours.
 
-The program starts by creating a Circle, then creates two sets of points:
-- Points generated within the circle using a scatter algorithm that
-maintains specific spacing and avoids clustering.
+The program creates a Circle and two sets of points:
+- Points generated within the circle using a smooth scatter algorithm that
+maintains spacing between the points and to the edges, and avoids clustering.
 - Points sampled along the contour of the circle.
 
 The `delaunayTriangulation()` method is called on the combined point set.
@@ -233,9 +233,6 @@ instances.
 
 Finally, it renders the triangles assigning unique fill and stroke colors
 based on the triangle's index.
-
-This method demonstrates concepts of computational geometry and procedural
-rendering.
 
 ![DemoDelaunay01Kt](https://raw.githubusercontent.com/openrndr/orx/media/orx-triangulation/images/DemoDelaunay01Kt.webp)
 
