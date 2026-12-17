@@ -106,6 +106,9 @@ abstract class CollectScreenshotsTask @Inject constructor() : DefaultTask() {
                             this.mainClass.set(klassName)
                             this.workingDir(rootProjectDir.get())
                             this.jvmArgs(
+                                // A demo lives seconds, too short for C2-compiled code to pay off.
+                                // C1 alone can halve CPU time.
+                                "-XX:TieredStopAtLevel=1",
                                 "-DtakeScreenshot=true",
                                 screenshotPathArg,
                                 "-Dorg.openrndr.exceptions=JVM",
