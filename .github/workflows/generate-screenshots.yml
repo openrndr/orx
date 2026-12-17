@@ -65,8 +65,9 @@ jobs:
           (git add orx-jvm/[a-z-]*/README.md && git commit -m "add orx-jvm demos to README.md" && git push origin master) || true
           git checkout --orphan media
           git reset HEAD -- .          
-          mogrify -format webp -define webp:lossless=1 [a-z-]*/images/*.png
-          mogrify -format webp -define webp:lossless=1 orx-jvm/[a-z-]*/images/*.png
+          # one mogrify per batch of 16 images, as many at once as there are cores
+          printf '%s\0' [a-z-]*/images/*.png orx-jvm/[a-z-]*/images/*.png | \
+            xargs -0 -n 16 -P "$(nproc)" mogrify -format webp -define webp:lossless=1
           git add [a-z-]*/images/*.webp
           cd orx-jvm
           git add [a-z-]*/images/*.webp
