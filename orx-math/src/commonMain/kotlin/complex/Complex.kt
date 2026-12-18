@@ -25,18 +25,47 @@ import kotlin.math.sinh
 @JvmRecord
 @Serializable
 data class Complex(val real: Double, val imaginary: Double) {
+    /**
+     * Adds [other] to this complex number, by adding the real and the imaginary parts separately.
+     *
+     * @param other The complex number to add.
+     * @return The sum.
+     */
     operator fun plus(other: Complex): Complex {
         return Complex(real + other.real, imaginary + other.imaginary)
     }
 
+    /**
+     * Multiplies this complex number by [other].
+     *
+     * Seen as points in the plane, the magnitudes are multiplied and the arguments (angles) added:
+     * multiplying by a complex number rotates and scales.
+     *
+     * @param other The complex number to multiply by.
+     * @return The product.
+     */
     operator fun times(other: Complex): Complex {
         return Complex(real * other.real - imaginary * other.imaginary, real * other.imaginary + imaginary * other.real)
     }
 
+    /**
+     * Negates this complex number: both the real and the imaginary parts change sign.
+     *
+     * @return The negated complex number.
+     */
     operator fun unaryMinus(): Complex {
         return Complex(-real, -imaginary)
     }
 
+    /**
+     * Divides this complex number by [other].
+     *
+     * Seen as points in the plane, the magnitudes are divided and the arguments (angles) subtracted.
+     * Dividing by zero results in parts that are `NaN` or infinite.
+     *
+     * @param other The complex number to divide by.
+     * @return The quotient.
+     */
     operator fun div(other: Complex): Complex {
         val c = other.real * other.real + other.imaginary * other.imaginary
         return Complex(
@@ -45,14 +74,32 @@ data class Complex(val real: Double, val imaginary: Double) {
         )
     }
 
+    /**
+     * Divides both the real and the imaginary parts of this complex number by [other].
+     *
+     * @param other The real number to divide by.
+     * @return The quotient.
+     */
     operator fun div(other: Double): Complex {
         return Complex(real / other, imaginary / other)
     }
 
+    /**
+     * Subtracts [other] from this complex number, by subtracting the real and the imaginary parts separately.
+     *
+     * @param other The complex number to subtract.
+     * @return The difference.
+     */
     operator fun minus(other: Complex): Complex {
         return Complex(real - other.real, imaginary - other.imaginary)
     }
 
+    /**
+     * Multiplies both the real and the imaginary parts of this complex number by [other].
+     *
+     * @param other The real number to multiply by.
+     * @return The product.
+     */
     operator fun times(other: Double): Complex {
         return Complex(real * other, imaginary * other)
     }
@@ -139,10 +186,26 @@ data class Complex(val real: Double, val imaginary: Double) {
     }
 
     companion object {
+        /**
+         * Creates a complex number with magnitude 1 at the given angle: `cos(radians) + i * sin(radians)`.
+         *
+         * Multiplying by the result rotates a complex number by [radians].
+         *
+         * @param radians The argument (angle) of the complex number, in radians.
+         * @return The complex number on the unit circle at the given angle.
+         */
         fun fromRadians(radians: Double): Complex {
             return Complex(cos(radians), sin(radians))
         }
 
+        /**
+         * Creates a complex number from its [polar form](https://en.wikipedia.org/wiki/Complex_number#Polar_form):
+         * a magnitude and an argument (angle). This is the inverse of [magnitude] and [argument].
+         *
+         * @param magnitude The magnitude: the distance from zero.
+         * @param argument The argument: the angle from the positive real axis, in radians.
+         * @return The complex number `magnitude * (cos(argument) + i * sin(argument))`.
+         */
         fun fromPolar(magnitude: Double, argument: Double): Complex {
             return Complex(magnitude * cos(argument), magnitude * sin(argument))
         }

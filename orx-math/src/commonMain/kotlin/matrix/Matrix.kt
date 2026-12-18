@@ -11,19 +11,69 @@ import kotlinx.serialization.Serializable
  */
 @Serializable
 class Matrix(val rows: Int, val cols: Int) {
+    /**
+     * The elements of this matrix, stored as an array of rows. Each row is an array of [cols] elements.
+     * Changing an element here changes the matrix.
+     */
     val data = Array(rows) { DoubleArray(cols) }
 
+    /**
+     * The range of all row indices, `0 until rows`. Use it to select whole columns,
+     * for instance `m[m.allRows, 2]` returns the third column.
+     */
     val allRows: IntRange get() = 0..<rows
+
+    /**
+     * The range of all column indices, `0 until cols`. Use it to select whole rows,
+     * for instance `m[2, m.allColumns]` returns the third row.
+     */
     val allColumns: IntRange get() = 0..<cols
 
+    /**
+     * Returns a part of a row as a new matrix with a single row.
+     *
+     * Usage example:
+     * ```
+     * val thirdRow = m[2, m.allColumns]
+     * ```
+     *
+     * @param row The index of the row.
+     * @param columnRange The indices of the columns to include.
+     * @return A new matrix of 1 x `columnRange.count()` elements. Changing it does not change this matrix.
+     */
     operator fun get(row: Int, columnRange: IntRange): Matrix {
         return get(row..row, columnRange)
     }
 
+    /**
+     * Returns a part of a column as a new matrix with a single column.
+     *
+     * Usage example:
+     * ```
+     * val thirdColumn = m[m.allRows, 2]
+     * ```
+     *
+     * @param rowRange The indices of the rows to include.
+     * @param column The index of the column.
+     * @return A new matrix of `rowRange.count()` x 1 elements. Changing it does not change this matrix.
+     */
     operator fun get(rowRange: IntRange, column: Int): Matrix {
         return get(rowRange, column..column)
     }
 
+    /**
+     * Returns a rectangular part of this matrix as a new matrix.
+     *
+     * Usage example:
+     * ```
+     * val topLeft = m[0 until 2, 0 until 2]
+     * ```
+     *
+     * @param rowRange The indices of the rows to include.
+     * @param columnRange The indices of the columns to include.
+     * @return A new matrix of `rowRange.count()` x `columnRange.count()` elements.
+     *         Changing it does not change this matrix.
+     */
     operator fun get(rowRange: IntRange, columnRange: IntRange): Matrix {
         val result = Matrix(rowRange.count(), columnRange.count())
         for (i in rowRange) {
@@ -34,21 +84,41 @@ class Matrix(val rows: Int, val cols: Int) {
         return result
     }
 
+    /**
+     * Returns a single element.
+     *
+     * Usage example:
+     * ```
+     * val value = m[row, column]
+     * ```
+     *
+     * @param row The row index of the element.
+     * @param column The column index of the element.
+     * @return The value of the element.
+     */
     operator fun get(row: Int, column: Int) = data[row][column]
 
-
     /**
-     * Set value
+     * Sets a single element.
      *
      * Usage example:
      * ```
      * m[row, column] = value
      * ```
+     *
+     * @param row The row index of the element.
+     * @param column The column index of the element.
+     * @param value The new value of the element.
      */
     operator fun set(row: Int, column: Int, value: Double) {
         data[row][column] = value
     }
 
+    /**
+     * Creates a copy of this matrix. Changing the copy does not change this matrix, and vice versa.
+     *
+     * @return A new matrix with the same dimensions and elements.
+     */
     fun copy(): Matrix {
         val result = Matrix(rows, cols)
         for (i in 0 until rows) {
@@ -131,6 +201,12 @@ class Matrix(val rows: Int, val cols: Int) {
          */
         fun zeros(rows: Int, cols: Int): Matrix = Matrix(rows, cols)
 
+        /**
+         * Creates a new matrix with the same dimensions as the given matrix, filled with zeros.
+         *
+         * @param matrix The matrix whose dimensions to use.
+         * @return A matrix with dimensions `matrix.rows` x `matrix.cols`, initialized to zero.
+         */
         fun zerosLike(matrix: Matrix): Matrix = zeros(matrix.rows, matrix.cols)
     }
 
@@ -187,6 +263,12 @@ class Matrix(val rows: Int, val cols: Int) {
         return multiply(this, other)
     }
 
+    /**
+     * Multiplies every element of this matrix by [scale].
+     *
+     * @param scale The factor to multiply by.
+     * @return A new matrix with the same dimensions, holding the scaled elements.
+     */
     operator fun times(scale: Double): Matrix {
         return Matrix(rows, cols) { j, i -> this[j, i] * scale }
     }
@@ -220,6 +302,20 @@ fun Matrix.columnMean(): Matrix {
     return result
 }
 
+/**
+ * Creates a matrix with the specified number of rows and columns, where the value of
+ * every element is calculated by [init].
+ *
+ * Usage example:
+ * ```
+ * val m = Matrix(3, 3) { row, column -> if (row == column) 1.0 else 0.0 }
+ * ```
+ *
+ * @param rows The number of rows in the matrix.
+ * @param cols The number of columns in the matrix.
+ * @param init A function that receives the row and column index of an element and returns its value.
+ * @return The new matrix.
+ */
 fun Matrix(rows: Int, cols: Int, init: (Int, Int) -> Double): Matrix {
     val m = Matrix(rows, cols)
     for (j in 0 until rows) {
@@ -231,6 +327,16 @@ fun Matrix(rows: Int, cols: Int, init: (Int, Int) -> Double): Matrix {
 }
 
 
+/**
+ * Subtracts [other] from this matrix, element by element.
+ *
+ * If [other] has a single row and as many columns as this matrix, that row is subtracted from
+ * every row of this matrix. This is useful to subtract the result of [columnMean], for instance.
+ *
+ * @param other A matrix with the same dimensions as this matrix, or a single row with the same number of columns.
+ * @return A new matrix with the same dimensions as this matrix, holding the differences.
+ * @throws IllegalStateException If the dimensions of the matrices do not match.
+ */
 operator fun Matrix.minus(other: Matrix): Matrix {
     val result = Matrix.zeros(rows, cols)
     if (cols == other.cols && other.rows == 1) {
@@ -251,6 +357,16 @@ operator fun Matrix.minus(other: Matrix): Matrix {
     return result
 }
 
+/**
+ * Adds [other] to this matrix, element by element.
+ *
+ * If [other] has a single row and as many columns as this matrix, that row is added to
+ * every row of this matrix.
+ *
+ * @param other A matrix with the same dimensions as this matrix, or a single row with the same number of columns.
+ * @return A new matrix with the same dimensions as this matrix, holding the sums.
+ * @throws IllegalStateException If the dimensions of the matrices do not match.
+ */
 operator fun Matrix.plus(other: Matrix): Matrix {
     val result = Matrix.zeros(rows, cols)
     if (cols == other.cols && other.rows == 1) {

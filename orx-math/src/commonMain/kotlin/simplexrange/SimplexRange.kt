@@ -11,13 +11,17 @@ import kotlin.math.pow
 import kotlin.math.sqrt
 
 /**
- * Transforms a given array of coordinates into an array of coefficients
- * for use in simplex-based calculations.
+ * Converts parameters in the range `[0.0, 1.0]` into weights for blending the corners of a simplex
+ * (a triangle, a tetrahedron, or their equivalent in more dimensions).
  *
- * @param b An array of doubles representing coordinates.
- *          The size of this array determines the dimensionality of the input simplex.
- * @return A new array of doubles representing the transformed coefficients,
- *         with one additional element compared to the input array.
+ * The weights are [barycentric coordinates](https://en.wikipedia.org/wiki/Barycentric_coordinate_system):
+ * they are between `0.0` and `1.0` and add up to `1.0`. The conversion is such that uniformly distributed
+ * parameters produce uniformly distributed points in the simplex: random parameters do not crowd in a corner.
+ * The weights of a triangle (`b.size == 2`) are the same as those of [SimplexRange2D.upscale].
+ *
+ * @param b The parameters, each in the range `[0.0, 1.0]`. Their number is the dimension of the simplex:
+ *          2 for a triangle, 3 for a tetrahedron.
+ * @return The weights, one per corner of the simplex, so one more than the number of parameters.
  */
 fun simplexUpscale(b: DoubleArray): DoubleArray {
     val transformed = DoubleArray(b.size) {
@@ -47,6 +51,17 @@ fun simplexUpscale(b: DoubleArray): DoubleArray {
  */
 @JvmRecord
 data class SimplexRange2D<T : LinearType<T>>(val x0: T, val x1: T, val x2: T) : Parametric2D<T> {
+    /**
+     * Converts the parameters [u] and [v] into the weights with which [x0], [x1] and [x2] are blended by [value].
+     *
+     * The weights are [barycentric coordinates](https://en.wikipedia.org/wiki/Barycentric_coordinate_system):
+     * they are between `0.0` and `1.0` and add up to `1.0`. The conversion is such that uniformly distributed
+     * parameters produce uniformly distributed points in the triangle.
+     *
+     * @param u The first parameter, in the range `[0.0, 1.0]`.
+     * @param v The second parameter, in the range `[0.0, 1.0]`.
+     * @return The three weights, for [x0], [x1] and [x2].
+     */
     fun upscale(u: Double, v: Double): DoubleArray {
         val r1 = sqrt(u)
         val r2 = v

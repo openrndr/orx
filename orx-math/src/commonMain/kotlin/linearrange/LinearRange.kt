@@ -25,6 +25,14 @@ data class LinearRange1D<T : LinearType<T>>(val start: T, val end: T) :
      */
     override fun value(t: Double) = start * (1.0 - t) + end * t
 
+    /**
+     * Generates [count] evenly spaced values from [start] to [end], both included.
+     *
+     * The values are calculated as the sequence is iterated.
+     *
+     * @param count The number of values to generate. Must be at least 2.
+     * @return A sequence of values, starting with [start] and ending with [end].
+     */
     fun steps(count: Int): Sequence<T> = sequence {
         for (i in 0 until count) {
             val t = i / (count - 1.0)

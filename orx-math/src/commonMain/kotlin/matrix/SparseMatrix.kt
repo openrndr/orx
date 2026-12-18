@@ -48,6 +48,12 @@ class SparseMatrix(
 ) {
 
 
+    /**
+     * Returns a row of this matrix with all its elements, zeros included.
+     *
+     * @param i The index of the row.
+     * @return A new array of [cols] elements. Changing it does not change this matrix.
+     */
     fun row(i: Int): DoubleArray {
         val ret = DoubleArray(cols)
         val start = rowPointers[i]
@@ -723,6 +729,16 @@ fun SparseMatrix(
     return SparseMatrix(rows, cols, resultValues, resultColIndices, resultRowPointers)
 }
 
+/**
+ * Checks that no row of this sparse matrix stores more than one value for the same column.
+ *
+ * A sparse matrix built directly from arrays, with the primary constructor, is not checked;
+ * this function can be used to verify it. It returns this matrix so it can be chained:
+ * `SparseMatrix(rows, cols, values, columnIndices, rowPointers).checkIntegrity()`.
+ *
+ * @return This sparse matrix.
+ * @throws IllegalArgumentException If a row contains the same column index more than once.
+ */
 fun SparseMatrix.checkIntegrity() : SparseMatrix {
     for (i in 0 until rows) {
         val start = rowPointers[i]
