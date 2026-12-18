@@ -25,8 +25,7 @@ fun main() = application {
             }
         }
         extend {
-            // Ensure >0.01 for a better screenshot
-            fd.blend = (mouse.position.x / width).coerceAtLeast(0.01)
+            fd.blend = if (System.getProperty("takeScreenshot") == "true") 0.01 else mouse.position.x / width
             fd.apply(image, distorted)
             drawer.image(distorted)
         }
