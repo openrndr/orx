@@ -400,10 +400,13 @@ operator fun Matrix.plus(other: Matrix): Matrix {
  * - The list must not be empty.
  * - All matrices in the list must have the same number of rows.
  *
+ * @receiver A list of matrices to be horizontally stacked.
+ * @return A new matrix with the same number of rows as the matrices in the list, and as many
+ *         columns as all of them together. Changing it does not change the matrices in the list.
  * @throws IllegalArgumentException If the list is empty.
  * @throws IllegalArgumentException If the matrices in the list have different row dimensions.
  */
-fun List<Matrix>.hstack() {
+fun List<Matrix>.hstack(): Matrix {
     require(isNotEmpty()) {
         "Cannot hstack empty list"
     }
@@ -422,6 +425,7 @@ fun List<Matrix>.hstack() {
         }
         col += m.cols
     }
+    return result
 }
 
 /**
@@ -437,10 +441,12 @@ fun List<Matrix>.hstack() {
  * - If the matrices in the list have different column dimensions.
  *
  * @receiver A list of matrices to be vertically stacked.
+ * @return A new matrix with the same number of columns as the matrices in the list, and as many
+ *         rows as all of them together. Changing it does not change the matrices in the list.
  * @throws IllegalArgumentException If the list is empty.
  * @throws IllegalArgumentException If the matrices have mismatched column dimensions.
  */
-fun List<Matrix>.vstack() {
+fun List<Matrix>.vstack(): Matrix {
     require(isNotEmpty()) {
         "Cannot vstack empty list"
     }
@@ -457,4 +463,5 @@ fun List<Matrix>.vstack() {
         }
         row += m.rows
     }
+    return result
 }

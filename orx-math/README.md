@@ -197,6 +197,9 @@ val firstColumn = b[b.allRows, 0]                  // read a part, as a new Matr
 
 val product = i * b                                // also +, - and multiplication by a Double
 val flipped = b.transposed()
+
+val wide = listOf(a, b).hstack()                   // side by side: 3 rows, 4 columns
+val tall = listOf(a, b).vstack()                   // on top of each other: 6 rows, 2 columns
 ```
 
 ### Solving and fitting
