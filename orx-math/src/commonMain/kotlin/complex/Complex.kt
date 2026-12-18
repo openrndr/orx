@@ -253,14 +253,14 @@ fun cos(complex: Complex): Complex {
 
 /**
  * Computes the sine of a given complex number using the formula:
- * sin(z) = sin(a) * cosh(b) - i * cos(a) * sinh(b),
+ * sin(z) = sin(a) * cosh(b) + i * cos(a) * sinh(b),
  * where z = a + bi is the complex number, a is the real part, and b is the imaginary part.
  *
  * @param complex The complex number for which the sine is computed.
  * @return A new instance of [Complex] representing the sine of the given complex number.
  */
 fun sin(complex: Complex): Complex {
-    return Complex(sin(complex.real) * cosh(complex.imaginary), -cos(complex.real) * sinh(complex.imaginary))
+    return Complex(sin(complex.real) * cosh(complex.imaginary), cos(complex.real) * sinh(complex.imaginary))
 }
 
 /**
