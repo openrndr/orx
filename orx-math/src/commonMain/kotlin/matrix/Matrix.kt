@@ -382,7 +382,7 @@ operator fun Matrix.plus(other: Matrix): Matrix {
             }
         }
     } else {
-        error("Cannot subtract matrices of different dimensions")
+        error("Cannot add matrices of different dimensions")
     }
     return result
 }

@@ -173,7 +173,7 @@ data class LinearRange4D<T : LinearType<T>>(val start: LinearRange3D<T>, val end
 }
 
 /**
- * Creates a LinearRange4D object representing the range between this LinearRange4D instance and the specified end LinearRange3D instance.
+ * Creates a LinearRange4D object representing the range between this LinearRange3D instance and the specified end LinearRange3D instance.
  *
  * @param end The ending LinearRange3D instance that defines the range.
  * @return A LinearRange4D object representing the range from this instance to the specified end instance.

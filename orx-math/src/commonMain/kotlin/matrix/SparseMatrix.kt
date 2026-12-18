@@ -172,10 +172,10 @@ class SparseMatrix(
 
 
     /**
-     * Extension function to add two SparseMatrices.
+     * Adds [other] to this sparse matrix, element by element.
      *
-     * @param other The SparseMatrix to add.
-     * @return A new Matrix that is the sum of the two matrices.
+     * @param other The sparse matrix to add, with the same dimensions as this matrix.
+     * @return A new sparse matrix holding the sums.
      * @throws IllegalArgumentException If the dimensions of the matrices don't match.
      */
     operator fun plus(other: SparseMatrix): SparseMatrix {
@@ -251,10 +251,10 @@ class SparseMatrix(
     }
 
     /**
-     * Extension function to subtract a SparseMatrix from another SparseMatrix.
+     * Subtracts [other] from this sparse matrix, element by element.
      *
-     * @param other The SparseMatrix to subtract.
-     * @return A new Matrix that is the difference of the two matrices.
+     * @param other The sparse matrix to subtract, with the same dimensions as this matrix.
+     * @return A new sparse matrix holding the differences.
      * @throws IllegalArgumentException If the dimensions of the matrices don't match.
      */
     operator fun minus(other: SparseMatrix): SparseMatrix {
@@ -758,7 +758,6 @@ fun SparseMatrix.checkIntegrity() : SparseMatrix {
  * of all the non-zero elements in the matrix.
  *
  * @return The Frobenius norm as a Double value.
- * @see
  */
 fun SparseMatrix.frobeniusNorm() : Double {
     var sum = 0.0
