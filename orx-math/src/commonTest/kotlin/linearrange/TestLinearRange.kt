@@ -1,8 +1,10 @@
-package linearrangeimport
+package linearrange
+
+import org.openrndr.extra.math.linearrange.rangeTo
 import org.openrndr.math.Vector2
 import org.openrndr.math.Vector4
-import org.openrndr.extra.math.linearrange.rangeTo
 import kotlin.test.Test
+import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 class TestLinearRange {
@@ -22,6 +24,18 @@ class TestLinearRange {
         val c = lr.value(0.5)
         assertTrue(c.x in 0.5 - e..0.5 + e)
         assertTrue(c.y in 0.5 - e..0.5 + e)
+    }
+
+    /**
+     * Verifies that asking a one-dimensional linear range for a single step gives its start,
+     * instead of a value computed from a division by zero.
+     */
+    @Test
+    fun testLinearRange1DSingleStep() {
+        val start = Vector2(1.0, 2.0)
+        val end = Vector2(3.0, 4.0)
+        val steps = (start..end).steps(1).toList()
+        assertEquals(listOf(start), steps)
     }
 
 

@@ -30,12 +30,13 @@ data class LinearRange1D<T : LinearType<T>>(val start: T, val end: T) :
      *
      * The values are calculated as the sequence is iterated.
      *
-     * @param count The number of values to generate. Must be at least 2.
-     * @return A sequence of values, starting with [start] and ending with [end].
+     * @param count The number of values to generate. With 1, the only value is [start];
+     *              with 0 or less, the sequence is empty.
+     * @return A sequence of values, starting with [start] and, when [count] is at least 2, ending with [end].
      */
     fun steps(count: Int): Sequence<T> = sequence {
         for (i in 0 until count) {
-            val t = i / (count - 1.0)
+            val t = if (count == 1) 0.0 else i / (count - 1.0)
             yield(value(t))
         }
     }
