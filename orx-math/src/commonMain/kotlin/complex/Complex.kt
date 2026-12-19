@@ -482,22 +482,10 @@ fun tanh(complex: Complex): Complex = sinh(complex) / cosh(complex)
  * atanh(z) = (1/2) * ln((1+z)/(1-z))
  * where z is the complex number.
  *
- * Special cases:
- * - For z = i (imaginary unit), atanh(i) = i*π/2
- * - For z = -i (negative imaginary unit), atanh(-i) = -i*π/2
- *
  * @param complex The complex number for which the inverse hyperbolic tangent is calculated.
  * @return A new instance of [Complex] representing the inverse hyperbolic tangent of the given complex number.
  */
 fun atanh(complex: Complex): Complex {
-    // Special cases for imaginary unit values
-    if (complex.real == 0.0 && complex.imaginary == 1.0) {
-        return Complex(0.0, kotlin.math.PI / 2)
-    }
-    if (complex.real == 0.0 && complex.imaginary == -1.0) {
-        return Complex(0.0, -kotlin.math.PI / 2)
-    }
-    
     val one = Complex(1.0, 0.0)
     val numerator = one + complex
     val denominator = one - complex
