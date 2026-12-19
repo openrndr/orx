@@ -77,11 +77,6 @@ fun main() = application {
          * Uses a Gaussian RBF function to interpolate colors between given points.
          * Includes custom distance calculation and color interpolation functions.
          */
-        /**
-         * Shader style that implements RBF interpolation in the fragment shader.
-         * Uses a Gaussian RBF function to interpolate colors between given points.
-         * Includes custom distance calculation and color interpolation functions.
-         */
         val ss = shadeStyle {
             fragmentPreamble = """
                 |$fhash12Phrase
