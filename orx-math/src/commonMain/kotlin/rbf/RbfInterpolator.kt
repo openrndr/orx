@@ -15,11 +15,15 @@ import kotlin.math.sqrt
 typealias Rbf = (Double) -> Double
 
 /**
- * Creates a Gaussian radial basis function (RBF) with the given scale parameter.
- * The resulting RBF computes the exponential decay based on the squared distance scaled by the parameter.
+ * Creates a Gaussian radial basis function (RBF) with the given scale.
  *
- * @param scale The scale parameter influencing the width of the Gaussian RBF. Smaller values result in a steeper decay.
- * @return A function representing the Gaussian RBF, which takes a square of the distance as input and returns the RBF value.
+ * The RBF takes the squared distance `d` as input and returns `exp(-scale^2 * d)`: 1 at distance 0,
+ * falling smoothly towards 0 further away. At distance `1 / scale` it has dropped to 1/e, about 37%.
+ *
+ * @param scale The inverse of the distance at which the RBF drops to about 37%. Larger values give
+ *              narrower bumps that fall off faster; smaller values give wider, gentler ones.
+ *              One divided by the typical distance between points is a good starting value.
+ * @return A function that takes a squared distance and returns the value of the Gaussian RBF there.
  */
 fun rbfGaussian(scale: Double): Rbf {
     val scale2 = scale * scale
@@ -29,12 +33,14 @@ fun rbfGaussian(scale: Double): Rbf {
 }
 
 /**
- * Generates the derivative of a Gaussian Radial Basis Function (RBF) kernel with respect to the distance.
- * The Gaussian RBF is defined as `exp(-scale^2 * distance^2)`.
- * Its derivative with respect to the distance `d` is `-scale^2 * exp(-scale^2 * d^2)`.
+ * Creates the derivative of the Gaussian radial basis function, see [rbfGaussian].
  *
- * @param scale The scale parameter of the Gaussian RBF. A larger scale results in a wider influence of the RBF.
- * @return A function representing the derivative of the Gaussian RBF with respect to distance.
+ * Like the radial basis function itself, the derivative takes the squared distance `d` as input,
+ * and it is the derivative with respect to that squared distance: `-scale^2 * exp(-scale^2 * d)`.
+ * Pass it as `rbfDerivative` together with an `rbf` created with the same `scale`.
+ *
+ * @param scale The same scale as passed to [rbfGaussian].
+ * @return A function that takes a squared distance and returns the derivative of the Gaussian RBF there.
  */
 fun rbfGaussianDerivative(scale: Double): Rbf {
     val scale2 = scale * scale
