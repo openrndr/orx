@@ -1,9 +1,5 @@
-package matrix
+package org.openrndr.extra.math.matrix
 
-import org.openrndr.extra.math.matrix.Matrix
-import org.openrndr.extra.math.matrix.SparseMatrix
-import org.openrndr.extra.math.matrix.checkIntegrity
-import org.openrndr.extra.math.matrix.toSparseMatrix
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse

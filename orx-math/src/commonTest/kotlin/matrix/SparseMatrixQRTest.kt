@@ -1,8 +1,5 @@
-package matrix
+package org.openrndr.extra.math.matrix
 
-import org.openrndr.extra.math.matrix.SparseMatrix
-import org.openrndr.extra.math.matrix.qrDecomposition
-import org.openrndr.extra.math.matrix.solveQR
 import kotlin.test.assertEquals
 import kotlin.math.abs
 import kotlin.test.Test

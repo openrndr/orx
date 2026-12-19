@@ -1,6 +1,5 @@
-package linearrange
+package org.openrndr.extra.math.linearrange
 
-import org.openrndr.extra.math.linearrange.rangeTo
 import org.openrndr.math.Vector2
 import org.openrndr.math.Vector4
 import kotlin.test.Test
