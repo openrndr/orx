@@ -114,17 +114,33 @@ fun rbfInverseMultiQuadraticDerivative(scale: Double): Rbf {
 }
 
 /**
- * Represents a Radial Basis Function (RBF) interpolator for multidimensional data.
+ * Smoothly interpolates values that are known at scattered points, using a
+ * [radial basis function](https://en.wikipedia.org/wiki/Radial_basis_function_interpolation) (RBF).
  *
- * This class implements an interpolator that takes a set of points in a multidimensional space,
- * applies a radial basis function to interpolate values at new points.
+ * Each point contributes a bump, shaped by [rbf], that fades with the distance from the point.
+ * [interpolate] adds up the bumps, multiplied by the [weights], and adds the [mean]. Far from all
+ * points, where the bumps fade out, the result tends to the [mean]. [points], [weights] and [mean]
+ * are all that is needed to evaluate the interpolation elsewhere, for instance in a shader.
  *
- * @param T The type of vector used in the interpolation, which must implement the `EuclideanVector<T>` interface.
- * @property points A list of vectors representing the input points in the multidimensional space.
- * @property weights A 2D array containing the weights calculated for the RBF interpolation.
- * @property values A 2D array of the target values corresponding to the input points, where each row maps to a point.
- * @property rbf A radial basis function that computes values based on a squared distance (e.g., Gaussian, cubic, etc.).
- * @property mean A 1D array representing the mean offset values applied to the interpolation result.
+ * To create an interpolator from points and values, use the function
+ * `RbfNDInterpolator(points, values, smoothing, rbf, rbfDerivative)` or one of `Rbf2DInterpolator`,
+ * `Rbf3DInterpolator` and `Rbf4DInterpolator`: they compute the [weights] and the [mean].
+ * The constructor takes weights that have already been computed.
+ *
+ * @param T The vector type of the positions. [interpolate] works with any `EuclideanVector`;
+ *   [jacobian] and [gradient] only support `Vector2`, `Vector3` and `Vector4`.
+ * @property points The positions at which the values are known.
+ * @property weights The weights of the bumps: one array per point, in the same order as [points],
+ *   with one weight per interpolated value.
+ * @property values The known values, one array per point, in the same order as [points]. The interpolator
+ *   only uses them for the number of values it interpolates.
+ * @property rbf The radial basis function, which takes a squared distance, for instance one created by
+ *   [rbfGaussian], [rbfInverseQuadratic] or [rbfInverseMultiQuadratic].
+ * @property rbfDerivative The derivative of [rbf] with respect to the squared distance, for instance one
+ *   created by [rbfGaussianDerivative], [rbfInverseQuadraticDerivative] or [rbfInverseMultiQuadraticDerivative]
+ *   with the same scale as [rbf]. Used by [jacobian] and [gradient].
+ * @property mean The average of each value over all [points], one element per interpolated value.
+ *   The [weights] are computed for the values minus the mean, and [interpolate] adds it back.
  */
 class RbfNDInterpolator<T : EuclideanVector<T>>(
     val points: List<T>,
