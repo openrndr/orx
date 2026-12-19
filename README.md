@@ -43,7 +43,7 @@ To make use of these extensions clone the [OPENRNDR template](https://github.com
 | [`orx-jumpflood`](orx-jumpflood/) | Calculates distance or direction fields from an image. GPU accelerated, 2D. Results are provided as an image. |
 | [`orx-kdtree`](orx-kdtree/) | Fast search of points closest to the queried point in a data set. 2D, 3D and 4D. |
 | [`orx-marching-squares`](orx-marching-squares/) | Extract contours from mathematical functions. |
-| [`orx-math`](orx-math/) | Mathematical utilities, including complex numbers, linear ranges, simplex ranges, matrices and radial basis functions (RBF). |
+| [`orx-math`](orx-math/) | A toolbox of mathematical building blocks: interpolation between and across values, matching two sets of points, smooth interpolation of scattered data, complex numbers, matrices and vibration patterns of shapes. |
 | [`orx-mesh`](orx-mesh/) | Data structures and utilities for representing, manipulating,  and transforming 3D polygon meshes. |
 | [`orx-mesh-generators`](orx-mesh-generators/) | 3D-mesh generating functions and DSL. |
 | [`orx-mesh-noise`](orx-mesh-noise/) | Generate random samples on the surface of a mesh. |
