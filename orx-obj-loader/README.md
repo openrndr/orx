@@ -1,26 +1,98 @@
 # orx-obj-loader
 
-OBJ reader and writer library (Wavefront 3D mesh files).
+Reads and writes Wavefront OBJ files, the plain-text 3D mesh format that many 3D programs
+can import and export.
 
-##### Usage
+## Loading
 
-Loading directly into a vertex buffer can be done through `loadOBJasVertexBuffer`.
-
-```kotlin
-val vertexBuffer = loadOBJasVertexBuffer("data/someObject.obj")
-```
-
-The loaded vertex buffer can be drawn like this:
+The quickest way to get a model on screen is to load it straight into a vertex buffer:
 
 ```kotlin
-drawer.vertexBuffer(vertexBuffer, DrawPrimitive.TRIANGLES)
+val mesh = loadOBJasVertexBuffer("data/models/suzanne.obj")
+
+extend {
+    drawer.vertexBuffer(mesh, DrawPrimitive.TRIANGLES)
+}
 ```
 
-To save a vertex buffer as an .obj file:
+The argument can be a file path or a URL. Faces with more than three corners are split into
+triangles, even when they are concave or not flat.
+
+The size of loaded models vary. A 3D camera can help explore the model from various angles and distances.
+[DemoObjLoader01](#demoobjloader01) sets up a perspective projection and depth testing by hand, and
+[DemoWireframe01](#demowireframe01) uses `Orbital` from [orx-camera](../orx-camera/).
+
+The buffer has `position`, `normal`, `texCoord0` and `color` attributes, so a shade style can read
+them as `va_normal`, `va_texCoord0` and `va_color`. Colors come from `v` lines that list RGB or
+RGBA values after the position, a common extension to OBJ. Whatever the file leaves out gets a
+default. Faces without normals get a flat normal, texture coordinates are zero and colors are white.
+DemoObjLoader01 uses `va_normal` for simple lighting.
+
+### Mesh data
+
+To work with a model on the CPU before drawing it, or to get at its groups, load it as
+a `CompoundMeshData`, a type defined in [orx-mesh](../orx-mesh/):
 
 ```kotlin
-vertexBuffer.saveOBJ("my/path/exported.obj")
+val compound = loadOBJMeshData(File("data/models/suzanne.obj"))
 ```
+
+Every group (a `g` line) in the file becomes a named mesh in `compound.compounds`. Faces that come
+before the first group go into one called `no-name`. A mesh only holds its faces, which point into
+one `VertexData` with the positions, normals, texture coordinates and colors of the whole file.
+`toMeshData()` puts the faces of all groups together in a single mesh, dropping the group names.
+From there orx-mesh can triangulate, weld or measure the mesh, and `wireframe()` gives you its
+edges, as in DemoWireframe01. `compound.toVertexBuffer()` returns the same buffer
+`loadOBJasVertexBuffer` would have.
+
+There are a few other loaders:
+
+ - `loadOBJ(fileOrUrl)` returns a map from group name to triangles. These are `IPolygon`s, which
+   hold the values of their own corners rather than indices.
+ - `loadOBJEx(url)` loads mesh data from a URL.
+ - `readObjMeshData(lines)` parses OBJ text you already have.
+
+Loading from a file or URL only works on the JVM. On other platforms, fetch the text yourself and
+pass its lines to `readObjMeshData`, `loadOBJ` or `loadOBJasVertexBuffer`.
+
+## Saving
+
+There's a writer for mesh data (`CompoundMeshData`) and one for vertex buffers.
+
+`toObj()` turns mesh data into OBJ text, which you can then write to a file.
+[DemoObjCompoundRW01](#demoobjcompoundrw01) shows the start of it on screen.
+
+```kotlin
+File("data/models/exported.obj").writeText(compound.toObj())
+```
+
+Positions, normals, texture coordinates and groups are written as they are. Two things are not
+standard OBJ. Vertex colors are appended to the `v` lines as four numbers (RGBA), and tangents and
+bitangents, if the mesh has them, are appended to the `vn` lines. Pass
+`allowNonStandardBehavior = false` to leave out the tangents. The colors are written either way.
+The reader here understands both, but other programs may ignore them or refuse the file.
+
+`saveOBJ(path)` writes a vertex buffer to a file, here a sphere made with
+[orx-mesh-generators](../orx-mesh-generators/):
+
+```kotlin
+val sphere = buildTriangleMesh {
+    sphere(32, 32, 1.0)
+}
+sphere.saveOBJ("data/models/sphere.obj")
+```
+
+It reads the buffer back from the GPU and writes its `position`, `normal` and `texCoord0` values,
+each distinct value once. Every three vertices become a face, so the buffer should hold a plain
+list of triangles, the kind you draw with `DrawPrimitive.TRIANGLES`.
+[DemoObjSaver02](#demoobjsaver02) saves a whole grid of spheres this way.
+
+### Things to keep in mind
+
+* Materials aren't supported. The reader skips `mtllib` and `usemtl` lines, so textures have to be
+  loaded and applied separately. Objects (`o`) and smoothing groups (`s`) are skipped too.
+* Faces must use positive indices. Negative ones, which count back from the last vertex, aren't
+  supported.
 
 <!-- __demos__ -->
 ## Demos
