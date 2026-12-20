@@ -227,8 +227,8 @@ data class IndexedPolygon(
                         listOf(positions[0], positions[it + 1], positions[it + 2]),
                         listOfNotNull(
                             textureCoords.getOrNull(0),
-                            textureCoords.getOrNull(it),
-                            textureCoords.getOrNull(it + 1)
+                            textureCoords.getOrNull(it + 1),
+                            textureCoords.getOrNull(it + 2)
                         ),
                         listOfNotNull(
                             colors.getOrNull(0),
@@ -237,8 +237,8 @@ data class IndexedPolygon(
                         ),
                         listOfNotNull(
                             normals.getOrNull(0),
-                            normals.getOrNull(it),
-                            normals.getOrNull(it + 1)
+                            normals.getOrNull(it + 1),
+                            normals.getOrNull(it + 2)
                         ),
                         listOfNotNull(
                             tangents.getOrNull(0),
