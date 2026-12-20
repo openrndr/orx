@@ -2,14 +2,17 @@
 
 2D extended position-based dynamics (XPBD) for simulating physical forces.
 
-Use it for soft bodies that bend, squash and bump into each other, for particles, or to lay out
-graphs. A simulation is made of bodies, and each body of nodes: points with a position, a velocity
-and a mass. Nodes can be connected by links, and a closed ring of links forms the outline of a soft body.
+It's mainly for soft bodies that squash against walls and against each other, but it also handles
+particles and graph layouts.
 
-Forces, such as gravity or repulsion, change the velocities of the nodes. Constraints, such as
-"keep each link at its length" or "keep the area inside the outline", move the nodes directly.
-Every constraint has a compliance: 0 makes it rigid, larger values make it softer. The method is
-described in [XPBD: Position-Based Simulation of Compliant Constrained Dynamics](https://matthias-research.github.io/pages/publications/XPBD.pdf)
+A simulation holds bodies, and a body holds nodes. Nodes are points with position, velocity and
+mass. Links connect pairs of nodes, and a closed ring of links is the outline of a soft body.
+
+Two kinds of things act on the nodes. Forces, like gravity or repulsion, change their velocities.
+Constraints such as "keep each link at its length" or "keep the area inside the outline" skip the
+velocities and move the nodes themselves. Each constraint has a compliance. At 0 it's rigid, and
+it gets softer as the value grows. The method comes from
+[XPBD: Position-Based Simulation of Compliant Constrained Dynamics](https://matthias-research.github.io/pages/publications/XPBD.pdf)
 by Macklin, Müller and Chentanez.
 
 ## Usage
@@ -33,12 +36,13 @@ extend {
 }
 ```
 
-The circle falls, squashes against the bottom of the window and keeps its area. The simulation
-only knows nodes, so to draw a body, read the positions of its nodes.
+This drops a circle that squashes against the bottom of the window without losing its area. There
+is no shape object to draw, only nodes, so you build the outline from their positions every frame.
 
-`simulate(dt, substeps)` advances the simulation by `dt` seconds in `substeps` small steps. It is a
-`suspend` function, hence the `runBlocking`. The `program` block is itself a coroutine, so there the
-simulation can be advanced directly, for example to let it settle before the first frame:
+`simulate(dt, substeps)` moves the simulation `dt` seconds forward, split into `substeps` smaller
+steps. It's a `suspend` function, which is why the example wraps it in `runBlocking`. You don't need
+that inside the `program` block, which already runs as a coroutine. That's a good place to let the
+simulation settle before the first frame:
 
 ```kotlin
 repeat(60) { sim.simulate(1.0 / 60.0) }
@@ -46,21 +50,17 @@ repeat(60) { sim.simulate(1.0 / 60.0) }
 
 ### Bodies
 
-A `Body` holds:
+There are three ways to make a body.
 
- - `nodes`: `Node`s with a `position`, `velocity`, `radius` and `inverseMass`
- - `links`: pairs of node indices
- - `boundaryNodes` and `boundaryLinks`: the indices of the nodes and links that form the outline, in order
- - `triangles`: triples of node indices, for bodies filled with a mesh
+`contourToBody(contour, density, linkNeighbors)` is the one for soft bodies. It puts a node every
+`density` units along the contour, so a higher `density` means fewer nodes, and links each node to
+the next `linkNeighbors` nodes along the outline. With 1, only direct neighbors are linked and the
+outline folds freely. Higher values add links across the shape, which stop it from bending.
+[DemoBendyStar01](#demobendystar01) is the simplest example.
 
-There are three ways to make one:
+`pointsToBody(points, radius)` gives you particles, loose nodes of the given radius with no links.
 
- - `contourToBody(contour, density, linkNeighbors)` places a node every `density` units along a
-   contour, so a larger `density` gives fewer nodes. Each node is linked to the next `linkNeighbors`
-   nodes along the outline. With 1, only neighbours are linked and the outline folds freely; higher
-   values add links across the shape that keep it from bending.
- - `pointsToBody(points, radius)` makes loose nodes of the given radius, without links: particles.
- - The `Body` constructor takes any nodes and links, for example to lay out a graph:
+For anything else, such as a graph, pass your own nodes and links to the `Body` constructor:
 
 ```kotlin
 val nodes = points.map { Node(it, it, Vector2.ZERO, radius = 4.0) }
@@ -76,105 +76,134 @@ val body = Body(nodes, links = links).apply {
 val sim = ForceSimulation(mutableListOf(body))
 ```
 
-Forces and constraints are added to a body by calling functions such as `gravity` and
-`linkLengthConstraint` on it: in the block passed to `contourToBody` or `pointsToBody`, or with `apply`.
+[DemoGraphLayout01](#demographlayout01) lays out a graph this way. As the example shows, you add
+forces and constraints by calling functions like `gravity` or `linkLengthConstraint` on the body,
+either with `apply` or in the block you pass to `contourToBody` and `pointsToBody`.
 
-The mass of a body, `1 / inverseBodyMass`, is divided equally among its nodes, so each node's
-`inverseMass` is `nodes.size * inverseBodyMass`. Light nodes give way more in collisions and are
-pushed further by repulsion. Bodies with triangles base the masses on the areas of the triangles
-instead. A body created with `static = true` ignores its velocity and does not give way in
-collisions with other bodies: use it for fixed obstacles.
+Once you have a body, these are the fields you read and draw from:
+
+ - `nodes`: `Node`s with a `position`, `velocity`, `radius` and `inverseMass`
+ - `links`: pairs of node indices
+ - `boundaryNodes` and `boundaryLinks`: the indices of the nodes and links along the outline, in order
+ - `triangles`: triples of node indices, if the body is filled with a mesh
+
+A body's mass is `1 / inverseBodyMass`, shared equally by its nodes, so each node gets an
+`inverseMass` of `nodes.size * inverseBodyMass`. Bodies with triangles weight their nodes by
+triangle area instead. Mass matters in two places. Lighter nodes give way more in collisions, and
+repulsion pushes them further.
+
+For fixed obstacles, create the body with `static = true`. A static body ignores its velocity and
+doesn't give way when other bodies run into it.
 
 ### Forces
 
-Forces change the velocities of the nodes at the start of every substep.
+Forces run at the start of every substep and change the velocities of the nodes.
 
- - `gravity { gravity = Vector2(0.0, 500.0) }` accelerates every node equally, whatever its mass.
-   To change gravity while the simulation runs, create a `GravityForce`, add it with `gravity(force)`
-   and change its `gravity` property. One instance can be shared by several bodies.
- - `nodeRepulseForce { searchRadius = 20.0; strength = 10.0 }` pushes apart the nodes of the body
-   that are closer than `searchRadius`. `nodeRepulseForceBVH` does the same, but finds the pairs
-   with a bounding volume hierarchy from [orx-bvh](../orx-bvh/), built once per `simulate` call.
- - `manyNodeForce { strength = { -3.0 } }` makes every node attract (positive `strength`) or repel
-   (negative) every other node within 360 units, weakening with the square of the distance. A
-   quadtree groups distant nodes, as in the Barnes–Hut algorithm. A larger `theta` groups more of
-   them, which is faster and less accurate. Unlike the other forces, it is not scaled by the time
-   step, so it gets stronger with more substeps.
- - `boundaryNodeRelaxForce { strength = 1.0 }` pulls each node of the outline towards the midpoint
-   of its two neighbours, which smooths the outline.
+ - `gravity { gravity = Vector2(0.0, 500.0) }` accelerates all nodes the same, whatever their mass.
+   To change it while the simulation runs, as [DemoBlob02](#demoblob02) does with the mouse,
+   create a `GravityForce` yourself, add it with `gravity(force)` and change its `gravity` property
+   later. Several bodies can share one instance.
+ - `nodeRepulseForce { searchRadius = 20.0; strength = 10.0 }` pushes apart nodes of the same body
+   whose centers are closer than `searchRadius`. `nodeRepulseForceBVH` does the same, but finds the
+   pairs with a bounding volume hierarchy from [orx-bvh](../orx-bvh/), rebuilt once per `simulate`
+   call.
+ - `manyNodeForce { strength = { -3.0 } }` lets every node attract or repel every other node within
+   360 units, falling off with the square of the distance. Positive `strength` attracts and negative
+   repels. It's a function of the node, so each node can have its own. Distant nodes are grouped in
+   a quadtree, as in Barnes–Hut, and a larger `theta` groups more of them, trading accuracy for
+   speed. Be careful when changing the number of substeps. Unlike the other forces it isn't scaled
+   by the time step, so more substeps make it stronger. [DemoGraphLayout02](#demographlayout02)
+   uses it.
+ - `boundaryNodeRelaxForce { strength = 1.0 }` smooths the outline by pulling each outline node
+   towards the midpoint of its two neighbors.
 
-Forces between bodies are added to the simulation instead:
+Forces between bodies are added to the simulation rather than to a body:
 
- - `sim.nodeRepulseInterbodyForce { searchRadius = 20.0; strength = 100.0 }` pushes apart nodes of
-   different bodies when the gap between them is smaller than `searchRadius`. It only acts on
-   bodies whose bounding rectangles overlap. `nodeRepulseInterbodyForceBVH` does the same with
-   bounding volume hierarchies.
+ - `sim.nodeRepulseInterbodyForce { searchRadius = 20.0; strength = 100.0 }` pushes nodes of
+   different bodies apart when the gap between them, radii excluded, is less than `searchRadius`.
+   It only looks at bodies whose bounding rectangles overlap. There's a
+   `nodeRepulseInterbodyForceBVH` version too. [DemoBlob03](#demoblob03) uses the plain one and
+   [DemoDifferentialBlob01](#demodifferentialblob01) the BVH versions of both repulsion forces.
 
 ### Constraints
 
-Constraints move the nodes directly. Each has a `compliance`, 0 (rigid) by default, and most have
-an `iterations` count, 1 by default.
+Constraints move the nodes directly. All of them have a `compliance`, 0 (rigid) by default, and
+most have an `iterations` count, 1 by default.
 
- - `linkLengthConstraint` keeps each link at the length it had when the constraint was added.
-   `restLengths` holds the lengths, one per link, and can be changed.
- - `bodyAreaConstraint` keeps the area inside the outline at `restArea`, which starts as the area
-   when the constraint was added. Changing `restArea` inflates or deflates the body. The area is
-   positive for clockwise outlines.
+A soft body nearly always needs these two:
+
+ - `linkLengthConstraint` holds every link at the length it had when the constraint was added.
+   Those lengths are in `restLengths`, one per link, and you can change them.
+ - `bodyAreaConstraint` holds the area inside the outline at `restArea`, which starts out as the
+   area when the constraint was added. Change `restArea` to inflate or deflate the body, as
+   [DemoBlob01](#demoblob01) does. The area counts as positive for clockwise outlines.
+
+The others:
+
  - `triangleAreaConstraint` keeps the area of each triangle.
- - `rectangularBoundsConstraint { bounds = drawer.bounds }` keeps the nodes, radius included,
-   inside a rectangle.
- - `nodeCollisionConstraint` keeps the nodes of the body from overlapping, as circles of their
-   `radius`. Nodes made by `contourToBody` have a radius of 0, so give them a radius first.
+ - `rectangularBoundsConstraint { bounds = drawer.bounds }` keeps the nodes inside a rectangle,
+   radius included.
+ - `nodeCollisionConstraint` stops the nodes of a body from overlapping, treating them as circles
+   of their `radius`. Nodes from `contourToBody` have a radius of 0, so give them one first, as in
+   [DemoBendyStar02](#demobendystar02).
  - `nodeCircleConstraint { circle = { Circle(360.0, 360.0, 300.0) } }` pulls each node onto the
-   outline of a circle, which can be a different circle for each node.
- - `nodeContourConstraint { contour = c }` pulls each node within `searchRadius` of the contour
-   onto its nearest point.
+   outline of a circle. `circle` is a function of the node, so each node can have its own circle.
+ - `nodeContourConstraint { contour = c }` pulls the nodes within `searchRadius` of a contour onto
+   their nearest point on it.
 
-The last two also have a `strength`, which scales their corrections.
+These last two also take a `strength` that scales their corrections.
 
-Constraints are solved one after another, in the order they were added, so the last one has the
-final say in each substep. Add `rectangularBoundsConstraint` last so that no other constraint moves
-nodes out of the bounds.
+Order matters. Constraints are solved one after the other in the order you added them, so in each
+substep the last one wins. Add `rectangularBoundsConstraint` last, and no other constraint can
+move nodes out of bounds after it.
 
 ### Collisions between bodies
+
+For bodies to collide, add both of these to the simulation:
 
 ```kotlin
 sim.naiveBroadPhaseCollisionDetector()
 sim.sapCollisionConstraint()
 ```
 
-Both are needed. The broad phase finds the pairs of bodies whose bounding rectangles overlap, by
-comparing every body with every other. For each pair, the collision constraint pushes the outline
-nodes of the body that comes first in `sim.bodies` out of the outline of the other. That outline
-gives way too, according to the masses of the nodes involved.
+The first is the broad phase. It compares every body with every other and keeps the pairs whose
+bounding rectangles overlap. For each of those pairs, the second pushes the outline nodes of
+whichever body comes first in `sim.bodies` out of the other body's outline. That outline gives way
+as well, depending on the masses of the nodes involved.
 
- - A body made by `pointsToBody` has no outline, so all its nodes are tested instead. Add it to
-   `bodies` before the bodies it should collide with: the other way around, nothing is tested.
- - The outline being collided with must be clockwise, as OPENRNDR's circles and rectangles are.
-   Use `contour.clockwise` to make sure.
- - Node radii are ignored: nodes stop with their center on the outline.
- - Only nodes close to the outline are tested. Bodies that start out overlapping stay that way,
-   and very fast nodes can pass through.
+A few things to watch for:
+
+ - Particles from `pointsToBody` have no outline, so all of their nodes are tested. That only
+   works if they come before the bodies they should hit in `sim.bodies`, which is how
+   [DemoBlobAndParticles01](#demoblobandparticles01) is set up. The other way around, nothing is
+   tested.
+ - The outline being hit must be clockwise. OPENRNDR's circles and rectangles already are, and for
+   other contours there's `contour.clockwise`.
+ - Node radii are ignored, so nodes stop with their center on the outline.
+ - Only nodes near the outline are tested. Bodies that start out overlapping stay that way, and
+   very fast nodes can pass straight through. More substeps help with the latter.
 
 ### Time step, substeps and compliance
 
-Pass a fixed `dt`, such as `1.0 / 60.0`, rather than the time the frame took. The simulation then
-slows down when the frame rate drops, instead of taking larger, less stable steps.
+Pass a fixed `dt` like `1.0 / 60.0`, not the time the last frame took. If the frame rate drops, the
+simulation slows down with it rather than taking bigger steps, which are less stable.
 
-More substeps make the simulation more accurate and stable, at a cost that grows with their
-number. With too few, rigid constraints stretch. `iterations` repeats a single constraint within
-each substep.
+More substeps make the simulation more accurate and stable, and the cost grows with their number.
+With too few, rigid constraints start to stretch. To give a single constraint more passes without
+paying for extra substeps everywhere, raise its `iterations`, which repeats just that constraint
+within each substep.
 
-Useful compliance values depend on the constraint and on the number of nodes. The demos use values
-from 1E-5 to 1.0: change them by factors of ten.
+There's no single good compliance value. It depends on the constraint and on how many nodes the
+body has. The demos use values between 1E-5 and 1.0, so start from a demo that looks close to what
+you want and change values by factors of ten.
 
-`sim.alpha` (default 1.0) scales how far nodes move in each substep. Values below 1 damp the motion,
-and strongly, because they apply in every substep: at 0.99, with 10 substeps at 60 frames per
-second, a node loses over 99% of its speed in one second.
+`sim.alpha` (1.0 by default) scales how far nodes move in each substep, so values below 1 damp the
+motion. Because it's applied every substep, the effect adds up fast. With 10 substeps at 60 frames
+per second, even 0.99 brings nodes nearly to a stop within a second.
 
 ### Custom forces and constraints
 
-A force implements `Force`:
+To write your own force, implement `Force`. Here's a simple drag:
 
 ```kotlin
 class DragForce(var drag: Double = 0.5) : Force {
@@ -190,20 +219,23 @@ class DragForce(var drag: Double = 0.5) : Force {
 body.forces.add(DragForce())
 ```
 
-`initializeFrame` is called once per `simulate` call and `apply` in every substep. A `Constraint`
-moves the positions of the nodes in `solve(body, dt)` instead; the simulation derives the
-velocities from how far the nodes moved. `InterbodyForce`, `BroadPhaseCollisionDetector` and
-`CollisionConstraint` replace the parts that work on pairs of bodies.
+`initializeFrame` runs once per `simulate` call and `apply` once per substep. A `Constraint` moves
+positions in `solve(body, dt)` instead, and the simulation works out the velocities from how far the
+nodes moved. For anything that works on pairs of bodies, implement `InterbodyForce`,
+`BroadPhaseCollisionDetector` or `CollisionConstraint`.
 
-`simulate` updates the bodies in parallel on `sim.context`, `Dispatchers.Default` unless changed.
-A force or constraint added to several bodies is therefore called from several threads at once.
+`simulate` updates the bodies in parallel on `sim.context`, which is `Dispatchers.Default` unless
+you change it the way [DemoBendyStar03](#demobendystar03) does. If several bodies share a force or
+constraint, it gets called from several threads at once.
 
 ### Things to keep in mind
 
-* The `bounce` property of `rectangularBoundsConstraint` has no effect yet: nodes stop at the edges.
-* The `inverseMass` given to a `Node` is replaced when the `Body` is created, so set it afterwards.
-  A node with an inverse mass of 0 is not moved by constraints or repulsion, but `GravityForce`
-  still moves it. After changing `inverseBodyMass`, call `initializeWeights()` to update the nodes.
+* `rectangularBoundsConstraint` has a `bounce` property, but it doesn't do anything yet. Nodes just
+  stop at the edges.
+* Whatever `inverseMass` you give a `Node` is overwritten when the `Body` is created, so set it
+  afterwards. A node with an inverse mass of 0 isn't moved by constraints or repulsion, although
+  `GravityForce` still moves it. If you change `inverseBodyMass`, call `initializeWeights()` to
+  update the nodes.
 
 <!-- __demos__ -->
 ## Demos
