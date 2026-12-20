@@ -13,14 +13,14 @@ import org.openrndr.shape.Rectangle
  *
  * The horizontal mouse position is used to divide the space in two adjacent
  * rectangles, each controlling the dimensions of a
- * [rectangularBoundsConstraint](https://orx.openrndr.org/orx-force-2d/org.openrndr.extra.force2d/-rectangular-bounds-constraint/index.html)
+ * [rectangularBoundsConstraint](https://orx.openrndr.org/orx-force-2d/org.openrndr.extra.force2d/-rectangular-bounds-constraint/index.html).
  *
  * Each blob lives inside those constraint rectangles.
  *
  * A [bodyAreaConstraint](https://orx.openrndr.org/orx-force-2d/org.openrndr.extra.force2d/-body-area-constraint/index.html)
  * "inflates" / "deflates" the blob to the specified `restArea`. In this example,
  * the vertical mouse position controls how much of the available constraint rectangle area
- * is used: 100% at the bottom and 0% at the bottom.
+ * is used: 100% at the bottom and 0% at the top.
  */
 fun main() {
     application {

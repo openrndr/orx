@@ -11,7 +11,8 @@ import org.openrndr.shape.LineSegment
  * A demo similar to DemoBendyStar03, but adding 4 bodies instead
  * of 1, and an interbody repulse force.
  *
- * Two of the bodies are given a higher repulse force strength.
+ * The node-repulse force of two of the bodies is given a strength of 10.0,
+ * while the other two keep a strength of 0.0.
  * The low compliance values in the link-length and body-area constraints
  * indicate that those constraints must be strictly enforced.
  *

@@ -9,11 +9,11 @@ import org.openrndr.shape.LineSegment
 
 /**
  * This version of the BendyStar demo
- * uses a 10-point start and replaces.
- * `nodeCollisionConstraint` by `nodeRepulseForce`.
+ * uses a 10-point star and replaces
+ * `nodeCollisionConstraint` with `nodeRepulseForce`.
  *
- * It also configures the coroutine context to enable
- * multithreading.
+ * It also shows how to choose the coroutine context
+ * the simulation runs on, here `Dispatchers.IO`.
  */
 fun main() {
     application {

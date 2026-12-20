@@ -18,8 +18,8 @@ import org.openrndr.shape.LineSegment
  * After a few seconds, the simulation falls into a semi-stable state, but this
  * is not a given and very much depends on the simulation values.
  *
- * Not how instead of adding bodies one by one to the `ForceSimulation` they are passed
- * all at one in the constructor.
+ * Note how instead of adding bodies one by one to the `ForceSimulation` they are passed
+ * all at once to the constructor.
  */
 fun main() {
     application {

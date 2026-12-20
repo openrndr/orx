@@ -12,7 +12,7 @@ import org.openrndr.shape.LineSegment
  * of the window towards the mouse position.
  *
  * The simulation is instantiated via [ForceSimulation] (see the
- * [api docs](https://orx.openrndr.org/orx-force-2d/org.openrndr.extra.force2d/-force-simulation/index.html))
+ * [api docs](https://orx.openrndr.org/orx-force-2d/org.openrndr.extra.force2d/-force-simulation/index.html)).
  * We need to add bodies to the simulation. A way to create a body is by using [contourToBody]
  * [api docs](https://orx.openrndr.org/orx-force-2d/org.openrndr.extra.force2d/contour-to-body.html).
  *
@@ -20,7 +20,7 @@ import org.openrndr.shape.LineSegment
  * constraints: link-length, body-area and rectangular-bounds.
  *
  * `simulate()` is a suspending function, therefore we need to use `runBlocking`.
- * It takes two arguments: the time delta in milliseconds, and the number of
+ * It takes two arguments: the time delta in seconds, and the number of
  * `substeps` to control the simulation precision.
  *
  * The simulation engine does not actually work with contours or segments,

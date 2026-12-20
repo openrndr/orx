@@ -10,9 +10,12 @@ import org.openrndr.shape.LineSegment
  * changed parameters and one additional constraint:
  * node-collision.
  *
- * The four existing constraints have a `compliance` of 0.0
- * (its default value), meaning that all forces must be applied
- * with equal strictness.
+ * All four constraints have a `compliance` of 0.0
+ * (the default value), which makes them rigid.
+ *
+ * The nodes created by `contourToBody` have a radius of 0,
+ * so every node is given a radius of 4.0 inside the
+ * `nodeCollisionConstraint` block.
  *
  * In this case the regular star has 24 points,
  * `linkNeighbors` is reduced to 5 and the `iterations`

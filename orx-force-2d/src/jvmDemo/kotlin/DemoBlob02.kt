@@ -20,12 +20,12 @@ import org.openrndr.shape.LineSegment
  *
  * [naiveBroadPhaseCollisionDetector](https://orx.openrndr.org/orx-force-2d/org.openrndr.extra.force2d/naive-broad-phase-collision-detector.html) and
  * [sapCollisionConstraint](https://orx.openrndr.org/orx-force-2d/org.openrndr.extra.force2d/sap-collision-constraint.html)
- * are required for the blobs to collider with each other.
+ * are required for the blobs to collide with each other.
  *
  * The mouse position is used to control the direction of `gravity`.
  *
  * If the points are initialized at random locations instead
- * of on a grid, blobs can randomly live inside other blobs.
+ * of on a grid, blobs can end up inside other blobs.
  * Try uncommenting the `scatter` variant, or placing
  * a number of blobs all centered on the screen
  * and see how the simulation evolves.

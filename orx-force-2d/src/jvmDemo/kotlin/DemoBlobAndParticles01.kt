@@ -10,8 +10,12 @@ import org.openrndr.shape.LineSegment
 
 /**
  * Demonstration of how to include two types of bodies in the same simulation:
- * a blob and circular particles. It could be seen as a combination of one of
+ * a blob and circular particles. It could be seen as a combination of
  * DemoBlob02 and DemoParticles01.
+ *
+ * The particles are added to the simulation before the blob: for each pair of bodies,
+ * only the nodes of the first are tested against the outline of the second,
+ * and the particles have no outline.
  *
  * Both bodies have the same rectangular-bounds constraint to make them collide
  * with the window borders and are affected by the same mouse-controlled gravity.
