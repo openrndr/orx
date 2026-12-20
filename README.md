@@ -50,7 +50,7 @@ To make use of these extensions clone the [OPENRNDR template](https://github.com
 | [`orx-module-catalog`](orx-module-catalog/) | Gradle version catalog with ORX dependency definitions  and bundles for `openrndr-template`. |
 | [`orx-no-clear`](orx-no-clear/) | Classical "draw-without-clearing-the-screen" functionality. |
 | [`orx-noise`](orx-noise/) | Randomness for every type of person: Perlin, uniform, value, simplex, fractal and many other types of noise. |
-| [`orx-obj-loader`](orx-obj-loader/) | OBJ reader and writer library (Wavefront 3D mesh files). |
+| [`orx-obj-loader`](orx-obj-loader/) | Reads and writes Wavefront OBJ files, the plain-text 3D mesh format that many 3D programs can import and export. |
 | [`orx-palette`](orx-palette/) | Collections of color palettes and tools for interacting with them. |
 | [`orx-parameters`](orx-parameters/) | Annotations for turning Kotlin properties into introspectable parameters. Used by [`orx-gui`](../orx-jvm/orx-gui/README.md) to generate user interfaces, and  by [`orx-midi`](../orx-jvm/orx-midi/README.md) to bind hardware inputs to variables. |
 | [`orx-property-watchers`](orx-property-watchers/) | Variables that recalculate themselves when the variables they depend on change. |
