@@ -364,29 +364,6 @@ A helper function to draw the outline of a blob is provided.
 
 [source code](src/jvmDemo/kotlin/DemoBlobAndParticles01.kt)
 
-### DemoCircleConstraint01
-
-This demo creates a particle simulation.
-
-It starts by creating a collection of `Vector2`s using the
-`Rectangle.scatter` method, then converts them into
-a body of particles by calling [pointsToBody].
-
-The particles are affected by
-[gravity](https://orx.openrndr.org/orx-force-2d/org.openrndr.extra.force2d/-gravity-force/index.html),
-a [nodeCollisionConstraint](https://orx.openrndr.org/orx-force-2d/org.openrndr.extra.force2d/-node-collision-constraint/index.html)
-that makes them bump into each other,
-and a [nodeCircleConstraint](https://orx.openrndr.org/orx-force-2d/org.openrndr.extra.force2d/-node-circle-constraint/index.html)
-which pulls them onto the outline of a circle.
-
-Try increasing the `compliance` value of the node-circle constraint to relax it,
-giving some priority to gravity. If, on the other hand, you lower that value,
-the particles are strictly placed on the outline of the circle.
-
-![DemoCircleConstraint01Kt](https://raw.githubusercontent.com/openrndr/orx/media/orx-force-2d/images/DemoCircleConstraint01Kt.webp)
-
-[source code](src/jvmDemo/kotlin/DemoCircleConstraint01.kt)
-
 ### DemoContourConstraint01
 
 Demonstration of the [NodeContourConstraint](https://orx.openrndr.org/orx-force-2d/org.openrndr.extra.force2d/-node-contour-constraint/index.html).
