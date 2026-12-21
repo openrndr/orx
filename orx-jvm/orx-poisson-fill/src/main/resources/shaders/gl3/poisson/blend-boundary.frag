@@ -3,35 +3,26 @@
 #version 330
 
 in vec2 v_texCoord0;
-uniform sampler2D tex0; // input image
+uniform sampler2D tex0; // difference between target and source
 uniform sampler2D tex1; // mask
 
 out vec4 o_output;
 
-/**  Output color only on the edges of the black regions in the input image, along with a 1.0 alpha. */
+/** Output the difference, with an alpha of 1, only on the boundary of the mask: the pixels inside it that have a
+ neighbor outside it. Both images are known there, also when the source is transparent outside the mask. */
 void main(){
 
     o_output = vec4(0.0);
 
-    vec4 fullColor = textureLod(tex0, v_texCoord0, 0.0);
-    float maskColor = textureLod(tex1, v_texCoord0, 0.0).r;
+    bool inMask = textureLod(tex1, v_texCoord0, 0.0).r == 1.0;
+    bool nextToOutside =
+        textureLodOffset(tex1, v_texCoord0, 0.0, ivec2( 1, 0)).r != 1.0 ||
+        textureLodOffset(tex1, v_texCoord0, 0.0, ivec2( 0, 1)).r != 1.0 ||
+        textureLodOffset(tex1, v_texCoord0, 0.0, ivec2(-1, 0)).r != 1.0 ||
+        textureLodOffset(tex1, v_texCoord0, 0.0, ivec2( 0,-1)).r != 1.0;
 
-    float isInMask = maskColor == 1.0 ? 1.0 : 0.0;
-
-    float maskLaplacian = -4.0 * isInMask;
-    float mask110 = textureLodOffset(tex1, v_texCoord0, 0.0, ivec2( 1, 0)).r;
-    float mask101 = textureLodOffset(tex1, v_texCoord0, 0.0, ivec2( 0, 1)).r;
-    float mask010 = textureLodOffset(tex1, v_texCoord0, 0.0, ivec2(-1, 0)).r;
-    float mask001 = textureLodOffset(tex1, v_texCoord0, 0.0, ivec2( 0,-1)).r;
-
-    maskLaplacian += mask110 == 1.0 ? 1.0 : 0.0;
-    maskLaplacian += mask101 == 1.0 ? 1.0 : 0.0;
-    maskLaplacian += mask010 == 1.0 ? 1.0 : 0.0;
-    maskLaplacian += mask001 == 1.0 ? 1.0 : 0.0;
-
-    if(maskLaplacian > 0.0){
-        o_output.rgb = fullColor.rgb;
+    if (inMask && nextToOutside) {
+        o_output.rgb = textureLod(tex0, v_texCoord0, 0.0).rgb;
         o_output.a = 1.0;
     }
-
 }

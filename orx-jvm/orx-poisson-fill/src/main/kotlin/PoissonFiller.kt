@@ -35,6 +35,7 @@ class PoissonFiller(val width: Int, val height: Int, type: ColorType = ColorType
     }
 
     fun destroy() {
+        pyramid.destroy()
         preproc.destroy()
         combined.destroy()
     }

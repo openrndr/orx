@@ -9,4 +9,5 @@ dependencies {
     implementation(project(":orx-noise"))
     implementation(openrndr.filter)
     demoRuntimeOnly(sharedLibs.slf4j.simple)
+    demoImplementation(project(":orx-shade-styles"))
 }

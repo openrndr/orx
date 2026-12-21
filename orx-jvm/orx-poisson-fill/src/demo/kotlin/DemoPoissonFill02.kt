@@ -8,7 +8,7 @@ import org.openrndr.poissonfill.PoissonFill
  * Demonstrates how to apply a `PoissonFill` effect to the whole window by using the `Post` extension.
  * This simplifies the program by not having to manually create and update a `RenderTarget`.
  *
- * Clearing the window to transparent is expected when using `PoisonFill`.
+ * Clearing the window to transparent is expected when using `PoissonFill`.
  */
 fun main() = application {
     program {
@@ -27,7 +27,7 @@ fun main() = application {
             drawer.circle(Polar(60.0 * seconds, 200.0).cartesian + drawer.bounds.center, 20.0)
 
             drawer.fill = ColorRGBa.BLUE
-            drawer.circle(Polar(-60.0 * seconds, 200.0).cartesian + drawer.bounds.center, 20.0)
+            drawer.circle(Polar(-50.0 * seconds - 90.0, 200.0).cartesian + drawer.bounds.center, 20.0)
         }
     }
 }
