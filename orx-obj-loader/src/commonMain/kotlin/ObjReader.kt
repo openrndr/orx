@@ -33,39 +33,39 @@ fun readObjMeshData(lines: Iterable<String>): CompoundMeshData {
             if (tokens.isNotEmpty()) {
                 when (tokens[0]) {
                     "v" -> {
-                        when (tokens.size) {
-                            3, 4 -> {
-                                positions += Vector3(tokens[1].toDouble(), tokens[2].toDouble(), tokens[3].toDouble())
-                            }
-
+                        // 3 = xyz
+                        // 4 = xyzw (w is ignored)
+                        // 6 = xyzrgb
+                        // 7 = xyzrgba
+                        val c = tokens.subList(1, tokens.size).map { it.toDouble() }
+                        when (c.size) {
+                            3, 4 -> positions += Vector3(c[0], c[1], c[2])
                             6 -> {
-                                positions += Vector3(tokens[1].toDouble(), tokens[2].toDouble(), tokens[3].toDouble())
-                                colors += ColorRGBa(tokens[4].toDouble(), tokens[5].toDouble(), tokens[6].toDouble())
+                                positions += Vector3(c[0], c[1], c[2])
+                                colors += ColorRGBa(c[3], c[4], c[5])
                             }
 
                             7 -> {
-                                positions += Vector3(tokens[1].toDouble(), tokens[2].toDouble(), tokens[3].toDouble())
-                                colors += ColorRGBa(
-                                    tokens[4].toDouble(),
-                                    tokens[5].toDouble(),
-                                    tokens[6].toDouble(),
-                                    tokens[7].toDouble()
-                                )
+                                positions += Vector3(c[0], c[1], c[2])
+                                colors += ColorRGBa(c[3], c[4], c[5], c[6])
                             }
 
-                            else -> error("vertex has ${tokens.size - 1} components, loader only supports 3/4/6/7 components")
+                            else -> error("vertex has ${c.size} components, loader only supports 3/4/6/7 components")
                         }
                     }
 
                     "vn" -> {
-                        when (tokens.size) {
-                            3, 4 -> normals += Vector3(tokens[1].toDouble(), tokens[2].toDouble(), tokens[3].toDouble())
+                        // a normal, or a normal followed by a tangent and a bitangent as written by toObj()
+                        val c = tokens.subList(1, tokens.size).map { it.toDouble() }
+                        when (c.size) {
+                            3 -> normals += Vector3(c[0], c[1], c[2])
                             9 -> {
-                                normals += Vector3(tokens[1].toDouble(), tokens[2].toDouble(), tokens[3].toDouble())
-                                tangents += Vector3(tokens[4].toDouble(), tokens[5].toDouble(), tokens[6].toDouble())
-                                bitangents += Vector3(tokens[7].toDouble(), tokens[8].toDouble(), tokens[9].toDouble())
+                                normals += Vector3(c[0], c[1], c[2])
+                                tangents += Vector3(c[3], c[4], c[5])
+                                bitangents += Vector3(c[6], c[7], c[8])
                             }
 
+                            else -> error("normal has ${c.size} components, loader only supports 3/9 components")
                         }
                     }
 
@@ -92,8 +92,9 @@ fun readObjMeshData(lines: Iterable<String>): CompoundMeshData {
                                 if (hasUV) indices.map { it[1] - 1 } else listOf(),
                                 if (hasColor) indices.map { it[0] - 1 } else listOf(),
                                 if (hasNormal) indices.map { it[2] - 1 } else listOf(),
-                                if (hasTangents) indices.map { it[2] - 1 } else listOf(),
-                                if (hasBitangents) indices.map { it[2] - 1 } else listOf()
+                                // tangents and bitangents share the indices of the normals they were written with
+                                if (hasNormal && hasTangents) indices.map { it[2] - 1 } else listOf(),
+                                if (hasNormal && hasBitangents) indices.map { it[2] - 1 } else listOf()
                             )
                         )
 
@@ -106,7 +107,7 @@ fun readObjMeshData(lines: Iterable<String>): CompoundMeshData {
         }
     }
 
-    val vertexData = VertexData(positions, textureCoords, colors, normals)
+    val vertexData = VertexData(positions, textureCoords, colors, normals, tangents, bitangents)
     return CompoundMeshData(
         vertexData,
         meshes.mapValues {
