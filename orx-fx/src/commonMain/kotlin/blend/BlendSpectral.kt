@@ -60,23 +60,11 @@ class BlendSpectral : Filter2to1(filterShaderFromCode(spectralBlendShader, "blen
     @BooleanParameter("source clip")
     var clip: Boolean by parameters
 
-    @BooleanParameter("linearize input A")
-    var linearizeInputA: Boolean by parameters
-
-    @BooleanParameter("linearize input B")
-    var linearizeInputB: Boolean by parameters
-
-    @BooleanParameter("delinearize output")
-    var delinearizeOutput: Boolean by parameters
-
     @DoubleParameter("fill", 0.0, 1.0)
     var fill: Double by parameters
 
     init {
         clip = false
-        linearizeInputA = true
-        linearizeInputB = true
-        delinearizeOutput = true
         fill = 1.0
     }
 }

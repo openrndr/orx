@@ -105,7 +105,7 @@ void spectral_linear_to_reflectance(vec3 lrgb, inout float R[SPECTRAL_SIZE]) {
     R[37] = max(SPECTRAL_EPSILON, w + c * 0.01435408 + m * 0.50083021 + y * 0.98350852 + r * 0.98551547 + g * 0.49889859 + b * 0.01570020);
 }
 
-vec3 spectral_xyz_to_srgb(vec3 xyz) {
+vec3 spectral_xyz_to_linear(vec3 xyz) {
     mat3 XYZ_RGB;
 
     XYZ_RGB[0] = vec3( 3.24306333, -1.53837619, -0.49893282);
@@ -116,7 +116,11 @@ vec3 spectral_xyz_to_srgb(vec3 xyz) {
     float g = dot(XYZ_RGB[1], xyz);
     float b = dot(XYZ_RGB[2], xyz);
 
-    return spectral_linear_to_srgb(vec3(r, g, b));
+    return vec3(r, g, b);
+}
+
+vec3 spectral_xyz_to_srgb(vec3 xyz) {
+    return spectral_linear_to_srgb(spectral_xyz_to_linear(xyz));
 }
 
 vec3 spectral_reflectance_to_xyz(float R[SPECTRAL_SIZE]) {
@@ -173,6 +177,7 @@ float spectral_linear_to_concentration(float l1, float l2, float t) {
 
 vec3 spectral_mix(vec3 color1, vec3 color2, float t) {
     // EJ: Assume provided arguments are linear rgb
+    // The result is linear rgb too: shaders read and write sRGB color buffers as linear values
     vec3 lrgb1 = color1;
     vec3 lrgb2 = color2;
 
@@ -199,7 +204,7 @@ vec3 spectral_mix(vec3 color1, vec3 color2, float t) {
       R[i] = KM;
     }
 
-    return spectral_xyz_to_srgb(spectral_reflectance_to_xyz(R));
+    return clamp(spectral_xyz_to_linear(spectral_reflectance_to_xyz(R)), 0.0, 1.0);
 }
 
 vec4 spectral_mix(vec4 color1, vec4 color2, float t) {
