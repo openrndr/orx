@@ -8,8 +8,6 @@ import org.openrndr.color.ColorRGBa
 import org.openrndr.draw.*
 import org.openrndr.extra.color.colormatrix.tint
 import org.openrndr.extra.noise.uniformRing
-import org.openrndr.filter.color.delinearize
-import org.openrndr.filter.color.linearize
 import org.openrndr.math.Matrix44
 import org.openrndr.math.Matrix55
 import org.openrndr.math.Vector2
@@ -75,16 +73,6 @@ class TemporalBlur : Extension {
      * spatial jitter in pixels, 0 is no jitter
      */
     var jitter = 1.0
-
-    /**
-     * should the accumulator linearize the input. this should be true when rendering in sRGB
-     */
-    var linearizeInput = false
-
-    /**
-     * should the accumulator delinearize the output. this should be true when rendering in sRGB
-     */
-    var delinearizeOutput = false
 
     /**
      * multisampling setting
@@ -201,12 +189,6 @@ class TemporalBlur : Extension {
             image?.unbind()
             image!!.colorBuffer(0).copyTo(imageResolved!!.colorBuffer(0))
 
-            if (linearizeInput) {
-                imageResolved?.let {
-                    linearize.apply(it.colorBuffer(0), it.colorBuffer(0))
-                }
-            }
-
             val activeColorMatrix = colorMatrix(i / (samples - 1.0))
             if (activeColorMatrix !== Matrix55.IDENTITY) {
                 drawer.isolatedWithTarget(imageResolved!!) {
@@ -238,12 +220,6 @@ class TemporalBlur : Extension {
         image?.unbind()
         image!!.colorBuffer(0).copyTo(imageResolved!!.colorBuffer(0))
 
-        if (linearizeInput) {
-            imageResolved?.let {
-                linearize.apply(it.colorBuffer(0), it.colorBuffer(0))
-            }
-        }
-
         val activeColorMatrix = colorMatrix(0.0)
         if (activeColorMatrix !== Matrix55.IDENTITY) {
             drawer.isolatedWithTarget(imageResolved!!) {
@@ -266,9 +242,6 @@ class TemporalBlur : Extension {
                 drawer.clear(ColorRGBa.BLACK)
                 drawer.drawStyle.colorMatrix = tint(ColorRGBa.WHITE.shade((1.0 / samples) * gain))
                 drawer.image(accumulator!!.colorBuffer(0))
-            }
-            if (delinearizeOutput) {
-                delinearize.apply(result!!.colorBuffer(0), result!!.colorBuffer(0))
             }
             drawer.drawStyle.blendMode = BlendMode.OVER
             drawer.drawStyle.colorMatrix = Matrix55.IDENTITY
