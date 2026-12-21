@@ -8,7 +8,7 @@ import org.openrndr.poissonfill.PoissonFill
 /**
  * Demonstrates how to draw graphics not affected by a `Post` extension
  * by including them in an `extend(stage = ExtensionStage.AFTER_DRAW) { ... }` block
- * **before** the `Post` effect.
+ * placed **before** the `Post` effect.
  */
 fun main() = application {
     program {
@@ -34,7 +34,7 @@ fun main() = application {
             drawer.circle(Polar(60.0 * seconds, 200.0).cartesian + drawer.bounds.center, 20.0)
 
             drawer.fill = ColorRGBa.BLUE
-            drawer.circle(Polar(-60.0 * seconds, 200.0).cartesian + drawer.bounds.center, 20.0)
+            drawer.circle(Polar(-50.0 * seconds - 90.0, 200.0).cartesian + drawer.bounds.center, 20.0)
         }
     }
 }

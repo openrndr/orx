@@ -16,17 +16,17 @@ import org.openrndr.shape.Rectangle
 import kotlin.math.sin
 
 /**
- * Demonstrates how the `PoisonFill()` effect fills the transparent pixels of a
+ * Demonstrates how the `PoissonFill()` effect fills the transparent pixels of a
  * `ColorBuffer` using the surrounding opaque pixels.
  *
  * The program creates a collection of `ColoredMovingPoint`s, then updates and
  * renders them into a `RenderTarget` on every animation frame.
  *
  * If the mouse pointer is on the right half of the window, the render target
- * is displayed as-is. Otherwise, the `PoisonFill` effect is applied, the
+ * is displayed as-is. Otherwise, the `PoissonFill` effect is applied, the
  * result stored into the `wet` `ColorBuffer`, then displayed.
  *
- * A sharp white rectangle is drawn on top just for contrast against the blurry background. *
+ * A sharp white rectangle is drawn on top just for contrast against the blurry background.
  */
 fun main() {
     data class ColoredMovingPoint(val color: ColorRGBa, var pos: Polar, val speed: Polar)
