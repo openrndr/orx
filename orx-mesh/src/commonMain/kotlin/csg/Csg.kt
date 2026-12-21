@@ -279,7 +279,9 @@ class Solid(val polygons: List<CsgPolygon>) {
  * convex or have holes are triangulated first
  */
 fun solidOf(mesh: IMeshData): Solid {
-    val convex = mesh.polygons.all { it.holes.isEmpty() && (it.positions.size == 3 || it.isConvex(mesh.vertexData)) }
+    val convex = mesh.polygons.all {
+        it.holes.isEmpty() && (it.positions.size == 3 || (it.isConvex(mesh.vertexData) && isFlat(it.positions, mesh.vertexData.positions)))
+    }
     val source = if (convex) mesh else mesh.triangulate()
     val vertexData = source.vertexData
     val polygons = ArrayList<CsgPolygon>(source.polygons.size)
@@ -298,6 +300,22 @@ fun solidOf(mesh: IMeshData): Solid {
         polygons += CsgPolygon(vertices, plane)
     }
     return Solid(polygons)
+}
+
+/** whether the corners [indices] of [positions] lie in one plane, within the epsilon, by the plane of their Newell normal */
+private fun isFlat(indices: List<Int>, positions: List<Vector3>): Boolean {
+    var n = Vector3.ZERO
+    var centre = Vector3.ZERO
+    for (k in indices.indices) {
+        val a = positions[indices[k]]
+        val b = positions[indices[(k + 1) % indices.size]]
+        n += Vector3((a.y - b.y) * (a.z + b.z), (a.z - b.z) * (a.x + b.x), (a.x - b.x) * (a.y + b.y))
+        centre += a
+    }
+    if (n.squaredLength < 1e-24) return true
+    val unit = n.normalized
+    centre /= indices.size.toDouble()
+    return indices.all { kotlin.math.abs(unit.dot(positions[it] - centre)) <= CSG_EPSILON / 2 }
 }
 
 /** this mesh as a solid, see [solidOf] */

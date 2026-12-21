@@ -123,7 +123,8 @@ Others:
 - `transform()`, `join()`, `weld()`, `triangulate()`, `withPlanarTextureCoords()`, `mapTextureCoords()` and
   `scaleTextureCoords()`.
 - `csg`: constructive solid geometry after csg.js: `solidOf(mesh)`, then `+`, `-` and
-  `intersect`, and `toMeshData()`.
+  `intersect`, and `toMeshData()`, or `toClosedMeshData()` for a closed mesh in doubles: corners welded, put onto
+  their planes and into the edges they lie on, slivers dropped.
 - `distance`: signed distance grids of meshes or of distance functions, `signedDistanceGrid()`,
   `distanceGrid()` and `triangleDistance()`.
 
