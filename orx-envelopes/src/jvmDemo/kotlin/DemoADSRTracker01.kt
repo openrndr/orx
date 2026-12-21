@@ -9,7 +9,7 @@ import org.openrndr.extra.envelopes.ADSRTracker
  *
  * An ADSR envelope is commonly used in musical synthesizers to track the
  * volume of a sound produced in response to pressing, holding and releasing
- * a key in it keyboard.
+ * a key on its keyboard.
  *
  * The ADSR envelope in OPENRNDR, when `triggerOn` is called, tracks the change of a
  * Double value increasing from 0.0 to 1.0 in `attack` seconds,
@@ -17,7 +17,7 @@ import org.openrndr.extra.envelopes.ADSRTracker
  * `triggerOff` is called, decreases back to 0.0 in `release` seconds.
  *
  * The time in seconds is tracked by a `Clock` passed in the constructor.
- * This allows to use alternative clocks, for instance, frame-based.
+ * This allows using other clocks, for instance a frame-based one.
  *
  * In this interactive program the `t` key can be pressed, held, and released to
  * go through the ADSR cycle. Try also pressing the `t` key repeatedly and observe
