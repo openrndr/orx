@@ -1,42 +1,137 @@
-# orx-delegate magic
+# orx-delegate-magic
 
-Magical property delegators for tracking variable change or
-interpolate towards the value of a variable.
+Property delegates that make one value smoothly follow another, or keep a history of its recent values.
 
-## Delegated properties
+Declare a property `by` one of these functions, point it at another property, and it follows that
+property by itself. Your draw loop doesn't have to update anything.
 
-[Kotlin documentation](https://kotlinlang.org/docs/delegated-properties.html)
+```kotlin
+fun main() = application {
+    program {
+        val state = object {
+            var radius = 10.0
+        }
+        val smoothRadius by smoothing(state::radius)
 
-## Property smoothing
+        mouse.buttonDown.listen {
+            state.radius = Random.nextDouble(10.0, 200.0)
+        }
+
+        extend {
+            drawer.circle(drawer.bounds.center, smoothRadius)
+        }
+    }
+}
+```
+
+Each click sets `state.radius` to a new value, and `smoothRadius` glides there over the next few
+seconds. If the `by` keyword is new to you, the
+[Kotlin documentation](https://kotlinlang.org/docs/delegated-properties.html) explains delegated
+properties.
+
+## How they update
+
+All the delegates work the same way.
+
+They're extension functions on `Clock`, and a program is a clock, so inside `program { }` you call
+them directly. They run on the program's time. While `ScreenRecorder` records, that's a frame
+clock, which keeps the motion in step with the video.
+
+They take a reference to a property, like `state::radius`. Kotlin can't make references to local
+variables, which is why the examples keep their state in an `object`.
+
+A delegate updates when you read it, at most once per frame, because it only moves on when the
+clock has. Reading it twice in the same frame is fine. If you don't read it, it doesn't update, so
+read it every frame. The first read starts out at the current value of the property.
+
+## Smoothing
+
+`smoothing(property, factor = 0.99)` moves part of the way to the target every frame. It goes
+quickly at first and slows down as it gets close. The closer `factor` is to 1, the slower. At the
+default 0.99 it takes a few seconds to settle, and at 0.9 about half a second. The rate depends on
+time rather than frames, so it looks the same at any frame rate. You can smooth a `Double`, a
+`Vector2`, `Vector3` or `Vector4`, or a `ColorRGBa`. [DemoSmoothing01](#demosmoothing01) smooths
+the position and size of a circle.
+
+To change the factor while the program runs, pass a property reference instead of a number. With
+an annotation it can go on an [orx-gui](../orx-jvm/orx-gui/) slider:
+
+```kotlin
+val settings = object {
+    @DoubleParameter("smoothing", 0.8, 0.999)
+    var factor = 0.95
+}
+val sx by smoothing(state::x, settings::factor)
+gui.add(settings, "Settings")
+```
+
+## Following
+
+`following(property)` steers toward the target like a vehicle. It speeds up, cruises at
+`maxSpeed`, and brakes once it's within `dampDist`. Its acceleration is limited to `maxAccel`.
+When the target jumps, `smoothing` sets off at full speed right away, but `following` has to
+build up speed first, so its path has no sharp corners. [DemoFollowing01](#demofollowing01) runs
+the two side by side.
+
+It works with `Double` and vectors, not colors. The defaults (`maxAccel = 0.1`, `maxSpeed = 10.0`,
+`dampDist = 400.0`) suit positions in pixels. Unlike `smoothing`, these count per frame, so at
+120 fps it moves twice as fast as at 60.
+
+Each setting has a twin that takes a property reference (`maxAccelProperty`, `maxSpeedProperty`
+and `dampDistProperty`) and overrides the plain value when given.
+
+## Springs
+
+`springForcing(property, k = 1.0, decay = 0.9)` hangs the value on a spring attached to the target,
+so it overshoots and wobbles before it settles. A higher `k` makes the spring stiffer, faster and
+more wobbly. `decay` is how much of the velocity is left after each frame. Lower values settle
+sooner, and at 1 or above it never settles. Don't go much past 100 for `k` at 60 fps, a little
+beyond that the spring blows up. [DemoSpring01](#demospring01) uses `k = 10.0` for the horizontal
+position.
+
+Like `smoothing`, it works for numbers, vectors and colors. `kProperty` and `decayProperty` let you
+change the settings while it runs.
+
+## History
+
+`tracking(property, length = 30)` gives you a list of the property's last `length` values, oldest
+first, one per frame. [DemoTracking01](#demotracking01) plots one as a line. You get the same list
+every time, updated in place, so copy it with `toList()` if you want to keep a snapshot.
+
+`differencing(property)` tells you how much a `Double` changed since the previous frame. Divide by
+`deltaTime` for the change per second. On the first frame it's 0.
+
+`aggregating(listProperty) { ... }` reduces a list property to a single value, once per frame.
+Combined with `tracking`, it makes moving averages and peak meters:
 
 ```kotlin
 val state = object {
-    var radius = 10.0
+    var level = 0.0
+    val history by tracking(::level, 20)
+    val average by aggregating(::history) { it.average() }
+    val peak by aggregating(::history) { it.maxMag() }
 }
-
-val smoothRadius by smoothing(state::radius)
 ```
 
+`maxMag()` picks the value furthest from zero and `minMag()` the one closest to it, both keeping
+their sign. [DemoDifferencing01](#demodifferencing01) chains all three, showing the largest recent
+change in a radius you drag with a slider.
 
-## Property dynamics
+## Imports
+
+Your IDE will usually find these, but `differencing` is easy to miss. It lives in a package called
+just `difference`.
 
 ```kotlin
-val state = object {
-    var radius = 10.0
-}
-
-val dynamicRadius by springForcing(state::radius)
+import org.openrndr.extra.delegatemagic.smoothing.smoothing
+import org.openrndr.extra.delegatemagic.smoothing.following
+import org.openrndr.extra.delegatemagic.dynamics.springForcing
+import org.openrndr.extra.delegatemagic.tracking.tracking
+import org.openrndr.extra.delegatemagic.aggregation.aggregating
+import org.openrndr.extra.delegatemagic.aggregation.maxMag
+import difference.differencing
 ```
 
-## Property tracking
-
-```kotlin
-val state = object {
-    var radius = 10.0
-}
-
-val radiusHistory by tracking(state::radius)
-```
 <!-- __demos__ -->
 ## Demos
 ### DemoDifferencing01

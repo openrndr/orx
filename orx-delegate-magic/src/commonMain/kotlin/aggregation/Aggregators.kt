@@ -9,8 +9,6 @@ import kotlin.math.abs
  * @since 0.4.3
  */
 fun List<Double>.maxMag(): Double {
-
-    this.max()
     if (isEmpty()) {
         error("list is empty")
     }
