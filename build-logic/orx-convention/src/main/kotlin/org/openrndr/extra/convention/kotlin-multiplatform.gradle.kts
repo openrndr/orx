@@ -1,12 +1,19 @@
 package org.openrndr.extra.convention
 
 import CollectScreenshotsTask
+import GenerateWebDemosTask
 import org.gradle.api.tasks.testing.logging.TestExceptionFormat
 import org.gradle.nativeplatform.platform.internal.DefaultNativePlatform
 import org.jetbrains.kotlin.gradle.ExperimentalKotlinGradlePluginApi
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import org.jetbrains.kotlin.gradle.dsl.KotlinVersion
+import org.jetbrains.kotlin.gradle.plugin.KotlinSourceSetTree
+import org.jetbrains.kotlin.gradle.targets.js.ir.KotlinJsIrSubTarget
+import org.jetbrains.kotlin.gradle.targets.js.ir.KotlinJsIrTarget
+import org.jetbrains.kotlin.gradle.targets.js.ir.WebpackConfigurator
+import org.jetbrains.kotlin.gradle.targets.js.webpack.KotlinWebpack
 import org.jetbrains.kotlin.gradle.tasks.KotlinCompilationTask
+import org.jetbrains.kotlin.gradle.tasks.Kotlin2JsCompile
 import org.jetbrains.kotlin.gradle.tasks.KotlinJvmCompile
 
 val libs = extensions.getByType(VersionCatalogsExtension::class.java).named("libs")
@@ -14,6 +21,32 @@ val sharedLibs = extensions.getByType(VersionCatalogsExtension::class.java).name
 val openrndr = extensions.getByType(VersionCatalogsExtension::class.java).named("openrndr")
 
 val shouldPublish = project.name.startsWith("orx-")
+
+/**
+ * Demos in src/commonDemo run on the JVM and in the browser, demos in src/webDemo only in the browser. A module that
+ * has either gets demo compilations for JS and Wasm, see GenerateWebDemosTask.
+ */
+val webDemoSourceDirs = listOf("commonDemo", "webDemo").map { layout.projectDirectory.dir("src/$it/kotlin") }
+val hasWebDemos = webDemoSourceDirs.any { it.asFile.isDirectory }
+val webDemoFiles = rootProject.layout.projectDirectory.dir("build-logic/orx-convention/web-demo")
+
+/**
+ * Adds a demo compilation that is built into a web page with a dev server, like the main compilation of an application.
+ */
+fun KotlinJsIrTarget.addWebDemoCompilation() {
+    val main = compilations.getByName("main")
+    val demo = compilations.create("demo") {
+        associateWith(main)
+    }
+    binaries.executable(demo)
+    browser {
+        // the Kotlin plugin only sets up webpack and the dev server for the main compilation
+        WebpackConfigurator(this as KotlinJsIrSubTarget).run {
+            setupRun(demo)
+            setupBuild(demo)
+        }
+    }
+}
 
 plugins {
     kotlin("multiplatform")
@@ -58,7 +91,15 @@ tasks.withType<Test>().configureEach {
 }
 
 kotlin {
-    applyDefaultHierarchyTemplate()
+    if (hasWebDemos) {
+        // commonDemo, webDemo, jsDemo and wasmJsDemo for the demo compilations, like commonTest for the test ones
+        @OptIn(ExperimentalKotlinGradlePluginApi::class)
+        applyDefaultHierarchyTemplate {
+            withSourceSetTree(KotlinSourceSetTree("demo"))
+        }
+    } else {
+        applyDefaultHierarchyTemplate()
+    }
     jvm {
         compilations {
             val main = getByName("main")
@@ -101,11 +142,13 @@ kotlin {
     js(IR) {
         browser()
         nodejs()
+        if (hasWebDemos) (this as KotlinJsIrTarget).addWebDemoCompilation()
     }
 
     wasmJs() {
         browser()
         nodejs()
+        if (hasWebDemos) (this as KotlinJsIrTarget).addWebDemoCompilation()
     }
 
     sourceSets {
@@ -135,6 +178,64 @@ kotlin {
 
             runtimeOnly(openrndr.findLibrary("application-sdl").get())
             runtimeOnly(sharedLibs.findLibrary("slf4j-simple").get())
+        }
+
+        if (hasWebDemos) {
+            getByName("commonDemo").dependencies {
+                implementation(openrndr.findLibrary("application-core").get())
+            }
+            getByName("webDemo").dependencies {
+                // openrndr's module catalog has no entry for the WebGL backend
+                val version = openrndr.findLibrary("application-core").get().get().version
+                implementation("org.openrndr:openrndr-webgl:$version")
+            }
+        }
+    }
+}
+
+if (hasWebDemos) {
+    val generateWebDemos = tasks.register<GenerateWebDemosTask>("generateWebDemos") {
+        sourceDirs.from(webDemoSourceDirs)
+        pageTemplate.set(webDemoFiles.file("index.html"))
+        title.set(project.name)
+        kotlinOutputDir.set(layout.buildDirectory.dir("generated/webDemo/kotlin"))
+        resourcesOutputDir.set(layout.buildDirectory.dir("generated/webDemo/resources"))
+    }
+    kotlin.sourceSets.getByName("webDemo").resources.srcDir(generateWebDemos.flatMap { it.resourcesOutputDir })
+    // files served next to the page, like favicon.ico
+    kotlin.sourceSets.getByName("webDemo").resources.srcDir(webDemoFiles.dir("static"))
+
+    // the browser compiles the generated copies of the demos instead of the demos themselves
+    val webDemoPaths = webDemoSourceDirs.map { it.asFile.toPath() }
+    tasks.withType<Kotlin2JsCompile>().matching { it.name in setOf("compileDemoKotlinJs", "compileDemoKotlinWasmJs") }
+        .configureEach {
+            exclude { element -> webDemoPaths.any { element.file.toPath().startsWith(it) } }
+            source(generateWebDemos.flatMap { it.kotlinOutputDir })
+            // The Kotlin plugin still tracks the original demos in other task inputs, an edit to one makes the
+            // incremental compiler fail (NullPointerException in IncrementalJsCache) and start over. Turning it off
+            // takes incrementalJsKlib too, which only the kotlin.incremental.js.klib property sets, for every JS
+            // compilation of the module. If the field is gone the error message comes back, nothing breaks.
+            incremental = false
+            runCatching {
+                Kotlin2JsCompile::class.java.getDeclaredField("incrementalJsKlib").apply { isAccessible = true }
+                    .setBoolean(this, false)
+            }
+        }
+
+    // CI compiles the JVM demos when it collects screenshots, nothing runs the browser demos, so check compiles them
+    tasks.named("check") {
+        dependsOn("compileDemoKotlinJs", "compileDemoKotlinWasmJs")
+    }
+
+    // a local value: the configuration cache can't store a reference to this script
+    val webpackConfigDirectory = webDemoFiles.dir("webpack.config.d").asFile
+    tasks.withType<KotlinWebpack>().configureEach {
+        if (compilation.name == "demo") {
+            // the name the page template loads
+            mainOutputFileName.set("openrndr-program.js")
+            webpackConfigApplier {
+                configDirectory = webpackConfigDirectory
+            }
         }
     }
 }
