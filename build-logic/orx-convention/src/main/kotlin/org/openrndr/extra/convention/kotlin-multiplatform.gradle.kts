@@ -5,6 +5,7 @@ import GenerateWebDemosTask
 import org.gradle.api.tasks.testing.logging.TestExceptionFormat
 import org.gradle.nativeplatform.platform.internal.DefaultNativePlatform
 import org.jetbrains.kotlin.gradle.ExperimentalKotlinGradlePluginApi
+import org.jetbrains.kotlin.gradle.ExperimentalWasmDsl
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import org.jetbrains.kotlin.gradle.dsl.KotlinVersion
 import org.jetbrains.kotlin.gradle.plugin.KotlinSourceSetTree
@@ -139,13 +140,14 @@ kotlin {
         }
     }
 
-    js(IR) {
+    js {
         browser()
         nodejs()
         if (hasWebDemos) (this as KotlinJsIrTarget).addWebDemoCompilation()
     }
 
-    wasmJs() {
+    @OptIn(ExperimentalWasmDsl::class)
+    wasmJs {
         browser()
         nodejs()
         if (hasWebDemos) (this as KotlinJsIrTarget).addWebDemoCompilation()
