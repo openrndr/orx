@@ -211,10 +211,12 @@ if (hasWebDemos) {
         .configureEach {
             exclude { element -> webDemoPaths.any { element.file.toPath().startsWith(it) } }
             source(generateWebDemos.flatMap { it.kotlinOutputDir })
-            // The Kotlin plugin still tracks the original demos in other task inputs, an edit to one makes the
-            // incremental compiler fail (NullPointerException in IncrementalJsCache) and start over. Turning it off
-            // takes incrementalJsKlib too, which only the kotlin.incremental.js.klib property sets, for every JS
-            // compilation of the module. If the field is gone the error message comes back, nothing breaks.
+            // The Kotlin plugin still tracks the original demos in other task inputs, so after an edit to one the
+            // incremental compiler throws a NullPointerException in IncrementalJsCache. Kotlin 2.4.21 then prints
+            // "Incremental compilation failed: null" and compiles everything again; Kotlin 2.5.0 fails the build.
+            // Turning incremental compilation off takes incrementalJsKlib too, which only the
+            // kotlin.incremental.js.klib property sets, for every JS compilation of the module. runCatching hides a
+            // missing field: if a Kotlin update removes it, that error comes back after editing a demo.
             incremental = false
             runCatching {
                 Kotlin2JsCompile::class.java.getDeclaredField("incrementalJsKlib").apply { isAccessible = true }

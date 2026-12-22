@@ -84,6 +84,8 @@ abstract class GenerateWebDemosTask : DefaultTask() {
             appendLine("import ${demo.packageName}.${demo.function}")
         }
         appendLine()
+        // without the opt-in, the Wasm compile warns that js() is experimental interop
+        appendLine("@OptIn(kotlin.js.ExperimentalWasmJsInterop::class)")
         appendLine("""private fun demoName(): String = js("decodeURIComponent(window.location.hash.substring(1))")""")
         appendLine()
         appendLine("fun main() {")
