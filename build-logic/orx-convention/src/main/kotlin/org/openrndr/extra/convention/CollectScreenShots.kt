@@ -153,7 +153,8 @@ abstract class CollectScreenshotsTask @Inject constructor() : DefaultTask() {
             readmeLines.add("## Demos")
 
             val isKotlinMultiplatform = hasKotlinMultiplatformPlugin.get()
-            val demoModuleName = if (isKotlinMultiplatform) "jvmDemo" else "demo"
+            // demos in commonDemo run on the JVM too
+            val demoSourceSetNames = if (isKotlinMultiplatform) listOf("commonDemo", "jvmDemo") else listOf("demo")
 
             readmeLines.addAll(demoTableOfContents(demoImageBaseNames.map { it.dropLast(2).replace("-", "/") }))
 
@@ -164,7 +165,8 @@ abstract class CollectScreenshotsTask @Inject constructor() : DefaultTask() {
                 val url = "https://raw.githubusercontent.com/openrndr/orx/media/$projectPath/"
 
                 val imagePath = demoImageBaseName.dropLast(2).replace("-", "/")
-                val ktFilePath = "src/$demoModuleName/kotlin/$imagePath.kt"
+                val ktFilePath = demoSourceSetNames.map { "src/$it/kotlin/$imagePath.kt" }
+                    .firstOrNull { File("$projectPath/$it").isFile } ?: "src/${demoSourceSetNames.last()}/kotlin/$imagePath.kt"
                 val ktFile = File("$projectPath/$ktFilePath")
 
                 val description = if (ktFile.isFile) {

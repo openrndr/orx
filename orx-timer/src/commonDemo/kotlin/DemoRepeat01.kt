@@ -12,7 +12,7 @@ import org.openrndr.extra.timer.repeat
 fun main() = application {
     program {
         repeat(2.0) {
-            println("hello there $seconds")
+            println("hello after $seconds seconds")
         }
     }
 }

@@ -1,9 +1,13 @@
 plugins {
-    id("org.openrndr.extra.convention.kotlin-jvm")
+    id("org.openrndr.extra.convention.kotlin-multiplatform")
 }
 
-dependencies {
-    implementation(openrndr.application.core)
-    implementation(openrndr.math)
-    implementation(sharedLibs.kotlin.coroutines)
+kotlin {
+    sourceSets {
+        commonMain.dependencies {
+            implementation(openrndr.application.core)
+            // repeat and timeOut return a Job
+            api(sharedLibs.kotlin.coroutines)
+        }
+    }
 }
