@@ -106,6 +106,44 @@ class HalfEdgeToolsTest {
     }
 
     @Test
+    fun `what is made of two meshes has the colors and the layers of the faces it is made of`() {
+        val a = cube()
+        val height = a.layer("height")
+        val mark = a.layer("mark", Elements.FACES)
+        for (v in a.vertexList) { val p = a.position(v); a.color(v, ColorRGBa((p.x + 1.0) / 2.0, 0.5, 0.25, 1.0, org.openrndr.color.Linearity.LINEAR)); height[v] = p.y }
+        for (f in a.faceList) mark[f] = f + 1.0
+        val cut = a.subtract(shifted(cube(), Vector3(1.0, 1.0, 1.0)))
+        assertNull(cut.check())
+        assertEquals(8.0 - 1.0, cut.volume(), 1e-3)
+        assertTrue(cut.colors != null && "height" in cut.layers && "mark" in cut.layers)
+        val heights = cut.layers.getValue("height"); val marks = cut.layers.getValue("mark")
+        var onIt = 0
+        for (v in cut.vertexList) {
+            val p = cut.position(v)
+            if (maxOf(abs(p.x), abs(p.y), abs(p.z)) > 1.0 - 1e-6) {
+                onIt++
+                assertEquals("its color at $p, as the colors of its corners go across it", (p.x + 1.0) / 2.0, cut.color(v).r, 1e-6)
+                assertEquals(p.y, heights[v], 1e-6)
+            } else {
+                assertEquals("of the other only, which has no color, at $p", 1.0, cut.color(v).r, 1e-9)
+                assertEquals(0.0, heights[v], 1e-9)
+            }
+        }
+        assertTrue(onIt > 8)
+        assertTrue("one where the other was: (0, 0, 0)", cut.vertexList.any { cut.position(it).length < 1e-6 })
+        for (f in cut.faceList) {
+            val m = marks[f].toInt()
+            val middle = cut.faceMiddle(f)
+            if (m == 0) assertTrue("of the other, inside the first", maxOf(abs(middle.x), abs(middle.y), abs(middle.z)) < 1.0 - 1e-6)
+            else assertEquals("in the side it is marked as of", 0.0, a.faceNormal(m - 1).normalized.dot(middle - a.faceMiddle(m - 1)), 1e-6)
+        }
+        assertTrue("the three sides where the other was", cut.faceList.count { marks[it] == 0.0 } >= 3)
+        // without colors or layers in either, none in what is made
+        val plain = cube().union(shifted(cube(), Vector3(1.0, 0.0, 0.0)))
+        assertTrue(plain.colors == null && plain.layers.isEmpty())
+    }
+
+    @Test
     fun `a knife cut that touches no edge of a face is joined to the face, and one that goes round is cut out`() {
         val down = Vector3(0.0, -1.0, 0.0)
         val one = sheet(1)

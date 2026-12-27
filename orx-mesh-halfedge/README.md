@@ -22,7 +22,7 @@ as one loop over bridges.
   `dooSabin()`; `simplify()` and `remesh()` the other way.
 - Cutting: `slice()`, `split()`, `knife()`, `stamp()`, `grooves()`, `plates()`, and `trimmedUnder()` for open
   surfaces. `union()`, `subtract()` and `intersect()` go through the constructive solid geometry of orx-mesh,
-  `toSolid()` and `HalfEdgeMesh.ofSolid()`, which keep the groups and texture coordinates of the faces.
+  `toSolid()` and `HalfEdgeMesh.ofSolid()`, which keep the groups, texture coordinates, colors and layers.
 - Deforming: `smooth()`, `smoothImplicit()`, `relax()`, `offset()`, `displace()`, `twist()`, `bend()`, `taper()`,
   a `Lattice`, `shrinkwrap()` and `deformRigid()`.
 - Building: `solidified()`, `mirrored()`, `symmetrized()`, `kaleidoscope()`, `dual()`, `wireframe()`, `struts()`,

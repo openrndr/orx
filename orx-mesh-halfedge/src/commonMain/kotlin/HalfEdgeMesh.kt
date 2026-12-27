@@ -69,7 +69,7 @@ class HalfEdgeMesh {
      * [of] says so, nothing to begin with. They go along with what the operators make: a vertex made of another has
      * its numbers, one put on an edge what is between those of its ends, a face cut off another those of that one;
      * and through [copy], [compact] and what rips, welds and turns this. A mesh built anew of this, as by
-     * [solidified] or the booleans, has none
+     * [solidified], has none; the booleans keep them, see [union]
      */
     fun layer(name: String, of: Elements = Elements.VERTICES, size: Int = 1): Layer = layers.getOrPut(name) {
         require(of != Elements.EDGES) { "a layer for vertices or for faces" }

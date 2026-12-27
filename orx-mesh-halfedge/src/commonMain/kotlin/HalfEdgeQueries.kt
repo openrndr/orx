@@ -121,6 +121,25 @@ internal fun nearestOnTriangle(p: Vector3, a: Vector3, b: Vector3, c: Vector3): 
     return a + ab * (vb / sum) + ac * (vc / sum)
 }
 
+// how much the place of the face f nearest to p is of each of three of its vertices: those of the triangle of it that place is on, the weights adding up to 1
+internal fun HalfEdgeMesh.weightsOnFace(f: Int, p: Vector3): Pair<IntArray, DoubleArray> {
+    var corners = intArrayOf(origin[edge[f]], origin[edge[f]], origin[edge[f]]); var weights = doubleArrayOf(1.0, 0.0, 0.0)
+    var least = Double.MAX_VALUE
+    ears(f) { x, y, z ->
+        val a = position(origin[x]); val b = position(origin[y]); val c = position(origin[z])
+        val q = nearestOnTriangle(p, a, b, c)
+        val d = (q - p).squaredLength
+        val u = b - a; val v = c - a; val w = q - a
+        val uu = u.dot(u); val uv = u.dot(v); val vv = v.dot(v); val wu = w.dot(u); val wv = w.dot(v)
+        val det = uu * vv - uv * uv
+        if (d < least && det > 0.0) {
+            val s = (vv * wu - uv * wv) / det; val t = (uu * wv - uv * wu) / det
+            least = d; corners = intArrayOf(origin[x], origin[y], origin[z]); weights = doubleArrayOf(1.0 - s - t, s, t)
+        }
+    }
+    return corners to weights
+}
+
 /**
  * the texture coordinate a place in the plane of a face has: by the straight map from the plane to the texture that
  * fits the corners of the face best, which for a triangle is the one through its three corners

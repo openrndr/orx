@@ -234,20 +234,25 @@ private fun HalfEdgeMesh.laidOver(other: HalfEdgeMesh, keepThis: (Boolean) -> Bo
     }
     val polygons = ArrayList<IntArray>(); val groups = ArrayList<Int>(); val uv = ArrayList<List<Vector2>>()
     val textured = parts.all { it.first.texCoords != null }
+    // the colors and the layers go along: each vertex those of the vertices it is made of, each face those of its face
+    val made = ArrayList<MutableSet<Pair<HalfEdgeMesh, Int>>>(); val faceOf = ArrayList<Pair<HalfEdgeMesh, Int>>()
     for ((k, part) in parts.withIndex()) for (f in part.second) {
         val round = part.first.faceEdges(f)
-        val corners = round.map { vertex(part.first.position2(part.first.origin[it])) }
+        val corners = round.map { h -> vertex(part.first.position2(part.first.origin[h])).also { v -> while (made.size <= v) made.add(LinkedHashSet()); made[v] += part.first to part.first.origin[h] } }
         val kept = corners.indices.filter { corners[it] != corners[(it + 1) % corners.size] }
         if (kept.size < 3) continue
-        polygons += IntArray(kept.size) { corners[kept[it]] }; groups += k; uv += kept.map { part.first.texCoord(round[it]) }
+        polygons += IntArray(kept.size) { corners[kept[it]] }; groups += k; uv += kept.map { part.first.texCoord(round[it]) }; faceOf += part.first to f
     }
-    return HalfEdgeMesh.of(places.map { Vector3(it.x, it.y, 0.0) }, polygons, uv.takeIf { textured }, groups)
+    val (colors, layers) = carried(made.map { from -> from.map { (m, v) -> MadeOf(m, intArrayOf(v), doubleArrayOf(1.0)) } }, faceOf)
+    return HalfEdgeMesh.of(places.map { Vector3(it.x, it.y, 0.0) }, polygons, uv.takeIf { textured }, groups, colors = colors, layersOf = layers, vertexOf = places.indices.toList(), faceOf = faceOf.indices.toList())
 }
 
 /**
  * two flat meshes as one, this and [other]: the faces of this, cut along the edges of the other where they lie over
  * each other, and those of the other outside this, cut along its rim, joined along it. The faces of this are of
- * group 0, those of the other of group 1
+ * group 0, those of the other of group 1; each has the layers for faces of the face it is of, and each vertex the
+ * color and the layers for vertices of those it is made of, the mean of both where the two meet. So for
+ * [flatSubtract] and [flatIntersect]
  */
 fun HalfEdgeMesh.flatUnion(other: HalfEdgeMesh): HalfEdgeMesh = laidOver(other, { true }, { !it })
 
@@ -260,13 +265,15 @@ fun HalfEdgeMesh.flatIntersect(other: HalfEdgeMesh): HalfEdgeMesh = laidOver(oth
 /**
  * the dual of a flat mesh, as far as its rim: a cell for each of its vertices, round the middles of the faces about
  * it, and for a vertex on the rim from itself by way of the middles of the two edges of the rim there; the cells
- * fill what this fills. With [circumcentres] the middle of a triangle is that of the circle through its corners:
- * of a mesh of Delaunay, as [beautify] makes one, the cells are then those of Voronoi, each what is nearer its
- * vertex than any other, as far as the rim: for a triangle so blunt across from an edge of the rim that the middle
- * of its circle is outside, the middle of that edge. The cells are in the order of
+ * fill what this fills. With [circumcentres] they are those of Voronoi, each what is nearer its vertex than any
+ * other, as far as the rim: round the middles of the circles through the corners of the triangles of Delaunay of
+ * the same vertices and rim, those of a copy made so by [beautify]; for a triangle so blunt that the middle of its
+ * circle is outside the mesh, beyond an edge of the rim or across a hole, the middle of its long edge. The cells are in the order of
  * [vertexList], the face of each the place its vertex has in that
  */
 fun HalfEdgeMesh.flatDual(circumcentres: Boolean = false): HalfEdgeMesh {
+    // what is nearest each vertex is told by the triangles of Delaunay of the same vertices, whatever triangles this has
+    if (circumcentres) copy().let { if (it.beautify() > 0) return it.flatDual(true) }
     val points = ArrayList<Vector2>()
     val ofFace = HashMap<Int, Int>(); val ofEdge = HashMap<Int, Int>()
     fun middle(f: Int): Vector2 {
@@ -281,12 +288,14 @@ fun HalfEdgeMesh.flatDual(circumcentres: Boolean = false): HalfEdgeMesh {
         return round.fold(Vector2.ZERO) { sum, p -> sum + p } / round.size.toDouble()
     }
     fun edgeMiddle(h: Int) = ofEdge.getOrPut(h and 1.inv()) { points.size.also { points += (position2(origin[h]) + position2(target(h))) * 0.5 } }
-    // of a triangle that is blunt across from an edge of the rim the middle of its circle is beyond the rim: the middle of that edge then, which is where what is nearest its corners ends within the mesh
+    val within by lazy { flatIndex() }
+    // of a triangle that is blunt the middle of its circle is beyond its long edge, and where that is beyond the rim too, as across an edge of the rim or a hole, the middle of that edge then, which is where what is nearest its corners ends within the mesh
     fun blunt(f: Int): Int? {
         if (!circumcentres || sides(f) != 3) return null
         val long = faceEdges(f).maxBy { (position2(target(it)) - position2(origin[it])).squaredLength }
         val across = position2(origin[prev[long]])
-        return long.takeIf { isBoundary(it) && (position2(origin[it]) - across).dot(position2(target(it)) - across) < 0.0 }
+        if ((position2(origin[long]) - across).dot(position2(target(long)) - across) >= 0.0) return null
+        return long.takeIf { isBoundary(it) || within.placeOf(middle(f)) == null }
     }
     fun faceMiddle(f: Int) = ofFace.getOrPut(f) { blunt(f)?.let { edgeMiddle(it) } ?: points.size.also { points += middle(f) } }
     val cells = ArrayList<IntArray>()

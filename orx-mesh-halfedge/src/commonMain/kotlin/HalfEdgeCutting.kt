@@ -1,5 +1,7 @@
 package org.openrndr.extra.mesh.halfedge
 
+import org.openrndr.color.ColorRGBa
+import org.openrndr.color.Linearity
 import org.openrndr.math.Vector2
 import org.openrndr.math.Vector3
 import org.openrndr.extra.mesh.csg.CsgPlane
@@ -417,24 +419,32 @@ fun HalfEdgeMesh.trimmedUnder(other: HalfEdgeMesh, up: Vector3 = Vector3.UNIT_Y)
 }
 
 /**
+ * the face [face] of [mesh] that a polygon of [toSolid] was made of, its [CsgPolygon.shared]: of the group of that
+ * face, and of its colors and layers, which [HalfEdgeMesh.ofSolid] takes from it as long as the mesh is as it was
+ */
+class SolidFace(val mesh: HalfEdgeMesh, val face: Int) {
+    val group get() = mesh.groups[face]
+}
+
+/**
  * this as a solid of the constructive solid geometry of orx-mesh: each face a polygon of it, or where it bulges
  * inwards, has holes or is not flat its triangles, see [faceTriangles], with the texture coordinates of its corners and
- * its group as their [CsgPolygon.shared]
+ * the face they are of, a [SolidFace], as their [CsgPolygon.shared]
  */
 fun HalfEdgeMesh.toSolid(): Solid {
     val polygons = ArrayList<CsgPolygon>()
-    fun polygon(corners: List<Int>, group: Int) {
+    fun polygon(corners: List<Int>, f: Int) {
         val at = corners.map { position(origin[it]) }
         val plane = (1 until at.size - 1).firstNotNullOfOrNull { CsgPlane.through(at[0], at[it], at[it + 1]) } ?: return
-        polygons += CsgPolygon(corners.indices.map { CsgVertex(at[it], plane.normal, texCoord(corners[it])) }, plane, group)
+        polygons += CsgPolygon(corners.indices.map { CsgVertex(at[it], plane.normal, texCoord(corners[it])) }, plane, SolidFace(this, f))
     }
     for (f in faceList) {
         val round = faceEdges(f)
         val normal = faceNormal(f)
         val middle = faceMiddle(f)
         val flat = normal.squaredLength > 0.0 && round.all { kotlin.math.abs(normal.normalized.dot(position(origin[it]) - middle)) <= tolerance }
-        if (round.size == 3 || (flat && round.none { isBridge(it) } && isConvex(f))) polygon(round, groups[f])
-        else ears(f) { a, b, c -> polygon(listOf(a, b, c), groups[f]) }
+        if (round.size == 3 || (flat && round.none { isBridge(it) } && isConvex(f))) polygon(round, f)
+        else ears(f) { a, b, c -> polygon(listOf(a, b, c), f) }
     }
     return Solid(polygons)
 }
@@ -442,7 +452,11 @@ fun HalfEdgeMesh.toSolid(): Solid {
 /**
  * a solid of the constructive solid geometry of orx-mesh as a half-edge mesh, closed first within [epsilon], see
  * [org.openrndr.extra.mesh.csg.closed], so that the corners of its polygons at one place are one vertex: each polygon
- * a face, with the texture coordinates of its corners, and its [CsgPolygon.shared] its group where that is a number
+ * a face, with the texture coordinates of its corners. Of a polygon whose [CsgPolygon.shared] is a [SolidFace], as
+ * those of [toSolid] are, the face has the group and the layers for faces of that face, and each of its corners the
+ * color and the layers for vertices that face has at its place; a vertex the mean of those of its corners, of the
+ * faces of meshes with colors or with that layer only, as where two meshes meet; white and 0 where there are none.
+ * Of one whose shared is a number, the face has that as its group
  */
 fun HalfEdgeMesh.Companion.ofSolid(solid: Solid, epsilon: Double = 1e-5): HalfEdgeMesh {
     val closed = solid.closed(epsilon)
@@ -451,7 +465,45 @@ fun HalfEdgeMesh.Companion.ofSolid(solid: Solid, epsilon: Double = 1e-5): HalfEd
     val polygons = closed.polygons.map { p ->
         IntArray(p.vertices.size) { k -> index.getOrPut(p.vertices[k].position) { positions.size.also { _ -> positions += p.vertices[k].position } } }
     }
-    return of(positions, polygons, closed.polygons.map { p -> p.vertices.map { it.texCoord } }, closed.polygons.map { (it.shared as? Int) ?: 0 })
+    val from = closed.polygons.map { it.shared as? SolidFace }
+    // each corner what its face has at its place
+    val made = List(positions.size) { ArrayList<MadeOf>() }
+    for ((p, s) in from.withIndex()) if (s != null && (s.mesh.colors != null || s.mesh.layers.values.any { it.of == Elements.VERTICES })) {
+        for ((k, corner) in closed.polygons[p].vertices.withIndex()) s.mesh.weightsOnFace(s.face, corner.position).let { (at, weights) -> made[polygons[p][k]] += MadeOf(s.mesh, at, weights) }
+    }
+    val (colors, layers) = carried(made, from.map { s -> s?.let { it.mesh to it.face } })
+    return of(positions, polygons, closed.polygons.map { p -> p.vertices.map { it.texCoord } }, closed.polygons.mapIndexed { p, it -> from[p]?.group ?: (it.shared as? Int) ?: 0 },
+        colors = colors, layersOf = layers, vertexOf = positions.indices.toList(), faceOf = polygons.indices.toList())
+}
+
+// of what a vertex of a mesh made anew of others is made: the vertices [at] of [mesh], by so much each
+internal class MadeOf(val mesh: HalfEdgeMesh, val at: IntArray, val weights: DoubleArray)
+
+/*
+ * the colors and the layers of a mesh made anew of others, for HalfEdgeMesh.of with its vertexOf and faceOf as they
+ * come: each vertex the mean of what those it is made of, [vertices], have, of meshes with colors or with that layer
+ * only, white and 0 where there are none; each face the layers for faces of the face it is made of, [faces]
+ */
+internal fun carried(vertices: List<List<MadeOf>>, faces: List<Pair<HalfEdgeMesh, Int>?>): Pair<List<ColorRGBa>?, HalfEdgeMesh?> {
+    val meshes = (vertices.flatMap { m -> m.map { it.mesh } } + faces.mapNotNull { it?.first }).distinct()
+    // the layers of all of them, by their names, each as many numbers for each vertex or face in all
+    val kinds = LinkedHashMap<String, Layer>()
+    for (m in meshes) for (l in m.layers.values) kinds.getOrPut(l.name) { l }.let { require(it.of == l.of && it.size == l.size) { "the layer ${l.name} is not of as many numbers for each of the same in both" } }
+    val carried = HalfEdgeMesh()
+    for (l in kinds.values) carried.layers[l.name] = Layer(l.name, l.of, l.size).also { it.values = FloatArray((if (l.of == Elements.VERTICES) vertices.size else faces.size) * l.size) }
+    for ((f, of) in faces.withIndex()) if (of != null) for (l in of.first.layers.values) if (l.of == Elements.FACES) l.values.copyInto(carried.layers.getValue(l.name).values, f * l.size, of.second * l.size, (of.second + 1) * l.size)
+    val colored = meshes.any { it.colors != null }
+    val colors = ArrayList<ColorRGBa>()
+    for ((v, made) in vertices.withIndex()) {
+        val paint = DoubleArray(4); var painted = 0
+        for (m in made) m.mesh.colors?.let { c -> for (i in m.at.indices) for (j in 0 until 4) paint[j] += c[m.at[i] * 4 + j] * m.weights[i]; painted++ }
+        if (colored) colors += if (painted == 0) ColorRGBa.WHITE.toLinear() else ColorRGBa(paint[0] / painted, paint[1] / painted, paint[2] / painted, paint[3] / painted, Linearity.LINEAR)
+        for (l in carried.layers.values) if (l.of == Elements.VERTICES) {
+            val among = made.mapNotNull { m -> m.mesh.layers[l.name]?.let { m to it } }
+            for ((m, own) in among) for (i in m.at.indices) for (j in 0 until l.size) l.values[v * l.size + j] += (own.values[m.at[i] * l.size + j] * m.weights[i] / among.size).toFloat()
+        }
+    }
+    return colors.takeIf { colored } to carried.takeIf { kinds.isNotEmpty() }
 }
 
 // this and other combined by the constructive solid geometry of orx-mesh, made a closed half-edge mesh again
@@ -466,8 +518,9 @@ private fun HalfEdgeMesh.combined(other: HalfEdgeMesh, operation: (Solid, Solid)
 /**
  * this and [other] as one: the surface of all that is in either, both closed surfaces, by the constructive solid
  * geometry of orx-mesh, see [Solid.union], its result closed within ten times the [HalfEdgeMesh.tolerance], see
- * [ofSolid]. A new mesh, its faces with the groups and the texture coordinates of the faces they are made of; colors
- * and layers it has none
+ * [ofSolid]. A new mesh, its faces with the groups, the texture coordinates and the layers for faces of the faces they
+ * are made of, and its vertices with the colors and the layers for vertices those faces have at their places, the
+ * mean of those of both where the two meet
  */
 fun HalfEdgeMesh.union(other: HalfEdgeMesh): HalfEdgeMesh = combined(other) { a, b -> a.union(b) }
 

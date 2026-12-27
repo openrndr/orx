@@ -1,6 +1,8 @@
 package org.openrndr.extra.mesh.halfedge
 
 import kotlin.test.Test
+import org.openrndr.color.ColorRGBa
+import org.openrndr.color.Linearity
 import org.openrndr.math.Vector2
 import org.openrndr.math.Vector3
 import org.openrndr.shape.Circle
@@ -141,6 +143,15 @@ class HalfEdgeFlatTest {
         assertNull(less.check()); assertEquals(3.0, area(less), 1e-9); assertEquals(1, rims(less))
         val both = a.flatIntersect(b)
         assertNull(both.check()); assertEquals(1.0, area(both), 1e-9)
+        // the colors and the layers go along
+        val painted = sheet(2).also { m -> m.layer("x"); m.layer("mark", Elements.FACES); for (v in m.vertexList) { m.color(v, ColorRGBa(m.position2(v).x / 2.0, 0.0, 0.0, 1.0, Linearity.LINEAR)); m.layers.getValue("x")[v] = m.position2(v).x }; for (f in m.faceList) m.layers.getValue("mark")[f] = 1.0 }
+        for (made in listOf(painted.flatUnion(b), painted.flatSubtract(b), painted.flatIntersect(b))) {
+            assertTrue(made.colors != null)
+            for (v in made.vertexList) if (made.position2(v).x <= 2.0 && made.position2(v).y <= 2.0) {
+                assertEquals(made.position2(v).x / 2.0, made.color(v).r, 1e-9); assertEquals(made.position2(v).x, made.layers.getValue("x")[v], 1e-9)
+            }
+            for (f in made.faceList) assertEquals("of this or of the other", if (made.group(f) == 0) 1.0 else 0.0, made.layers.getValue("mark")[f], 0.0)
+        }
         // edges that cross anywhere: squares over triangles, off the grid and turned
         val squares = sheet(5)
         val turned = HalfEdgeMesh.ofShape(Circle(3.1, 2.7, 2.05).shape, tolerance = 0.02, size = 0.6)
@@ -173,6 +184,16 @@ class HalfEdgeFlatTest {
             assertEquals(2, rims(dual))
             if (!centres) { assertEquals("by the middles of the faces the cells fill it", 1100.0, area(dual), 1e-6); assertTrue(dual.flippedFaces().isEmpty()) }
         }
+        // of triangles that are not of Delaunay, long and thin between points close together along the rim, as remesh leaves them: the cells within it all the same, filling it
+        val ring = Shape(listOf(Circle(0.0, 0.0, 130.0).contour, Circle(25.0, -15.0, 50.0).contour.reversed))
+        val thin = HalfEdgeMesh.ofShape(ring, tolerance = 0.2).also { it.remesh(22.0) }
+        val voronoi = thin.flatDual(true)
+        assertNull(voronoi.check())
+        assertEquals(thin.vertexList.size, voronoi.faceList.size)
+        val inRing = thin.flatIndex()
+        assertTrue("its corners within it", voronoi.vertexList.all { inRing.placeOf(voronoi.position2(it)) != null })
+        assertEquals("as much as it", area(thin), area(voronoi), 1e-6 * area(thin))
+        assertTrue(voronoi.flippedFaces().isEmpty())
         // of points of Delaunay, away from the rim: each cell what is nearest its point
         val random = kotlin.random.Random(2)
         val points = (0 until 200).map { Vector2(random.nextDouble(), random.nextDouble()) }
