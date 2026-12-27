@@ -13,13 +13,13 @@ import java.io.File
 import kotlin.random.Random
 
 /**
- * Compares uniform points with blue noise points on the surface of a mesh: on the left 2000 uniformly
- * distributed points, which clump and leave gaps, on the right 2000 points spread as blue noise by weighted
+ * Compares uniform points with blue noise points on the surface of a mesh: at the top 2000 uniformly
+ * distributed points, which clump and leave gaps, at the bottom 2000 points spread as blue noise by weighted
  * sample elimination, none much nearer to another than the rest.
  */
 fun main() = application {
     configure {
-        width = 1280
+        width = 720
         height = 720
         multisample = WindowMultisample.SampleCount(4)
     }
@@ -30,15 +30,15 @@ fun main() = application {
 
         val sphere = sphereMesh(radius = 0.025)
         extend(Orbital()) {
-            eye = Vector3(0.0, 0.0, 3.2)
+            eye = Vector3(0.0, 0.0, 3.0)
         }
         extend {
             drawer.shadeStyle = shadeStyle {
                 fragmentTransform = "x_fill = vec4(v_viewNormal*0.5+0.5, 1.0);"
             }
-            for ((x, points) in listOf(-1.45 to uniform, 1.45 to blueNoise)) {
+            for ((y, points) in listOf(1.05 to uniform, -1.05 to blueNoise)) {
                 for (point in points) drawer.isolated {
-                    drawer.translate(point + Vector3(x, 0.0, 0.0))
+                    drawer.translate(point + Vector3(0.0, y, 0.0))
                     drawer.vertexBuffer(sphere, DrawPrimitive.TRIANGLES)
                 }
             }
