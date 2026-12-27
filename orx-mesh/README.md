@@ -122,7 +122,8 @@ Others:
   a polygon has a `group` and named `polygonAttributes`. Triangulation, `join()`, `weld()`, `transform()` and
   `toPolygons()` keep them, and `toVertexBuffer()` writes those of one to four numbers as attributes of their names.
 - `FlatMeshData`: triangles as flat float arrays with one shared index per vertex, the layout of
-  GPU buffers, solvers and glTF, converted both ways with `toFlatMeshData()` and `toMeshData()`.
+  GPU buffers, solvers and glTF, converted both ways with `toFlatMeshData()` and `toMeshData()`, named attributes,
+  polygon attributes and groups included; `toIndexedVertexBuffer()` writes the named attributes as `toVertexBuffer()` does.
 - `transform()`, `join()`, `weld()`, `triangulate()`, `withPlanarTextureCoords()`, `mapTextureCoords()` and
   `scaleTextureCoords()`.
 - `csg`: constructive solid geometry after csg.js: `solidOf(mesh)`, then `+`, `-` and

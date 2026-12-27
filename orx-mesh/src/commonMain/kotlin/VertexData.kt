@@ -172,6 +172,8 @@ fun MutableVertexData.add(point: Point) {
  * @param normalsIndex The index for retrieving vertex normals. Defaults to the value of `index`.
  * @param tangentsIndex The index for retrieving vertex tangents. Defaults to the value of `index`.
  * @param bitangentsIndex The index for retrieving vertex bitangents. Defaults to the value of `index`.
+ * @param attributeIndices The indices for retrieving named attributes, [IVertexData.attributes], by their names. Those
+ * not given default to the value of `index`.
  * @return A [Point] object containing the vertex attributes at the specified indices.
  */
 operator fun IVertexData.get(
@@ -180,7 +182,8 @@ operator fun IVertexData.get(
     colorsIndex: Int = index,
     normalsIndex: Int = index,
     tangentsIndex: Int = index,
-    bitangentsIndex: Int = index
+    bitangentsIndex: Int = index,
+    attributeIndices: Map<String, Int> = emptyMap()
 ): Point {
     return Point(
         positions[index],
@@ -188,6 +191,7 @@ operator fun IVertexData.get(
         colors.getOrNull(colorsIndex),
         normals.getOrNull(normalsIndex),
         tangents.getOrNull(tangentsIndex),
-        bitangents.getOrNull(bitangentsIndex)
+        bitangents.getOrNull(bitangentsIndex),
+        attributes.mapNotNull { (name, values) -> values.getOrNull(attributeIndices[name] ?: index)?.let { name to it } }.toMap()
     )
 }

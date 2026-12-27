@@ -149,7 +149,7 @@ fun IMeshData.toVertexBuffer(elementOffset: Int = 0, vertexBuffer: VertexBuffer?
     return vertexBuffer
 }
 
-private fun floatType(size: Int) = when (size) {
+internal fun floatType(size: Int) = when (size) {
     1 -> VertexElementType.FLOAT32
     2 -> VertexElementType.VECTOR2_FLOAT32
     3 -> VertexElementType.VECTOR3_FLOAT32
