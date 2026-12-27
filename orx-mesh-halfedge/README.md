@@ -32,3 +32,9 @@ as one loop over bridges.
   `relaxTexCoords()`.
 - A `SurfaceIndex` of boxes for many questions at once: `index()`, `contains()`, `selfIntersections()`; and the
   text of obj files with `toObj()` and `HalfEdgeMesh.ofObj()`.
+- Flat meshes, in the plane of x and y: made of a `Shape` with its holes by `HalfEdgeMesh.ofShape()`, through the
+  constrained Delaunay triangulation of orx-triangulation and to a size by `remesh()`, or of points by `ofPoints()`;
+  given back as contours with `faceContours()`, `rimShape()` and `edgeSegments()`; a `FlatIndex` for what is where,
+  `cut()` along lines, `clip()` to shapes, `overlay()`, `flatUnion()`, `flatSubtract()` and `flatIntersect()`,
+  Voronoi cells by `flatDual()`, `warpByCage()` by mean value coordinates, `flatWireframe()`, `flatStruts()` and
+  `flatJoints()`, and `toFlatTriangles()` for the drawer.
