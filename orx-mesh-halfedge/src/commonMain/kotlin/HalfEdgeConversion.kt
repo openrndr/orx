@@ -24,8 +24,12 @@ internal fun degrees(radians: Double) = radians * 180.0 / kotlin.math.PI
  * a position for every normal and texture coordinate at a place, which would leave its faces apart. Corners that
  * are one after it are one corner, and polygons with fewer than three corners left out. Polygons are turned to go
  * round one way where they do not, see [orientedPolygons]; a polygon turned turns its holes too. Where its polygons
- * have colors, each vertex has the first that one of them has for it. Its normals are not kept: a half-edge mesh
- * has none, [toMeshData] makes them of its shape
+ * have colors, each vertex has the first that one of them has for it, and so with each named attribute of its vertex
+ * data, [org.openrndr.extra.mesh.IVertexData.attributes], that all of them have and that is of as many numbers
+ * everywhere: a layer for vertices of that name. Each face has the group of its polygon, and a layer for faces for
+ * each of the named values of polygons, [org.openrndr.extra.mesh.IIndexedPolygon.polygonAttributes], that all of
+ * them have, of as many numbers. Its normals are not kept: a half-edge mesh has none, [toMeshData] makes them of its
+ * shape
  */
 fun IMeshData.toHalfEdgeMesh(weld: Boolean = true, distance: Double = 0.0): HalfEdgeMesh {
     val source = vertexData.positions
@@ -41,14 +45,26 @@ fun IMeshData.toHalfEdgeMesh(weld: Boolean = true, distance: Double = 0.0): Half
         (listOf(p) + p.holes).all { it.colors.size == it.positions.size }
     }
 
+    // the named attributes that every corner has and the named values that every polygon has, by how many numbers each is of
+    fun sizeOf(values: List<List<Double>>) = values.map { it.size }.distinct().singleOrNull()?.takeIf { it > 0 }
+    val vertexLayers = vertexData.attributes.mapNotNull { (name, values) ->
+        sizeOf(values)?.takeIf { polygons.all { p -> (listOf(p) + p.holes).all { it.attributes[name]?.size == it.positions.size } } }?.let { name to it }
+    }.toMap()
+    val faceLayers = (polygons.firstOrNull()?.polygonAttributes?.keys ?: emptySet()).mapNotNull { name ->
+        polygons.map { it.polygonAttributes[name] ?: emptyList() }.let(::sizeOf)?.let { name to it }
+    }.toMap()
+    val layered = vertexLayers.mapValues { arrayOfNulls<List<Double>>(count) }
+
     // each loop by its vertices, without corners that welding made one with the one before
     class Loop(val vertices: IntArray, val texCoords: List<Vector2>)
     val colors = if (painted) arrayOfNulls<ColorRGBa>(count) else null
     val faces = ArrayList<List<Loop>>()
+    val kept = ArrayList<org.openrndr.extra.mesh.IIndexedPolygon>()
     fun loopOf(loop: org.openrndr.extra.mesh.IIndexedPolygon): Loop? {
         val v = loop.positions.map { group[it] }
         val kept = v.indices.filter { v[it] != v[(it + v.size - 1) % v.size] }
         if (colors != null) for (k in v.indices) if (colors[v[k]] == null) colors[v[k]] = vertexData.colors[loop.colors[k]]
+        for ((name, values) in layered) for (k in v.indices) if (values[v[k]] == null) values[v[k]] = vertexData.attributes.getValue(name)[loop.attributes.getValue(name)[k]]
         return if (kept.map { v[it] }.distinct().size < 3) null
         else Loop(IntArray(kept.size) { v[kept[it]] }, if (textured) kept.map { vertexData.textureCoords[loop.textureCoords[it]] } else emptyList())
     }
@@ -56,6 +72,15 @@ fun IMeshData.toHalfEdgeMesh(weld: Boolean = true, distance: Double = 0.0): Half
         // a polygon whose outline is gone is gone with its holes
         val outline = loopOf(p) ?: continue
         faces += listOf(outline) + p.holes.mapNotNull { loopOf(it) }
+        kept += p
+    }
+    // the layers as those of a mesh of as many vertices and faces, for ofLoops
+    val carried = HalfEdgeMesh()
+    for ((name, size) in vertexLayers) carried.layers[name] = Layer(name, Elements.VERTICES, size).also { l ->
+        l.values = FloatArray(count * size).also { a -> for ((v, value) in layered.getValue(name).withIndex()) value?.forEachIndexed { k, x -> a[v * size + k] = x.toFloat() } }
+    }
+    for ((name, size) in faceLayers) carried.layers[name] = Layer(name, Elements.FACES, size).also { l ->
+        l.values = FloatArray(kept.size * size).also { a -> for ((f, p) in kept.withIndex()) p.polygonAttributes.getValue(name).forEachIndexed { k, x -> a[f * size + k] = x.toFloat() } }
     }
 
     // turned to go round one way by their outlines, the holes with them
@@ -69,7 +94,9 @@ fun IMeshData.toHalfEdgeMesh(weld: Boolean = true, distance: Double = 0.0): Half
         positions,
         turned.map { loops -> loops.map { it.vertices } },
         if (textured) turned.map { loops -> loops.map { it.texCoords } } else null,
-        colors = colors?.map { it ?: ColorRGBa.WHITE }
+        kept.map { it.group },
+        colors = colors?.map { it ?: ColorRGBa.WHITE },
+        layersOf = carried.takeIf { it.layers.isNotEmpty() }, vertexOf = List(count) { it }, faceOf = kept.indices.toList()
     )
 }
 
@@ -104,7 +131,9 @@ fun HalfEdgeMesh.faceLoops(f: Int): List<List<Int>> {
 
 /**
  * this as a mesh of orx-mesh: each face a polygon, quads staying quads, a face with holes a polygon with holes, see
- * [faceLoops], with the texture coordinates of its corners and the colors of its vertices where this has them. With
+ * [faceLoops], with the texture coordinates of its corners and the colors of its vertices where this has them, each
+ * polygon with the group of its face and its layers for faces as named values, [IndexedPolygon.polygonAttributes], and
+ * its layers for vertices as named attributes of the vertex data, indexed as the positions are. With
  * [normals], the normals of the faces about each vertex, the larger counting for more, or with a [crease] in degrees
  * at each corner only of the faces that turn from its face by less, so that sharp edges stay sharp. Its vertices are
  * numbered anew, those that were taken away left out
@@ -137,19 +166,23 @@ fun HalfEdgeMesh.toMeshData(normals: Boolean = true, crease: Double? = null): Me
             texCoord(h).let { t -> coordIndex.getOrPut(t) { coords.size.also { _ -> coords += t } } }
         }
         val n = if (normals) loop.map { normal(it) } else emptyList()
-        return IndexedPolygon(at, uv, if (colors != null) at else emptyList(), n, emptyList(), emptyList(), holes)
+        return IndexedPolygon(at, uv, if (colors != null) at else emptyList(), n, emptyList(), emptyList(), holes,
+            attributes = layers.values.filter { it.of == Elements.VERTICES }.associate { it.name to at })
     }
 
+    val faceLayers = layers.values.filter { it.of == Elements.FACES }
     val polygons = faceList.map { f ->
         val loops = faceLoops(f)
         polygon(loops[0], loops.drop(1).map { polygon(it, emptyList()) })
+            .copy(group = groups[f], polygonAttributes = faceLayers.associate { l -> l.name to List(l.size) { l[f, it] } })
     }
     return MeshData(
         VertexData(
             kept.map { position(it) },
             coords,
             if (colors != null) kept.map { color(it) } else emptyList(),
-            if (least == null) smooth else normalList
+            if (least == null) smooth else normalList,
+            attributes = layers.values.filter { it.of == Elements.VERTICES }.associate { l -> l.name to kept.map { v -> List(l.size) { l[v, it] } } }
         ),
         polygons
     )

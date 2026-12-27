@@ -48,6 +48,24 @@ interface IIndexedPolygon {
      */
     val holes: List<IIndexedPolygon> get() = emptyList()
 
+    /**
+     * Indices of named attributes of the caller's, by their names, each into those of the vertex data,
+     * [IVertexData.attributes], as the indices of the other attributes are; optional
+     */
+    val attributes: Map<String, List<Int>> get() = emptyMap()
+
+    /**
+     * The group the polygon is of, as the faces of a modelled mesh are; 0 where none is given. The holes of a polygon
+     * have no group of their own
+     */
+    val group: Int get() = 0
+
+    /**
+     * Named values of the caller's for the polygon as a whole, by their names, each of as many numbers as it has;
+     * those of its holes are ignored
+     */
+    val polygonAttributes: Map<String, List<Double>> get() = emptyMap()
+
     fun base(vertexData: IVertexData): Matrix44 {
         val u = (vertexData.positions[positions[1]] - vertexData.positions[positions[0]])
         val v = (vertexData.positions[positions[positions.size - 1]] - vertexData.positions[positions[0]])
@@ -184,6 +202,9 @@ interface IIndexedPolygon {
  * @property tangents List of indices referencing vertex tangents.
  * @property bitangents List of indices referencing vertex bitangents.
  * @property holes the holes of the polygon, see [IIndexedPolygon.holes]
+ * @property group the group of the polygon, see [IIndexedPolygon.group]
+ * @property attributes indices of named vertex attributes, see [IIndexedPolygon.attributes]
+ * @property polygonAttributes named values of the polygon, see [IIndexedPolygon.polygonAttributes]
  */
 data class IndexedPolygon(
     override val positions: List<Int>,
@@ -192,7 +213,10 @@ data class IndexedPolygon(
     override val normals: List<Int>,
     override val tangents: List<Int>,
     override val bitangents: List<Int>,
-    override val holes: List<IndexedPolygon> = emptyList()
+    override val holes: List<IndexedPolygon> = emptyList(),
+    override val group: Int = 0,
+    override val attributes: Map<String, List<Int>> = emptyMap(),
+    override val polygonAttributes: Map<String, List<Double>> = emptyMap()
 ) : IIndexedPolygon {
 
     private fun tessellate(vertexData: IVertexData): List<IndexedPolygon> {
@@ -207,6 +231,7 @@ data class IndexedPolygon(
         val normals = corners { it.normals }
         val tangents = corners { it.tangents }
         val bitangents = corners { it.bitangents }
+        val attributes = attributes.mapValues { (name, _) -> corners { it.attributes[name] ?: emptyList() } }.filterValues { it.isNotEmpty() }
 
         val contours = loops.map { loop -> loop.positions.map { vertexData.positions[it] } }
         // a polygon that crosses itself gets vertices where it crosses, which the vertex data does not have: the
@@ -237,7 +262,10 @@ data class IndexedPolygon(
                 if (colors.isNotEmpty()) colors.slice(it) else listOf(),
                 if (normals.isNotEmpty()) normals.slice(it) else listOf(),
                 if (tangents.isNotEmpty()) tangents.slice(it) else listOf(),
-                if (bitangents.isNotEmpty()) bitangents.slice(it) else listOf()
+                if (bitangents.isNotEmpty()) bitangents.slice(it) else listOf(),
+                group = group,
+                attributes = attributes.mapValues { (_, a) -> a.slice(it) },
+                polygonAttributes = polygonAttributes
             )
         }
     }
@@ -261,7 +289,8 @@ data class IndexedPolygon(
                 val p = positions.slice(corners)
                 // attributes indexed as the positions are share the list of the positions
                 fun List<Int>.corners() = if (this === positions) p else if (isEmpty()) this else slice(corners)
-                IndexedPolygon(p, textureCoords.corners(), colors.corners(), normals.corners(), tangents.corners(), bitangents.corners())
+                IndexedPolygon(p, textureCoords.corners(), colors.corners(), normals.corners(), tangents.corners(), bitangents.corners(),
+                    group = group, attributes = attributes.mapValues { it.value.corners() }, polygonAttributes = polygonAttributes)
             }
 
             isPlanar(vertexData) && isConvex(vertexData) -> {
@@ -294,6 +323,9 @@ data class IndexedPolygon(
                             bitangents.getOrNull(it + 1),
                             bitangents.getOrNull(it + 2)
                         ),
+                        group = group,
+                        attributes = attributes.mapValues { (_, a) -> listOfNotNull(a.getOrNull(0), a.getOrNull(it + 1), a.getOrNull(it + 2)) },
+                        polygonAttributes = polygonAttributes
                     )
                 }
             }
@@ -309,7 +341,10 @@ data class IndexedPolygon(
             vertexData.colors.slice(colors),
             vertexData.normals.slice(normals),
             vertexData.tangents.slice(tangents),
-            vertexData.bitangents.slice(bitangents)
+            vertexData.bitangents.slice(bitangents),
+            attributes = vertexData.sliceAttributes(attributes),
+            group = group,
+            polygonAttributes = polygonAttributes
         )
     }
 
@@ -324,6 +359,7 @@ data class IndexedPolygon(
      * @param normals The amount to shift the normal indices. Defaults to 0.
      * @param tangents The amount to shift the tangent indices. Defaults to 0.
      * @param bitangents The amount to shift the bitangent indices. Defaults to 0.
+     * @param attributes The amounts to shift the indices of named attributes by, by their names. Defaults to none.
      * @return A new IndexedPolygon with indices shifted by the provided values.
      */
     fun shiftIndices(
@@ -332,7 +368,8 @@ data class IndexedPolygon(
         colors: Int = 0,
         normals: Int = 0,
         tangents: Int = 0,
-        bitangents: Int = 0
+        bitangents: Int = 0,
+        attributes: Map<String, Int> = emptyMap()
     ): IndexedPolygon {
         return IndexedPolygon(
             positions = this.positions.map { it + positions },
@@ -341,7 +378,10 @@ data class IndexedPolygon(
             normals = this.normals.map { it + normals },
             tangents = this.tangents.map { it + tangents },
             bitangents = this.bitangents.map { it + bitangents },
-            holes = holes.map { it.shiftIndices(positions, textureCoords, colors, normals, tangents, bitangents) }
+            holes = holes.map { it.shiftIndices(positions, textureCoords, colors, normals, tangents, bitangents, attributes) },
+            group = group,
+            attributes = this.attributes.mapValues { (name, indices) -> (attributes[name] ?: 0).let { by -> indices.map { it + by } } },
+            polygonAttributes = polygonAttributes
         )
     }
 }
@@ -361,6 +401,9 @@ data class IndexedPolygon(
  * @property colors Mutable list of color indices specifying the vertex colors.
  * @property tangents Mutable list of tangent indices, optional.
  * @property bitangents Mutable list of bitangent indices, optional.
+ * @property group the group of the polygon, see [IIndexedPolygon.group]
+ * @property attributes indices of named vertex attributes, see [IIndexedPolygon.attributes]
+ * @property polygonAttributes named values of the polygon, see [IIndexedPolygon.polygonAttributes]
  */
 data class MutableIndexedPolygon(
     override val positions: MutableList<Int>,
@@ -368,7 +411,10 @@ data class MutableIndexedPolygon(
     override val normals: MutableList<Int>,
     override val colors: MutableList<Int>,
     override val tangents: MutableList<Int>,
-    override val bitangents: MutableList<Int>
+    override val bitangents: MutableList<Int>,
+    override var group: Int = 0,
+    override val attributes: MutableMap<String, MutableList<Int>> = mutableMapOf(),
+    override val polygonAttributes: MutableMap<String, List<Double>> = mutableMapOf()
 ) : IIndexedPolygon {
 
     override fun toPolygon(vertexData: IVertexData): MutablePolygon {
@@ -376,10 +422,17 @@ data class MutableIndexedPolygon(
             vertexData.positions.slice(positions).toMutableList(),
             vertexData.textureCoords.slice(textureCoords).toMutableList(),
             vertexData.colors.slice(colors).toMutableList(),
-            vertexData.normals.slice(normals).toMutableList()
+            vertexData.normals.slice(normals).toMutableList(),
+            attributes = vertexData.sliceAttributes(attributes).mapValues { it.value.toMutableList() }.toMutableMap(),
+            group = group,
+            polygonAttributes = polygonAttributes.toMutableMap()
         )
     }
 }
+
+// the values of the named attributes at the indices, of those the vertex data has
+internal fun IVertexData.sliceAttributes(indices: Map<String, List<Int>>): Map<String, List<List<Double>>> =
+    indices.mapNotNull { (name, at) -> attributes[name]?.let { name to it.slice(at) } }.toMap()
 
 /**
  * Whether the quad turns the same way at each of its corners about the normal of its diagonals, which is true of a

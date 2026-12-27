@@ -29,7 +29,8 @@ fun IMeshData.transform(transform: Matrix44): MeshData {
         colors = vertexData.colors,
         normals = vertexData.normals.map { direction(normalTransform, it) },
         tangents = vertexData.tangents.map { direction(transform, it) },
-        bitangents = vertexData.bitangents.map { direction(transform, it) }
+        bitangents = vertexData.bitangents.map { direction(transform, it) },
+        attributes = vertexData.attributes
     )
     val polygons = polygons.map { it as? IndexedPolygon ?: it.toIndexedPolygon() }
     return MeshData(vertexData, if (transform.determinant < 0.0) polygons.map { it.reversed() } else polygons)
@@ -55,14 +56,14 @@ fun List<IMeshData>.join(): MeshData =
 fun IMeshData.withPlanarTextureCoords(u: Vector3, v: Vector3, origin: Vector3 = Vector3.ZERO): MeshData {
     val textureCoords = vertexData.positions.map { (it - origin).let { d -> Vector2(d.dot(u), d.dot(v)) } }
     val vertexData = vertexData.toVertexData().let {
-        VertexData(it.positions, textureCoords, it.colors, it.normals, it.tangents, it.bitangents)
+        VertexData(it.positions, textureCoords, it.colors, it.normals, it.tangents, it.bitangents, it.attributes)
     }
     fun IndexedPolygon.planar(): IndexedPolygon = copy(textureCoords = positions, holes = holes.map { it.planar() })
     return MeshData(vertexData, polygons.map { it.toIndexedPolygon().planar() })
 }
 
 internal fun IIndexedPolygon.toIndexedPolygon(): IndexedPolygon = this as? IndexedPolygon
-    ?: IndexedPolygon(positions, textureCoords, colors, normals, tangents, bitangents, holes.map { it.toIndexedPolygon() })
+    ?: IndexedPolygon(positions, textureCoords, colors, normals, tangents, bitangents, holes.map { it.toIndexedPolygon() }, group, attributes, polygonAttributes)
 
 /** the polygon with its vertices in the opposite order, which reverses its winding */
 internal fun IndexedPolygon.reversed(): IndexedPolygon = IndexedPolygon(
@@ -72,7 +73,10 @@ internal fun IndexedPolygon.reversed(): IndexedPolygon = IndexedPolygon(
     normals.reversed(),
     tangents.reversed(),
     bitangents.reversed(),
-    holes.map { it.reversed() }
+    holes.map { it.reversed() },
+    group,
+    attributes.mapValues { it.value.reversed() },
+    polygonAttributes
 )
 
 /**
@@ -83,7 +87,7 @@ internal fun IndexedPolygon.reversed(): IndexedPolygon = IndexedPolygon(
 fun IMeshData.mapTextureCoords(transform: (Vector2) -> Vector2): MeshData {
     val d = vertexData
     return MeshData(
-        VertexData(d.positions, d.textureCoords.map(transform), d.colors, d.normals, d.tangents, d.bitangents),
+        VertexData(d.positions, d.textureCoords.map(transform), d.colors, d.normals, d.tangents, d.bitangents, d.attributes),
         polygons.map { it as? IndexedPolygon ?: it.toIndexedPolygon() }
     )
 }

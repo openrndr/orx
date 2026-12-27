@@ -40,11 +40,11 @@ fun IMeshData.creasedNormals(crease: Double = 40.0): MeshData {
             normals += if (n.length > 1e-20) n.normalized else own
             normals.size - 1
         }
-        IndexedPolygon(t.positions, t.textureCoords, t.colors, corners, emptyList(), emptyList())
+        IndexedPolygon(t.positions, t.textureCoords, t.colors, corners, emptyList(), emptyList(), group = t.group, attributes = t.attributes, polygonAttributes = t.polygonAttributes)
     }
     val vertexData = mesh.vertexData
     return MeshData(
-        VertexData(vertexData.positions, vertexData.textureCoords, vertexData.colors, normals),
+        VertexData(vertexData.positions, vertexData.textureCoords, vertexData.colors, normals, attributes = vertexData.attributes),
         result
     )
 }

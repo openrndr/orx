@@ -79,7 +79,7 @@ fun IMeshData.estimateTangents(): MeshData {
         tan2[a] = n.cross((t)).normalized * w
     }
 
-    return MeshData(VertexData(vertexData.positions, vertexData.textureCoords, vertexData.colors, normals, tan1, tan2),
+    return MeshData(VertexData(vertexData.positions, vertexData.textureCoords, vertexData.colors, normals, tan1, tan2, vertexData.attributes),
         polygons = polygons.map {
             IndexedPolygon(
                 it.positions,
@@ -87,7 +87,10 @@ fun IMeshData.estimateTangents(): MeshData {
                 it.colors,
                 normals = it.positions,
                 tangents = it.positions,
-                bitangents = it.positions
+                bitangents = it.positions,
+                group = it.group,
+                attributes = it.attributes,
+                polygonAttributes = it.polygonAttributes
             )
         }
     )

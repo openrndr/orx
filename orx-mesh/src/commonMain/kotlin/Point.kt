@@ -15,6 +15,7 @@ import org.openrndr.math.Vector3
  * @property normal The optional normal vector of the point represented as a [Vector3].
  * @property tangent The optional tangent vector of the point represented as a [Vector3].
  * @property bitangent The optional bitangent vector of the point represented as a [Vector3].
+ * @property attributes The values of named attributes at the point, see [IVertexData.attributes].
  */
 data class Point(
     val position: Vector3,
@@ -22,7 +23,8 @@ data class Point(
     val color: ColorRGBa? = null,
     val normal: Vector3? = null,
     val tangent: Vector3? = null,
-    val bitangent: Vector3? = null
+    val bitangent: Vector3? = null,
+    val attributes: Map<String, List<Double>> = emptyMap()
 ) {
 
     /**

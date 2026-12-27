@@ -28,6 +28,15 @@ interface IPolygon {
     val tangents: List<Vector3>
     val bitangents: List<Vector3>
 
+    /** The values of named attributes at the vertices, see [IVertexData.attributes] */
+    val attributes: Map<String, List<List<Double>>> get() = emptyMap()
+
+    /** The group of the polygon, see [IIndexedPolygon.group] */
+    val group: Int get() = 0
+
+    /** Named values of the polygon as a whole, see [IIndexedPolygon.polygonAttributes] */
+    val polygonAttributes: Map<String, List<Double>> get() = emptyMap()
+
     /**
      * Transforms the polygon using a given 4x4 transformation matrix.
      *
@@ -49,6 +58,9 @@ interface IPolygon {
  * @param normals The list of normal vectors for the polygon vertices.
  * @param tangents The list of tangent vectors for the polygon vertices.
  * @param bitangents The list of bitangent vectors for the polygon vertices.
+ * @param attributes The values of named attributes at the vertices.
+ * @param group The group of the polygon.
+ * @param polygonAttributes Named values of the polygon as a whole.
  */
 class Polygon(
     override val positions: List<Vector3> = emptyList(),
@@ -57,9 +69,12 @@ class Polygon(
     override val normals: List<Vector3> = emptyList(),
     override val tangents: List<Vector3> = emptyList(),
     override val bitangents: List<Vector3> = emptyList(),
+    override val attributes: Map<String, List<List<Double>>> = emptyMap(),
+    override val group: Int = 0,
+    override val polygonAttributes: Map<String, List<Double>> = emptyMap()
 ) : IPolygon {
     override fun transform(t: Matrix44): Polygon {
-        return Polygon(positions.map { (t * it.xyz1).div }, textureCoords, colors, normals, tangents, bitangents)
+        return Polygon(positions.map { (t * it.xyz1).div }, textureCoords, colors, normals, tangents, bitangents, attributes, group, polygonAttributes)
     }
 
     /**
@@ -75,7 +90,10 @@ class Polygon(
             colors.toMutableList(),
             normals.toMutableList(),
             tangents.toMutableList(),
-            bitangents.toMutableList()
+            bitangents.toMutableList(),
+            attributes.mapValues { it.value.toMutableList() }.toMutableMap(),
+            group,
+            polygonAttributes.toMutableMap()
         )
     }
 }
@@ -94,6 +112,9 @@ class Polygon(
  * @property normals The mutable list of normal vectors for the polygon vertices, represented as [Vector3].
  * @property tangents The mutable list of tangent vectors for the polygon vertices, represented as [Vector3].
  * @property bitangents The mutable list of bitangent vectors for the polygon vertices, represented as [Vector3].
+ * @property attributes The mutable values of named attributes at the vertices.
+ * @property group The group of the polygon.
+ * @property polygonAttributes The mutable named values of the polygon as a whole.
  */
 class MutablePolygon(
     override val positions: MutableList<Vector3> = mutableListOf(),
@@ -101,8 +122,10 @@ class MutablePolygon(
     override val colors: MutableList<ColorRGBa> = mutableListOf(),
     override val normals: MutableList<Vector3> = mutableListOf(),
     override val tangents: MutableList<Vector3> = mutableListOf(),
-    override val bitangents: MutableList<Vector3> = mutableListOf()
-
+    override val bitangents: MutableList<Vector3> = mutableListOf(),
+    override val attributes: MutableMap<String, MutableList<List<Double>>> = mutableMapOf(),
+    override var group: Int = 0,
+    override val polygonAttributes: MutableMap<String, List<Double>> = mutableMapOf()
 ) : IPolygon {
     override fun transform(t: Matrix44): MutablePolygon {
         return MutablePolygon(
@@ -111,7 +134,10 @@ class MutablePolygon(
             ArrayList(colors),
             ArrayList(normals),
             ArrayList(tangents),
-            ArrayList(bitangents)
+            ArrayList(bitangents),
+            attributes.mapValues { ArrayList(it.value) }.toMutableMap(),
+            group,
+            polygonAttributes.toMutableMap()
         )
     }
 }
@@ -165,6 +191,10 @@ fun List<IPolygon>.toMeshData(): MeshData {
     for (p in this) {
 
         val indices = (vertexOffset until vertexOffset + p.positions.size).toList()
+        // a named attribute where some polygons have none is indexed by its own count
+        val attributes = p.attributes.mapValues { (name, values) ->
+            vertexData.attributes.getOrPut(name) { mutableListOf() }.let { all -> (all.size until all.size + values.size).toList().also { all.addAll(values) } }
+        }
 
         indexedPolygons.add(
             IndexedPolygon(
@@ -173,7 +203,10 @@ fun List<IPolygon>.toMeshData(): MeshData {
                 colors = if (p.colors.isNotEmpty()) indices else emptyList(),
                 normals = if (p.normals.isNotEmpty()) indices else emptyList(),
                 tangents = if (p.tangents.isNotEmpty()) indices else emptyList(),
-                bitangents = if (p.bitangents.isNotEmpty()) indices else emptyList()
+                bitangents = if (p.bitangents.isNotEmpty()) indices else emptyList(),
+                group = p.group,
+                attributes = attributes,
+                polygonAttributes = p.polygonAttributes
             )
         )
 

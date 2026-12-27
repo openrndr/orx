@@ -55,7 +55,10 @@ fun IIndexedPolygon.point(vertexData: IVertexData, barycentric: Vector3): Point 
         if (colors.isNotEmpty()) bc(barycentric, colors) else null,
         if (normals.isNotEmpty()) bc(barycentric, normals) else null,
         if (tangents.isNotEmpty()) bc(barycentric, tangents) else null,
-        if (bitangents.isNotEmpty()) bc(barycentric, bitangents) else null
+        if (bitangents.isNotEmpty()) bc(barycentric, bitangents) else null,
+        vertexData.sliceAttributes(attributes).mapValues { (_, v) ->
+            List(v[0].size) { k -> v[0][k] * barycentric.x + v[1][k] * barycentric.y + v[2][k] * barycentric.z }
+        }
     )
 }
 

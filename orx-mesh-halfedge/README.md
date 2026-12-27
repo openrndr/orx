@@ -6,7 +6,8 @@ as one loop over bridges.
 
 - Made of polygons with `HalfEdgeMesh.of()` and `ofLoops()`, of a mesh of orx-mesh with `toHalfEdgeMesh()`,
   welded at the same place or within a distance and turned to go round one way, and made one again with
-  `toMeshData()`: faces with holes as polygons with holes, normals smooth or creased.
+  `toMeshData()`: faces with holes as polygons with holes, normals smooth or creased, groups as the groups of
+  polygons and layers as named attributes, both ways.
 - Euler operators: `splitVertex()` and `collapseEdge()`, `splitFace()` and `joinFaces()`, and `splitEdge()`,
   `flipEdge()`, `mergeVertices()` and `mergeByDistance()`.
 - Going round: `loop()`, `outgoing()`, `faceLoops()`, `edgeLoop()`, `edgeRing()`, `faceLoop()` and selections that

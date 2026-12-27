@@ -176,6 +176,18 @@ data class MeshData(
                 vertexData.bitangents + other.vertexData.bitangents
             }
 
+            // named attributes by their names, those of one only as they are
+            val attributesShift = mutableMapOf<String, Int>()
+            val attributes = (vertexData.attributes.keys + other.vertexData.attributes.keys).associateWith { name ->
+                val mine = vertexData.attributes[name]
+                val theirs = other.vertexData.attributes[name]
+                when {
+                    mine == null -> theirs!!
+                    theirs == null || theirs === mine -> mine
+                    else -> mine + theirs.also { attributesShift[name] = mine.size }
+                }
+            }
+
             return MeshData(
                 VertexData(
                     positions = positions,
@@ -183,16 +195,18 @@ data class MeshData(
                     colors = colors,
                     normals = normals,
                     tangents = tangents,
-                    bitangents = bitangents
+                    bitangents = bitangents,
+                    attributes = attributes
                 ),
                 polygons + other.polygons.map {
-                    (it as IndexedPolygon).shiftIndices(
+                    it.toIndexedPolygon().shiftIndices(
                         positionsShift,
                         textureCoordsShift,
                         colorsShift,
                         normalsShift,
                         tangentsShift,
-                        bitangentsShift
+                        bitangentsShift,
+                        attributesShift
                     )
                 }
             )

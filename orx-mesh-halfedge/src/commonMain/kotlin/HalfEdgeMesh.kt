@@ -450,12 +450,14 @@ class HalfEdgeMesh {
          * a mesh of polygons with holes: each of [polygons] its loops, its outline first and then the holes in it,
          * whichever way round those go, and so the texture coordinates of each in [texCoords]. A hole is joined to the
          * outline, or to a hole joined before it, by a bridge between the two vertices nearest each other that see
-         * each other. [groups] gives each polygon its group, [colors] each vertex its color
+         * each other. [groups] gives each polygon its group, [colors] each vertex its color, and [layersOf], [vertexOf]
+         * and [faceOf] the layers, as for [of]
          */
-        fun ofLoops(positions: List<Vector3>, polygons: List<List<IntArray>>, texCoords: List<List<List<Vector2>>>? = null, groups: List<Int>? = null, colors: List<ColorRGBa>? = null): HalfEdgeMesh {
+        fun ofLoops(positions: List<Vector3>, polygons: List<List<IntArray>>, texCoords: List<List<List<Vector2>>>? = null, groups: List<Int>? = null, colors: List<ColorRGBa>? = null,
+                    layersOf: HalfEdgeMesh? = null, vertexOf: List<Int>? = null, faceOf: List<Int>? = null): HalfEdgeMesh {
             val order = polygons.map { loops -> bridged(loops.map { loop -> loop.map { positions[it] } }) }
             return of(positions, polygons.mapIndexed { f, loops -> order[f].map { (l, i) -> loops[l][i] }.toIntArray() },
-                texCoords?.mapIndexed { f, uv -> order[f].map { (l, i) -> uv[l][i] } }, groups, colors = colors)
+                texCoords?.mapIndexed { f, uv -> order[f].map { (l, i) -> uv[l][i] } }, groups, colors = colors, layersOf = layersOf, vertexOf = vertexOf, faceOf = faceOf)
         }
 
         // the corners of an outline and its holes as one loop, each the number of its loop and its place in that

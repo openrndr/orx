@@ -66,6 +66,10 @@ fun IMeshData.isTriangular(): Boolean {
  * and bitangents, and writes it into a vertex buffer. It uses triangulated geometry to ensure compatibility
  * with rendering pipelines that expect triangles as input.
  *
+ * Named attributes of one to four numbers that every triangle has, [IVertexData.attributes] for its vertices and
+ * [IIndexedPolygon.polygonAttributes] for it as a whole, follow as attributes of their names, of as many floats; written
+ * into a given [vertexBuffer] where its format has them.
+ *
  * @param elementOffset The starting offset in the vertex buffer where the mesh data should be written. Defaults to 0.
  * @param vertexBuffer An optional pre-existing [VertexBuffer] in which to store the data. If not provided, a new
  *                     [VertexBuffer] is created with the appropriate format.
@@ -75,13 +79,44 @@ fun IMeshData.toVertexBuffer(elementOffset: Int = 0, vertexBuffer: VertexBuffer?
     val objects = triangulate().toPolygons()
     val triangleCount = objects.size
 
-    val format = if (vertexData.tangents.isNotEmpty() && vertexData.bitangents.isNotEmpty()) {
-        objVertexFormatTangents
-    } else objVertexFormat
+    val tangents = if (vertexBuffer != null) {
+        vertexBuffer.vertexFormat.items.any { it.attribute == "tangent" }
+    } else vertexData.tangents.isNotEmpty() && vertexData.bitangents.isNotEmpty()
+
+    // the named attributes of one to four numbers that all of them have, of their vertices and of themselves
+    fun <T> common(of: (IPolygon) -> Map<String, T>, size: (T) -> Int?): Map<String, Int> =
+        (objects.firstOrNull()?.let(of)?.keys ?: emptySet()).mapNotNull { name ->
+            val sizes = objects.map { o -> of(o)[name]?.let(size) }
+            sizes[0]?.takeIf { n -> n in 1..4 && sizes.all { it == n } }?.let { name to it }
+        }.toMap().filterKeys { name -> vertexBuffer == null || vertexBuffer.vertexFormat.items.any { it.attribute == name } }
+    val perVertex = common({ it.attributes }) { values -> values.map { it.size }.distinct().singleOrNull() }
+    val perPolygon = common({ it.polygonAttributes }) { it.size }.filterKeys { it !in perVertex }
+
+    val format = vertexBuffer?.vertexFormat ?: if (perVertex.isEmpty() && perPolygon.isEmpty()) {
+        if (tangents) objVertexFormatTangents else objVertexFormat
+    } else vertexFormat {
+        position(3)
+        normal(3)
+        textureCoordinate(2)
+        color(4)
+        if (tangents) {
+            attribute("tangent", VertexElementType.VECTOR3_FLOAT32)
+            attribute("bitangent", VertexElementType.VECTOR3_FLOAT32)
+        }
+        for ((name, size) in perVertex + perPolygon) attribute(name, floatType(size))
+    }
 
     val vertexBuffer = vertexBuffer ?: vertexBuffer(format, triangleCount * 3)
+    // in the order of the format
+    val extras = format.items.map { it.attribute }.filter { it in perVertex || it in perPolygon }
 
     vertexBuffer.put(elementOffset) {
+        fun writeNumbers(values: List<Double>) = when (values.size) {
+            1 -> write(values[0].toFloat())
+            2 -> write(values[0].toFloat(), values[1].toFloat())
+            3 -> write(values[0].toFloat(), values[1].toFloat(), values[2].toFloat())
+            else -> write(values[0].toFloat(), values[1].toFloat(), values[2].toFloat(), values[3].toFloat())
+        }
         objects.forEach {
             for (i in it.positions.indices) {
                 write(it.positions[i])
@@ -102,15 +137,23 @@ fun IMeshData.toVertexBuffer(elementOffset: Int = 0, vertexBuffer: VertexBuffer?
                 } else {
                     write(ColorRGBa.WHITE)
                 }
-                if (format == objVertexFormatTangents) {
-                    write(it.tangents[i])
-                    write(it.bitangents[i])
+                if (tangents) {
+                    write(it.tangents.getOrElse(i) { Vector3.ZERO })
+                    write(it.bitangents.getOrElse(i) { Vector3.ZERO })
                 }
+                for (name in extras) writeNumbers(if (name in perVertex) it.attributes.getValue(name)[i] else it.polygonAttributes.getValue(name))
             }
         }
     }
     vertexBuffer.shadow.destroy()
     return vertexBuffer
+}
+
+private fun floatType(size: Int) = when (size) {
+    1 -> VertexElementType.FLOAT32
+    2 -> VertexElementType.VECTOR2_FLOAT32
+    3 -> VertexElementType.VECTOR3_FLOAT32
+    else -> VertexElementType.VECTOR4_FLOAT32
 }
 
 /**
@@ -227,7 +270,8 @@ fun IMeshData.weld(
             polygon.bitangents
         }
 
-        return IndexedPolygon(positions, textureCoords, colors, normals, tangents, bitangents, polygon.holes.map(::reindex))
+        return IndexedPolygon(positions, textureCoords, colors, normals, tangents, bitangents, polygon.holes.map(::reindex),
+            polygon.group, polygon.attributes, polygon.polygonAttributes)
     }
 
     for (polygon in polygons) {
@@ -272,7 +316,8 @@ fun IMeshData.weld(
             (0 until bitangentByIndex.size).map { bitangentByIndex.getValue(it) }
         } else {
             vertexData.bitangents
-        }
+        },
+        vertexData.attributes
     )
     return MeshData(reindexedVertexData, reindexedPolygons)
 }

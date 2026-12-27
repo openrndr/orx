@@ -33,7 +33,8 @@ fun IMeshData.estimateNormals(): MeshData {
             vertexData.colors,
             normals,
             vertexData.tangents,
-            vertexData.bitangents
+            vertexData.bitangents,
+            vertexData.attributes
         ),
         polygons.map { it.withNormals { loop -> loop.positions } })
 }
@@ -55,7 +56,8 @@ fun IMeshData.assignFaceNormals(): MeshData {
             vertexData.colors,
             normals,
             vertexData.tangents,
-            vertexData.bitangents
+            vertexData.bitangents,
+            vertexData.attributes
         ),
         polygons.mapIndexed { index, it -> it.withNormals { loop -> loop.positions.map { index } } })
 }
@@ -63,5 +65,6 @@ fun IMeshData.assignFaceNormals(): MeshData {
 /** the polygon and its holes with the normal indices of [normals] of each loop */
 private fun IIndexedPolygon.withNormals(normals: (IIndexedPolygon) -> List<Int>): IndexedPolygon = IndexedPolygon(
     positions, textureCoords, colors, normals(this), tangents, bitangents,
-    holes.map { it.withNormals(normals) }
+    holes.map { it.withNormals(normals) },
+    group, attributes, polygonAttributes
 )

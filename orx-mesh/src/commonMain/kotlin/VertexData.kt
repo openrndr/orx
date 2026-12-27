@@ -41,6 +41,12 @@ interface IVertexData {
     val bitangents: List<Vector3>
 
     /**
+     * Named attributes of the caller's, by their names: for each a list of values, each of as many numbers as it has,
+     * which the polygons index by [IIndexedPolygon.attributes] as they index the other attributes
+     */
+    val attributes: Map<String, List<List<Double>>> get() = emptyMap()
+
+    /**
      * Converts the vertex data represented by the current instance into an immutable [VertexData] object.
      * This includes attributes such as positions, texture coordinates, colors, normals, tangents, and bitangents.
      *
@@ -70,6 +76,7 @@ interface IVertexData {
  * @property normals List of vertex normals as [Vector3].
  * @property tangents List of vertex tangents as [Vector3].
  * @property bitangents List of vertex bitangents as [Vector3].
+ * @property attributes Named attributes, see [IVertexData.attributes].
  */
 class VertexData(
     override val positions: List<Vector3> = emptyList(),
@@ -77,7 +84,8 @@ class VertexData(
     override val colors: List<ColorRGBa> = emptyList(),
     override val normals: List<Vector3> = emptyList(),
     override val tangents: List<Vector3> = emptyList(),
-    override val bitangents: List<Vector3> = emptyList()
+    override val bitangents: List<Vector3> = emptyList(),
+    override val attributes: Map<String, List<List<Double>>> = emptyMap()
 ) : IVertexData {
 
     override fun toVertexData(): VertexData = this
@@ -88,7 +96,8 @@ class VertexData(
         colors.toMutableList(),
         normals.toMutableList(),
         tangents.toMutableList(),
-        bitangents.toMutableList()
+        bitangents.toMutableList(),
+        attributes.mapValues { it.value.toMutableList() }.toMutableMap()
     )
 }
 
@@ -110,6 +119,7 @@ class VertexData(
  * @property normals Mutable list of vertex normals as [Vector3].
  * @property tangents Mutable list of vertex tangents as [Vector3].
  * @property bitangents Mutable list of vertex bitangents as [Vector3].
+ * @property attributes Mutable named attributes, see [IVertexData.attributes].
  */
 class MutableVertexData(
     override val positions: MutableList<Vector3> = mutableListOf(),
@@ -117,7 +127,8 @@ class MutableVertexData(
     override val colors: MutableList<ColorRGBa> = mutableListOf(),
     override val normals: MutableList<Vector3> = mutableListOf(),
     override val tangents: MutableList<Vector3> = mutableListOf(),
-    override val bitangents: MutableList<Vector3> = mutableListOf()
+    override val bitangents: MutableList<Vector3> = mutableListOf(),
+    override val attributes: MutableMap<String, MutableList<List<Double>>> = mutableMapOf()
 ) : IVertexData {
 
     override fun toVertexData(): VertexData = VertexData(
@@ -126,7 +137,8 @@ class MutableVertexData(
         colors.toList(),
         normals.toList(),
         tangents.toList(),
-        bitangents.toList()
+        bitangents.toList(),
+        attributes.mapValues { it.value.toList() }
     )
 
     override fun toMutableVertexData(): MutableVertexData = this
@@ -146,6 +158,7 @@ fun MutableVertexData.add(point: Point) {
     point.normal?.let { normals.add(it) }
     point.tangent?.let { tangents.add(it) }
     point.bitangent?.let { bitangents.add(it) }
+    for ((name, value) in point.attributes) attributes.getOrPut(name) { mutableListOf() }.add(value)
 }
 
 /**

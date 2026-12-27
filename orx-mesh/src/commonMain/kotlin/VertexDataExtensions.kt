@@ -77,7 +77,8 @@ fun VertexData.toMeshData(): MeshData {
                 if (colors.isNotEmpty()) indices else emptyList(),
                 if (normals.isNotEmpty()) indices else emptyList(),
                 if (tangents.isNotEmpty()) indices else emptyList(),
-                if (bitangents.isNotEmpty()) indices else emptyList()
+                if (bitangents.isNotEmpty()) indices else emptyList(),
+                attributes = attributes.filterValues { it.size == positions.size }.mapValues { indices }
             )
         )
     }

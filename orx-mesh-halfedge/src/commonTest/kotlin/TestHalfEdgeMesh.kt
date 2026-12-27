@@ -232,6 +232,47 @@ class TestHalfEdgeMesh {
     }
 
     @Test
+    fun groupsAndLayersGoToAMeshOfOrxAndBack() {
+        val m = cube()
+        val uv = m.layer("uv", size = 2)
+        val mark = m.layer("mark", Elements.FACES)
+        for (v in m.vertexList) { uv[v, 0] = m.position(v).x; uv[v, 1] = m.position(v).z }
+        for (f in m.faceList) { m.group(f, f % 3); mark[f] = 10.0 + f }
+        // a hole in one face, so that a polygon with holes carries them too
+        val holed = HalfEdgeMesh.ofLoops(
+            listOf(Vector3(0.0, 0.0, 0.0), Vector3(4.0, 0.0, 0.0), Vector3(4.0, 4.0, 0.0), Vector3(0.0, 4.0, 0.0), Vector3(1.0, 1.0, 0.0), Vector3(3.0, 1.0, 0.0), Vector3(3.0, 3.0, 0.0), Vector3(1.0, 3.0, 0.0)),
+            listOf(listOf(intArrayOf(0, 1, 2, 3), intArrayOf(4, 5, 6, 7))), groups = listOf(7)
+        ).also { h -> h.layer("uv", size = 2).let { l -> for (v in h.vertexList) { l[v, 0] = h.position(v).x; l[v, 1] = h.position(v).z } }; h.layer("mark", Elements.FACES)[h.faceList[0]] = 99.0 }
+
+        for (mesh in listOf(m, holed)) {
+            val orx = mesh.toMeshData()
+            val values = orx.vertexData.attributes.getValue("uv")
+            for ((p, f) in orx.polygons.zip(mesh.faceList)) {
+                assertEquals(mesh.group(f), p.group)
+                assertEquals(listOf(mesh.layers.getValue("mark")[f]), p.polygonAttributes["mark"])
+                for (loop in listOf(p) + p.holes) for ((k, i) in loop.positions.withIndex()) {
+                    val at = orx.vertexData.positions[i]
+                    assertEquals(listOf(at.x, at.z), values[loop.attributes.getValue("uv")[k]])
+                }
+            }
+            // and back, through the triangles and the weld of orx-mesh as well
+            for (again in listOf(orx.toHalfEdgeMesh(), orx.triangulate().toHalfEdgeMesh())) {
+                assertNull(again.check())
+                assertEquals(mesh.faceList.map { mesh.group(it) }.toSet(), again.faceList.map { again.group(it) }.toSet())
+                val l = again.layers.getValue("uv")
+                assertEquals(2, l.size)
+                for (v in again.vertexList) { assertEquals(again.position(v).x, l[v, 0], 1e-6); assertEquals(again.position(v).z, l[v, 1], 1e-6) }
+                // each face of the group and the mark of the face it is of, or of a triangle of it
+                val marks = again.layers.getValue("mark")
+                assertEquals(mesh.faceList.map { mesh.group(it) to mesh.layers.getValue("mark")[it] }.toSet(), again.faceList.map { again.group(it) to marks[it] }.toSet())
+            }
+        }
+        // a mesh without layers or groups makes polygons without attributes, of group 0
+        val plain = cube().toMeshData()
+        assertTrue(plain.vertexData.attributes.isEmpty() && plain.polygons.all { it.attributes.isEmpty() && it.polygonAttributes.isEmpty() && it.group == 0 })
+    }
+
+    @Test
     fun colorsGoAlongToTheVerticesOfPinchesSplit() {
         // two triangles that touch at a corner only, the corner red
         val positions = listOf(Vector3(0.0, 0.0, 0.0), Vector3(-1.0, 0.0, 1.0), Vector3(1.0, 0.0, 1.0), Vector3(-1.0, 0.0, -1.0), Vector3(1.0, 0.0, -1.0))
