@@ -1,6 +1,9 @@
 package org.openrndr.extra.objloader
 
+import org.openrndr.extra.mesh.CompoundMeshData
 import org.openrndr.extra.mesh.ICompoundMeshData
+import org.openrndr.extra.mesh.IMeshData
+import org.openrndr.extra.mesh.MeshData
 
 /**
  * Convert mesh data to Wavefront OBJ representation
@@ -78,4 +81,20 @@ fun ICompoundMeshData.toObj(allowNonStandardBehavior: Boolean = true): String {
         }
     }
     return sb.toString()
+}
+
+/**
+ * Convert mesh data to Wavefront OBJ representation, its polygons under a `g` line for each of their groups,
+ * [org.openrndr.extra.mesh.IIndexedPolygon.group], from the lowest, named by [groupName]. Read again by
+ * [readObjMeshData] the groups are numbered from 0 in that order, so that groups numbered from 0 without a gap come
+ * back as they were.
+ * @param allowNonStandardBehavior if true non-standard encoding of color and tangent data is allowed
+ * @param groupName the name of each group
+ */
+fun IMeshData.toObj(allowNonStandardBehavior: Boolean = true, groupName: (Int) -> String = { "group$it" }): String {
+    val mesh = toMeshData()
+    val groups = mesh.polygons.groupBy { it.group }.entries.sortedBy { it.key }
+    require(groups.map { groupName(it.key) }.distinct().size == groups.size) { "two groups have the same name" }
+    return CompoundMeshData(mesh.vertexData, groups.associate { (group, polygons) -> groupName(group) to MeshData(mesh.vertexData, polygons) })
+        .toObj(allowNonStandardBehavior)
 }

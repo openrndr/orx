@@ -14,10 +14,13 @@ import org.openrndr.math.Vector3
  * face definitions, or group definitions.
  * @return A `CompoundMeshData` object containing processed vertex data and meshes.
  * The resulting data includes vertices, texture coordinates, colors, normals, tangents, and bitangents,
- * alongside their associated face indices, grouped into meshes.
+ * alongside their associated face indices, grouped into meshes: one for each group name, in the order the names
+ * first appear, the faces under a name that appears again added to its mesh. The [IndexedPolygon.group] of each
+ * face is the place of its group in that order, as in `compounds.keys`, so that the groups are told apart also in
+ * `toMeshData()`.
  */
 fun readObjMeshData(lines: Iterable<String>): CompoundMeshData {
-    val meshes = mutableMapOf<String, List<IndexedPolygon>>()
+    val meshes = mutableMapOf<String, MutableList<IndexedPolygon>>()
     val positions = mutableListOf<Vector3>()
     val normals = mutableListOf<Vector3>()
     val tangents = mutableListOf<Vector3>()
@@ -25,6 +28,7 @@ fun readObjMeshData(lines: Iterable<String>): CompoundMeshData {
     val textureCoords = mutableListOf<Vector2>()
     val colors = mutableListOf<ColorRGBa>()
     var activeMesh = mutableListOf<IndexedPolygon>()
+    var activeGroup = 0
 
     lines.forEach { line ->
         if (line.isNotEmpty()) {
@@ -71,8 +75,9 @@ fun readObjMeshData(lines: Iterable<String>): CompoundMeshData {
 
                     "vt" -> textureCoords += Vector2(tokens[1].toDouble(), tokens[2].toDouble())
                     "g" -> {
-                        activeMesh = mutableListOf()
-                        meshes[tokens.getOrNull(1) ?: "no-name-${meshes.size}"] = activeMesh
+                        val name = tokens.getOrNull(1) ?: "no-name-${meshes.size}"
+                        activeGroup = meshes.keys.indexOf(name).let { if (it >= 0) it else meshes.size }
+                        activeMesh = meshes.getOrPut(name) { mutableListOf() }
                     }
 
                     "f" -> {
@@ -93,7 +98,8 @@ fun readObjMeshData(lines: Iterable<String>): CompoundMeshData {
                                 if (hasColor) indices.map { it[0] - 1 } else listOf(),
                                 if (hasNormal) indices.map { it[2] - 1 } else listOf(),
                                 if (hasTangents) indices.map { it[2] - 1 } else listOf(),
-                                if (hasBitangents) indices.map { it[2] - 1 } else listOf()
+                                if (hasBitangents) indices.map { it[2] - 1 } else listOf(),
+                                group = activeGroup
                             )
                         )
 

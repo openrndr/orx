@@ -40,7 +40,8 @@ val compound = loadOBJMeshData(File("data/models/suzanne.obj"))
 Every group (a `g` line) in the file becomes a named mesh in `compound.compounds`. Faces that come
 before the first group go into one called `no-name`. A mesh only holds its faces, which point into
 one `VertexData` with the positions, normals, texture coordinates and colors of the whole file.
-`toMeshData()` puts the faces of all groups together in a single mesh, dropping the group names.
+`toMeshData()` puts the faces of all groups together in a single mesh. Each face keeps the number of
+its group, in the order the names first appear, as its `group`, so the groups stay apart.
 From there orx-mesh can triangulate, weld or measure the mesh, and `wireframe()` gives you its
 edges, as in DemoWireframe01. `compound.toVertexBuffer()` returns the same buffer
 `loadOBJasVertexBuffer` would have.
@@ -66,7 +67,8 @@ There's a writer for mesh data (`CompoundMeshData`) and one for vertex buffers.
 File("data/models/exported.obj").writeText(compound.toObj())
 ```
 
-Positions, normals, texture coordinates and groups are written as they are. Two things are not
+Positions, normals, texture coordinates and groups are written as they are. Each mesh of a `CompoundMeshData`
+gets a `g` line, and a single mesh a `g` line for each group of its polygons. Two things are not
 standard OBJ. Vertex colors are appended to the `v` lines as four numbers (RGBA), and tangents and
 bitangents, if the mesh has them, are appended to the `vn` lines. Pass
 `allowNonStandardBehavior = false` to leave out the tangents. The colors are written either way.
