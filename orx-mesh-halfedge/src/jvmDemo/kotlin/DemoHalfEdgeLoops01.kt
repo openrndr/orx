@@ -15,7 +15,7 @@ import kotlin.math.roundToInt
 import kotlin.math.sin
 
 /**
- * Edge loops and loop cuts, by [HalfEdgeMesh]: four things in a row. A ring with an edge loop on it in red, the edges
+ * Edge loops and loop cuts, by [HalfEdgeMesh]: four things, two by two. A ring with an edge loop on it in red, the edges
  * end to end round it, and in pink a face loop, the band of quads that the edge ring of one of them goes across. A
  * cube with loop cuts across it, each a cut through all the quads of an edge ring, as many each way as the mouse is
  * to the right. A cube rounded three times by the subdivision of Catmull and Clark, which makes a ball of it. And the
@@ -26,7 +26,7 @@ import kotlin.math.sin
  */
 fun main() = application {
     configure {
-        width = 1280
+        width = 720
         height = 720
     }
     program {
@@ -34,7 +34,7 @@ fun main() = application {
         var last: Double? = null
 
         extend(Orbital()) {
-            eye = Vector3(0.0, 1.7, 4.6)
+            eye = Vector3(0.0, 1.3, 3.7)
             fov = 35.0
             near = 0.02
         }
@@ -45,6 +45,7 @@ fun main() = application {
                 last = amount
                 shown.forEach { it.close() }
                 shown.clear()
+                shown += loopsAndCuts(amount)
             }
             drawer.clear(HALF_EDGE_GREY)
             for (s in shown) s.draw(drawer)
@@ -56,7 +57,7 @@ fun main() = application {
 private val pink = ColorRGBa(250 / 255.0, 120 / 255.0, 120 / 255.0)
 
 /**
- * the four of the demo, side by side, for an [amount] from 0 to 1: a ring with an edge loop and a face loop; a cube
+ * the four of the demo, two by two, for an [amount] from 0 to 1: a ring with an edge loop and a face loop; a cube
  * with one to five loop cuts each way; a cube rounded; and one rounded with loop cuts near its edges, from 0.4 of the
  * way along them to 0.04. Edge loops are drawn as thin red rods
  */
@@ -76,7 +77,7 @@ fun loopsAndCuts(amount: Double): List<EdgedMesh> {
     }
 
     val ring = quadRing(24, 12, 0.38, 0.16)
-    val at = Vector3(-1.5, 0.0, 0.0)
+    val at = Vector3(-0.5, 0.5, 0.0)
     // an edge along the top of the ring: its loop goes round the ring, and its ring round the section, a band there
     val along = ring.edgeList.first {
         abs(ring.position(ring.origin[it]).y - 0.16) < 1e-6 && abs(ring.position(ring.target(it)).y - 0.16) < 1e-6 && ring.position(ring.origin[it]).z > 0.3
@@ -87,19 +88,19 @@ fun loopsAndCuts(amount: Double): List<EdgedMesh> {
     val cuts = gridCube(0.6, 1)
     val count = 1 + (amount * 4.0).roundToInt()
     val made = ways(cuts).flatMap { h -> (1..count).map { k -> cuts.loopCut(h, 1.0 / (count + 2 - k)) } }
-    for (cut in made) rods(cuts, cuts.edgeLoop(cut[0]), Vector3(-0.5, 0.0, 0.0))
-    show(cuts, Vector3(-0.5, 0.0, 0.0))
+    for (cut in made) rods(cuts, cuts.edgeLoop(cut[0]), Vector3(0.5, 0.5, 0.0))
+    show(cuts, Vector3(0.5, 0.5, 0.0))
 
     val ball = gridCube(0.6, 1)
     repeat(3) { ball.subdivide() }
-    show(ball, Vector3(0.5, 0.0, 0.0))
+    show(ball, Vector3(-0.5, -0.5, 0.0))
 
     val held = gridCube(0.6, 1)
     val near = 0.4 - 0.36 * amount
     // two each way: one near either end of the edges it goes across
     for (h in ways(held)) { held.loopCut(h, near); held.loopCut(h, (1.0 - 2.0 * near) / (1.0 - near)) }
     repeat(3) { held.subdivide() }
-    show(held, Vector3(1.5, 0.0, 0.0))
+    show(held, Vector3(0.5, -0.5, 0.0))
     return parts
 }
 

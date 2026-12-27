@@ -9,15 +9,15 @@ import org.openrndr.math.Vector3
 /**
  * Rods that meet in balls, by [HalfEdgeMesh]: a geodesic sphere twice, its edges as rods and its vertices as balls,
  * all of it one closed mesh, the rods ending where the balls begin. The balls are larger the further the mouse is to
- * the right, from none, where a joint is only what lies between the ends of its rods. To the left as it is made, the
- * rods white and the joints red, by the groups of their faces; to the right rounded once by the subdivision of Catmull
+ * the right, from none, where a joint is only what lies between the ends of its rods. At the top as it is made, the
+ * rods white and the joints red, by the groups of their faces; at the bottom rounded once by the subdivision of Catmull
  * and Clark, which only what is closed and one takes: balls and rods flow into each other, all white.
  *
  * Drag to orbit, scroll to zoom.
  */
 fun main() = application {
     configure {
-        width = 1280
+        width = 720
         height = 720
     }
     program {
@@ -25,7 +25,7 @@ fun main() = application {
         var last: Double? = null
 
         extend(Orbital()) {
-            eye = Vector3(0.0, 0.6, -2.6)
+            eye = Vector3(0.0, 0.75, -3.6)
             fov = 35.0
             near = 0.02
         }
@@ -45,11 +45,11 @@ fun main() = application {
 }
 
 /**
- * the two of the demo, side by side: the geodesic sphere of 0.42 with its edges as rods of eight sides, 0.011 thick,
+ * the two of the demo, one above the other: the geodesic sphere of 0.42 with its edges as rods of eight sides, 0.011 thick,
  * about balls of [joint]; as made, its rods, group 0, white and its joints, group 1, red, and rounded once, all white
  */
 fun rodsAndBalls(joint: Double): List<EdgedMesh> = listOf(false, true).mapIndexed { i, rounded ->
-    val frame = geodesicSphere(0.42).movedBy(Vector3((0.5 - i) * 1.1, 0.0, 0.0)).wireframe(0.011, 8, joint = joint)
+    val frame = geodesicSphere(0.42).movedBy(Vector3(0.0, (0.5 - i) * 1.05, 0.0)).wireframe(0.011, 8, joint = joint)
     if (rounded) frame.subdivide()
     // rounded, the faces between a ball and its rods are neither's
     frame.edged(35.0, edged = false) { if (!rounded && frame.groups[it] == 1) ColorRGBa.RED else ColorRGBa.WHITE }

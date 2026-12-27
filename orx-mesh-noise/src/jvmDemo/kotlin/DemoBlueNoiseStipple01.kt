@@ -2,10 +2,12 @@ import org.openrndr.WindowMultisample
 import org.openrndr.application
 import org.openrndr.color.ColorRGBa
 import org.openrndr.color.Linearity
+import org.openrndr.draw.isolated
 import org.openrndr.draw.loadImage
 import org.openrndr.extra.mesh.noise.blueNoise
 import org.openrndr.extra.mesh.noise.tiledBlueNoise
 import org.openrndr.math.Vector2
+import org.openrndr.shape.Rectangle
 import kotlin.math.PI
 import kotlin.math.ceil
 import kotlin.math.exp
@@ -15,14 +17,15 @@ import kotlin.math.sqrt
 import kotlin.random.Random
 
 /**
- * Stippling an image with blue noise by sample elimination: on the left the image, then the same in black dots twice,
- * many where it is dark and few where it is light, none crowding another, made in two ways.
+ * Stippling an image with blue noise by sample elimination: at the top left the image, then the same in black dots
+ * twice, many where it is dark and few where it is light, none crowding another, made in two ways; each a square of
+ * it about the cheetah, as large as it is. At the bottom right the whole image, smaller, the square drawn on it.
  *
- * In the middle, by the order of [tiledBlueNoise], in which every first part of its positions is spread as blue
+ * At the top right, by the order of [tiledBlueNoise], in which every first part of its positions is spread as blue
  * noise too. Laid over the image in tiles, the one of rank `i` of `n` is kept where the density the image asks for is
  * more than `i / n` of the most: where it asks for half, the first half of the positions are kept.
  *
- * On the right, by [org.openrndr.shape.Rectangle.blueNoise] with that density: the positions are thrown as many as it
+ * At the bottom left, by [org.openrndr.shape.Rectangle.blueNoise] with that density: the positions are thrown as many as it
  * says and kept apart by as much as there are of them there, so that they are spread evenly also where it changes, as
  * along the spots.
  *
@@ -39,8 +42,8 @@ import kotlin.random.Random
  */
 fun main() = application {
     configure {
-        width = 1920
-        height = 480
+        width = 720
+        height = 720
         multisample = WindowMultisample.SampleCount(4)
     }
     program {
@@ -108,15 +111,28 @@ fun main() = application {
 
         val weighted = image.bounds.blueNoise(count, random = Random(0), density = ::density)
 
+        // a square as large as a corner of the window, about the cheetah
+        val square = Rectangle(140.0, 60.0, 360.0, 360.0)
+
         extend {
             drawer.clear(ColorRGBa.WHITE)
-            drawer.image(image)
-            drawer.fill = ColorRGBa.BLACK
-            drawer.stroke = null
-            for (dots in listOf(ranked, weighted)) {
-                drawer.translate(w.toDouble(), 0.0)
-                drawer.circles(dots, radius)
+            // the image and the dots, each in a corner of the window, the square of them in it
+            for ((i, dots) in listOf(null, ranked, weighted).withIndex()) drawer.isolated {
+                val corner = Vector2((i % 2) * 360.0, (i / 2) * 360.0)
+                drawStyle.clip = Rectangle(corner, 360.0, 360.0)
+                translate(corner - square.corner)
+                if (dots == null) image(image) else {
+                    fill = ColorRGBa.BLACK
+                    stroke = null
+                    circles(dots, radius)
+                }
             }
+            // the whole image, to fit the last corner, and the square on it
+            val small = Rectangle(360.0, 360.0 + (360.0 - h * 360.0 / w) / 2.0, 360.0, h * 360.0 / w)
+            drawer.image(image, small.x, small.y, small.width, small.height)
+            drawer.fill = null
+            drawer.stroke = ColorRGBa.WHITE
+            drawer.rectangle(square.corner * (360.0 / w) + small.corner, 360.0 * 360.0 / w, 360.0 * 360.0 / w)
         }
     }
 }

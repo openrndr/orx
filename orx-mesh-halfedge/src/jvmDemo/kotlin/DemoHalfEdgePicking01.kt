@@ -22,7 +22,7 @@ import org.openrndr.math.Vector4
  */
 fun main() = application {
     configure {
-        width = 1280
+        width = 720
         height = 720
     }
     program {

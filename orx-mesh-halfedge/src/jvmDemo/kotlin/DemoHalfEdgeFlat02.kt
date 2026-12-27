@@ -31,7 +31,7 @@ import kotlin.math.sin
  */
 fun main() = application {
     configure {
-        width = 1280
+        width = 720
         height = 720
     }
     program {
@@ -40,13 +40,13 @@ fun main() = application {
         // n points round a middle, each as far from it as radius gives for its angle
         fun roundLoop(n: Int, radius: (Double) -> Double) = (0 until n).map { i -> (2.0 * PI * i / n).let { a -> Vector2(cos(a), sin(a)) * radius(a) } }
 
-        val middle = Vector2(640.0, 360.0)
-        val outline = roundLoop(160) { a -> 225.0 * (1.0 + 0.16 * cos(3.0 * a + 0.4)) }.map { it * Vector2(1.5, 1.0) + middle }
-        val hole = roundLoop(60) { 62.0 }.map { it + middle + Vector2(-90.0, 20.0) }.reversed()
-        val triangles = HalfEdgeMesh.ofShape(Shape(listOf(ShapeContour.fromPoints(outline, closed = true), ShapeContour.fromPoints(hole, closed = true))), size = 34.0)
+        val middle = Vector2(360.0, 360.0)
+        val outline = roundLoop(160) { a -> 205.0 * (1.0 + 0.16 * cos(3.0 * a + 0.4)) }.map { it + middle }
+        val hole = roundLoop(60) { 52.0 }.map { it + middle + Vector2(-70.0, 20.0) }.reversed()
+        val triangles = HalfEdgeMesh.ofShape(Shape(listOf(ShapeContour.fromPoints(outline, closed = true), ShapeContour.fromPoints(hole, closed = true))), size = 28.0)
         // of Delaunay, so that the cells by the middles of circles are those of Voronoi
         triangles.beautify()
-        val cage = roundLoop(8) { 1.0 }.map { it * Vector2(470.0, 320.0) + middle }
+        val cage = roundLoop(8) { 1.0 }.map { it * 280.0 + middle }
         val colors = shadeStyle { fragmentTransform = "x_fill = va_color;" }
 
         var voronoi = false

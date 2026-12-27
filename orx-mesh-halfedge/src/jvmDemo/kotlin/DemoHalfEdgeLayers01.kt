@@ -25,8 +25,8 @@ import kotlin.random.Random
  */
 fun main() = application {
     configure {
-        width = 960
-        height = 540
+        width = 720
+        height = 720
     }
     program {
         val mesh = buildIndexedMesh { box(1.6, 1.6, 1.6) }.toHalfEdgeMesh().apply {

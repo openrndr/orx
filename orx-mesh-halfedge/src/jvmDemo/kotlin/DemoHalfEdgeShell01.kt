@@ -19,8 +19,8 @@ import org.openrndr.math.Vector3
  */
 fun main() = application {
     configure {
-        width = 960
-        height = 960
+        width = 720
+        height = 720
     }
     program {
         val (shell, rims) = tubedShell()

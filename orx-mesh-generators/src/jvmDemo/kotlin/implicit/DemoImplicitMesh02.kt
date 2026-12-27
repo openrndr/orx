@@ -15,7 +15,7 @@ import org.openrndr.math.Vector3
 import org.openrndr.math.transforms.buildTransform
 
 /**
- * A box turned off the grid, meshed three ways on the same coarse grid, left to right:
+ * A box turned off the grid, meshed three ways on the same coarse grid, top left, top right and below them:
  * - by surface nets, which round its edges and corners off;
  * - by dual contouring of the field, `sharp = true`, which asks the field where its edges and corners are;
  * - by [sdfDualContouring], which finds them from the distances on the grid alone.
@@ -27,8 +27,8 @@ import org.openrndr.math.transforms.buildTransform
  */
 fun main() = application {
     configure {
-        width = 960
-        height = 400
+        width = 720
+        height = 720
     }
     program {
         val back = buildTransform { rotate(Vector3(1.0, 2.0, 0.5).normalized, 27.0) }.inversed
@@ -43,7 +43,7 @@ fun main() = application {
         ).map { it.toVertexBuffer() }
 
         extend(Orbital()) {
-            eye = Vector3(1.4, 1.3, 4.0)
+            eye = Vector3(1.9, 1.75, 5.4)
             fov = 40.0
         }
         extend {
@@ -56,7 +56,7 @@ fun main() = application {
             }
             for ((i, mesh) in meshes.withIndex()) {
                 drawer.isolated {
-                    drawer.translate((i - 1) * 1.5, 0.0, 0.0)
+                    drawer.translate(listOf(Vector3(-0.8, 0.8, 0.0), Vector3(0.8, 0.8, 0.0), Vector3(0.0, -0.8, 0.0))[i])
                     drawer.vertexBuffer(mesh, DrawPrimitive.TRIANGLES)
                 }
             }

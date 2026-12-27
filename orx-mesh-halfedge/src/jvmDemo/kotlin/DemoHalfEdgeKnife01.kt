@@ -15,7 +15,7 @@ import kotlin.math.cos
 import kotlin.math.sin
 
 /**
- * Knife cuts and sliding edges, by [HalfEdgeMesh]: four cubes in a row. On the first a knife is drawn across the top
+ * Knife cuts and sliding edges, by [HalfEdgeMesh]: four cubes, two by two. On the first a knife is drawn across the top
  * in a zigzag, held from above: it cuts the faces under its line, and turns within them. On the second it goes round a
  * pentagon, and what it cut out is raised. The third has a loop cut round it, slid up and down along the edges it
  * crosses; and the fourth is the third rounded three times by the subdivision of Catmull and Clark, where the loop
@@ -25,7 +25,7 @@ import kotlin.math.sin
  */
 fun main() = application {
     configure {
-        width = 1280
+        width = 720
         height = 720
     }
     program {
@@ -33,7 +33,7 @@ fun main() = application {
         var last: Double? = null
 
         extend(Orbital()) {
-            eye = Vector3(0.0, 2.6, 4.2)
+            eye = Vector3(0.0, 1.9, 3.1)
             fov = 35.0
             near = 0.02
         }
@@ -56,7 +56,7 @@ fun main() = application {
 private val pink = ColorRGBa(250 / 255.0, 120 / 255.0, 120 / 255.0)
 
 /**
- * the four of the demo, side by side, for an [amount] from 0 to 1: a cube of four by four faces a side with a zigzag
+ * the four of the demo, two by two, for an [amount] from 0 to 1: a cube of four by four faces a side with a zigzag
  * cut across its top, turned a quarter turn over the amount; one with a pentagon cut into its top, turned so, and
  * raised; a cube with a loop cut slid from near its foot to near its top; and that rounded. The cuts and the loop are
  * drawn as thin red rods
@@ -82,7 +82,7 @@ fun knivesAndSlides(amount: Double): List<EdgedMesh> {
     val down = Vector3(0.0, -1.0, 0.0)
 
     val zigzag = gridCube(0.6, 4)
-    val at = Vector3(-1.5, 0.0, 0.0)
+    val at = Vector3(-0.5, 0.5, 0.0)
     val cut = zigzag.knife(listOf(over(-0.6, -0.1), over(-0.11, 0.17), over(0.07, -0.16), over(0.6, 0.12)), down)
     rods(zigzag, cut, at)
     show(zigzag, at)
@@ -101,20 +101,20 @@ fun knivesAndSlides(amount: Double): List<EdgedMesh> {
     val raised = HashSet<Int>()
     if (within.isNotEmpty()) { raised += pentagon.extrude(within, 0.12); raised += within }
     // the edges of the outline went up with what they are about
-    rods(pentagon, outline, Vector3(-0.5, 0.0, 0.0))
-    show(pentagon, Vector3(-0.5, 0.0, 0.0), raised)
+    rods(pentagon, outline, Vector3(0.5, 0.5, 0.0))
+    show(pentagon, Vector3(0.5, 0.5, 0.0), raised)
 
     val t = -0.85 + 1.7 * amount
-    for ((levels, x) in listOf(0 to 0.5, 3 to 1.5)) {
+    for ((levels, x) in listOf(0 to -0.5, 3 to 0.5)) {
         val cube = gridCube(0.6, 1)
         val upright = cube.edgeList.first { abs(cube.position(cube.target(it)).y - cube.position(cube.origin[it]).y) > 0.5 }
         val loop = cube.loopCut(upright)
         // to the side of the loop that is up, whichever way it goes round
         val up = cube.position(cube.target(cube.twin(cube.prev[loop[0]]))).y > 0.0
         cube.slide(loop, if (up) t else -t)
-        if (levels == 0) rods(cube, cube.edgeLoop(loop[0]), Vector3(x, 0.0, 0.0))
+        if (levels == 0) rods(cube, cube.edgeLoop(loop[0]), Vector3(x, -0.5, 0.0))
         repeat(levels) { cube.subdivide() }
-        show(cube, Vector3(x, 0.0, 0.0))
+        show(cube, Vector3(x, -0.5, 0.0))
     }
     return parts
 }
