@@ -106,6 +106,29 @@ class HalfEdgeToolsTest {
     }
 
     @Test
+    fun `the sides of cubes made one come back whole, not in slivers, and a side with a hole in it as one face`() {
+        assertEquals("a cube of six sides", 6, cube().faceList.size)
+        // two cubes corner in corner: three whole squares of each, and three with a corner taken out of them
+        val both = cube().union(shifted(cube(), Vector3(1.0, 1.0, 1.0)))
+        assertNull(both.check())
+        assertEquals(16.0 - 1.0, both.volume(), 1e-3)
+        assertEquals(List(6) { 4 } + List(6) { 6 }, both.faceList.map { both.faceEdges(it).size }.sorted())
+        assertEquals("the corners of both but those inside the other, and three where they cross", 8 + 8 - 2 + 6, both.vertexList.size)
+        // a square hole through the cube: the four sides, the four walls in the hole, and the top and the bottom each one face with a bridge to the hole
+        val hole = buildIndexedMesh { box(1.0, 1.0, 4.0) }.toHalfEdgeMesh()
+        val tube = cube().subtract(hole)
+        assertNull(tube.check())
+        assertEquals(8.0 - 2.0, tube.volume(), 1e-3)
+        assertEquals(10, tube.faceList.size)
+        assertEquals("of the cube, the hole's where it goes through, and where the two bridges meet the edges of the cube", 8 + 8 + 2, tube.vertexList.size)
+        assertEquals(2, tube.faceList.count { f -> tube.faceEdges(f).any { tube.isBridge(it) } })
+        // without joining, in pieces as the solid has them
+        val pieces = HalfEdgeMesh.ofSolid(cube().toSolid().subtract(hole.toSolid()), joined = false)
+        assertTrue(pieces.faceList.size > 10)
+        assertEquals(6.0, pieces.volume(), 1e-3)
+    }
+
+    @Test
     fun `what is made of two meshes has the colors and the layers of the faces it is made of`() {
         val a = cube()
         val height = a.layer("height")

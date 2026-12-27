@@ -456,9 +456,13 @@ fun HalfEdgeMesh.toSolid(): Solid {
  * those of [toSolid] are, the face has the group and the layers for faces of that face, and each of its corners the
  * color and the layers for vertices that face has at its place; a vertex the mean of those of its corners, of the
  * faces of meshes with colors or with that layer only, as where two meshes meet; white and 0 where there are none.
- * Of one whose shared is a number, the face has that as its group
+ * Of one whose shared is a number, the face has that as its group.
+ *
+ * With [joined] the faces cut from one polygon of [toSolid], those with the same [SolidFace], are made one again where
+ * they are next to each other, see [joinFaces], and a vertex left with two edges along one line taken out of them,
+ * so that a flat face that a boolean cut into slivers comes back whole, less what was cut away
  */
-fun HalfEdgeMesh.Companion.ofSolid(solid: Solid, epsilon: Double = 1e-5): HalfEdgeMesh {
+fun HalfEdgeMesh.Companion.ofSolid(solid: Solid, epsilon: Double = 1e-5, joined: Boolean = true): HalfEdgeMesh {
     val closed = solid.closed(epsilon)
     val index = HashMap<Vector3, Int>()
     val positions = ArrayList<Vector3>()
@@ -472,8 +476,26 @@ fun HalfEdgeMesh.Companion.ofSolid(solid: Solid, epsilon: Double = 1e-5): HalfEd
         for ((k, corner) in closed.polygons[p].vertices.withIndex()) s.mesh.weightsOnFace(s.face, corner.position).let { (at, weights) -> made[polygons[p][k]] += MadeOf(s.mesh, at, weights) }
     }
     val (colors, layers) = carried(made, from.map { s -> s?.let { it.mesh to it.face } })
-    return of(positions, polygons, closed.polygons.map { p -> p.vertices.map { it.texCoord } }, closed.polygons.mapIndexed { p, it -> from[p]?.group ?: (it.shared as? Int) ?: 0 },
+    val mesh = of(positions, polygons, closed.polygons.map { p -> p.vertices.map { it.texCoord } }, closed.polygons.mapIndexed { p, it -> from[p]?.group ?: (it.shared as? Int) ?: 0 },
         colors = colors, layersOf = layers, vertexOf = positions.indices.toList(), faceOf = polygons.indices.toList())
+    if (joined) mesh.joinPieces(from, epsilon)
+    return mesh
+}
+
+// the faces of each polygon [from] names, face for face, made one, and the vertices that leaves on a straight edge
+// between two faces, within [epsilon] of the line through their neighbours, taken out of it
+private fun HalfEdgeMesh.joinPieces(from: List<SolidFace?>, epsilon: Double) {
+    val pieces = from.indices.filter { from[it] != null }.groupBy { from[it]!! }.values.filter { it.size > 1 }
+    if (pieces.isEmpty()) return
+    val touched = pieces.flatten().flatMap { f -> faceEdges(f).map { origin[it] } }.distinct()
+    for (piece in pieces) joinFaces(piece)
+    for (v in touched) {
+        val o = if (out[v] >= 0) outgoing(v) else continue
+        if (o.size != 2) continue
+        val a = position(target(o[0])) - position(v)
+        val b = position(target(o[1])) - position(v)
+        if (a.cross(b).length <= epsilon * (a.length + b.length) && a.dot(b) < 0.0) dissolveBetween(v)
+    }
 }
 
 // of what a vertex of a mesh made anew of others is made: the vertices [at] of [mesh], by so much each
