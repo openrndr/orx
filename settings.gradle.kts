@@ -65,6 +65,7 @@ include(
         "orx-math",
         "orx-mesh",
         "orx-mesh-generators",
+        "orx-mesh-halfedge",
         "orx-mesh-noise",
         "orx-jvm:orx-minim",
         "orx-jvm:orx-kotlin-parser",

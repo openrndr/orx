@@ -63,6 +63,7 @@ catalog {
         library("math", "org.openrndr.extra:orx-math:$version")
         library("mesh-core", "org.openrndr.extra:orx-mesh:$version")
         library("mesh-generators", "org.openrndr.extra:orx-mesh-generators:$version")
+        library("mesh-halfedge", "org.openrndr.extra:orx-mesh-halfedge:$version")
         library("mesh-noise", "org.openrndr.extra:orx-mesh-noise:$version")
         library("no-clear", "org.openrndr.extra:orx-no-clear:$version")
         library("noise", "org.openrndr.extra:orx-noise:$version")

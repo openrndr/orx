@@ -87,6 +87,7 @@ val publishedProjects = listOf(
     ":orx-math",
     ":orx-mesh",
     ":orx-mesh-generators",
+    ":orx-mesh-halfedge",
     ":orx-mesh-noise",
     ":orx-module-catalog",
     ":orx-no-clear",

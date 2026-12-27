@@ -46,6 +46,7 @@ To make use of these extensions clone the [OPENRNDR template](https://github.com
 | [`orx-math`](orx-math/) | A toolbox of mathematical building blocks: interpolation between and across values, matching two sets of points, smooth interpolation of scattered data, complex numbers, matrices and vibration patterns of shapes. |
 | [`orx-mesh`](orx-mesh/) | Data structures and utilities for representing, manipulating,  and transforming 3D polygon meshes. |
 | [`orx-mesh-generators`](orx-mesh-generators/) | 3D-mesh generating functions and DSL. |
+| [`orx-mesh-halfedge`](orx-mesh-halfedge/) | A half-edge mesh for modelling: Euler operators, traversal, selections and conversion to and from orx-mesh. |
 | [`orx-mesh-noise`](orx-mesh-noise/) | Generate random samples on the surface of a mesh. |
 | [`orx-module-catalog`](orx-module-catalog/) | Gradle version catalog with ORX dependency definitions  and bundles for `openrndr-template`. |
 | [`orx-no-clear`](orx-no-clear/) | Classical "draw-without-clearing-the-screen" functionality. |

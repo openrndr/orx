@@ -1,12 +1,13 @@
 package org.openrndr.extra.mesh.csg
 
 import org.openrndr.extra.mesh.IndexedPolygon
+import org.openrndr.extra.mesh.PointGrid
+import org.openrndr.extra.mesh.weldGroups
 import org.openrndr.extra.mesh.MeshData
 import org.openrndr.extra.mesh.VertexData
 import org.openrndr.math.Vector2
 import org.openrndr.math.Vector3
 import kotlin.math.abs
-import kotlin.math.floor
 import kotlin.math.max
 import kotlin.math.sqrt
 
@@ -27,60 +28,6 @@ private class ClosedPolygons(
     val corners: List<List<CsgVertex>>,
     val planes: List<CsgPlane>
 )
-
-/** a grid of cells of [size] in which points are found by where they are */
-private class PointGrid(val size: Double) {
-    private val cells = HashMap<Long, MutableList<Int>>()
-
-    private fun cell(v: Double) = floor(v / size).toLong()
-    private fun key(x: Long, y: Long, z: Long) = (x * 73856093L) xor (y * 19349663L) xor (z * 83492791L)
-
-    fun add(index: Int, p: Vector3) {
-        cells.getOrPut(key(cell(p.x), cell(p.y), cell(p.z))) { ArrayList(2) } += index
-    }
-
-    /** every point in the cells that [min] to [max] overlaps, and possibly some others */
-    fun near(min: Vector3, max: Vector3, action: (Int) -> Unit) {
-        for (x in cell(min.x)..cell(max.x)) for (y in cell(min.y)..cell(max.y)) for (z in cell(min.z)..cell(max.z)) {
-            cells[key(x, y, z)]?.forEach(action)
-        }
-    }
-}
-
-/** the root of [i] in the forest of [parent], its path shortened on the way */
-private fun root(parent: IntArray, i: Int): Int {
-    var r = i
-    while (parent[r] != r) r = parent[r]
-    var j = i
-    while (parent[j] != r) { val next = parent[j]; parent[j] = r; j = next }
-    return r
-}
-
-/** the points of [p] within [epsilon] of each other, also through others, as one: for each its group, and the groups */
-private fun weld(p: List<Vector3>, epsilon: Double): Pair<IntArray, Int> {
-    val parent = IntArray(p.size) { it }
-    val grid = PointGrid(epsilon)
-    val reach = Vector3(epsilon, epsilon, epsilon)
-    val e2 = epsilon * epsilon
-    for (i in p.indices) {
-        grid.near(p[i] - reach, p[i] + reach) { j ->
-            if (p[i].squaredDistanceTo(p[j]) <= e2) {
-                val a = root(parent, i); val b = root(parent, j)
-                if (a != b) parent[max(a, b)] = minOf(a, b)
-            }
-        }
-        grid.add(i, p[i])
-    }
-    val group = IntArray(p.size) { -1 }
-    var groups = 0
-    val ofRoot = IntArray(p.size) { -1 }
-    for (i in p.indices) {
-        val r = root(parent, i)
-        if (ofRoot[r] < 0) ofRoot[r] = groups++
-        group[i] = ofRoot[r]
-    }
-    return group to groups
-}
 
 /** [corners] without corners that repeat the one before, nor spikes that go out and back along one edge */
 private fun withoutRepeats(indices: List<Int>, corners: List<CsgVertex>): Pair<List<Int>, List<CsgVertex>> {
@@ -155,7 +102,7 @@ private fun closedPolygons(solid: Solid, epsilon: Double): ClosedPolygons {
     val source = solid.polygons
     val points = ArrayList<Vector3>()
     for (p in source) for (v in p.vertices) points += v.position
-    val (group, groups) = weld(points, epsilon)
+    val (group, groups) = weldGroups(points, epsilon)
 
     // the place of a group: the mean of its points
     val sum = Array(groups) { Vector3.ZERO }
