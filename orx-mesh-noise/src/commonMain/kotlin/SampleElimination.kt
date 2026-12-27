@@ -28,6 +28,7 @@ import org.openrndr.extra.mesh.Point
 import org.openrndr.extra.mesh.position
 import org.openrndr.math.Vector2
 import org.openrndr.math.Vector3
+import org.openrndr.shape.Rectangle
 import kotlin.math.abs
 import kotlin.math.ceil
 import kotlin.math.floor
@@ -40,7 +41,9 @@ import kotlin.random.Random
 /*
  * Points spread as blue noise, as a Poisson disk sample set is, none too near another, by weighted sample elimination:
  * of many more points thrown at random, the one most crowded by its neighbours taken away, again and again, until as
- * many as are wanted are left; on the surface of a mesh, or in the unit square, tiling it
+ * many as are wanted are left; on the surface of a mesh, in a rectangle, or in the unit square, tiling it. On a mesh
+ * and in a rectangle they can follow a density: more of them where it is higher, as near to each other as there are
+ * of them there
  */
 
 /**
@@ -72,14 +75,19 @@ data class SurfaceSample(
  * @param progressive when true the points are in an order in which every first part of them is spread out as well,
  *                    such that the first n of them can be used for any n
  * @param random the random number generator for the points that are thrown
+ * @param density how dense the points are at a position on the surface, relatively, 0 or more: where it is twice as
+ *                high there are twice as many points, nearer to each other by the square root of two; uniform where
+ *                it is null. Points are kept apart by at most four times as far as on average, so that where the
+ *                density is under a sixteenth of the average they are as many as it says, but spread less evenly
  * @return a list of [SurfaceSample], each with its triangle, barycentric coordinates, position and normal
  */
 fun IMeshData.blueNoiseSamples(
     count: Int,
     oversample: Int = 5,
     progressive: Boolean = false,
-    random: Random = Random.Default
-): List<SurfaceSample> = blueNoiseEx(count, oversample, progressive, random) { index, triangle, vertexData, b ->
+    random: Random = Random.Default,
+    density: ((Vector3) -> Double)? = null
+): List<SurfaceSample> = blueNoiseEx(count, oversample, progressive, random, density) { index, triangle, vertexData, b ->
     val normal = if (triangle.normals.isNotEmpty() && vertexData.normals.isNotEmpty()) {
         val n = vertexData.normals
         (n[triangle.normals[0]] * b.x + n[triangle.normals[1]] * b.y + n[triangle.normals[2]] * b.z).normalized
@@ -96,8 +104,9 @@ fun IMeshData.blueNoise(
     count: Int,
     oversample: Int = 5,
     progressive: Boolean = false,
-    random: Random = Random.Default
-): List<Vector3> = blueNoiseEx(count, oversample, progressive, random) { _, triangle, vertexData, b ->
+    random: Random = Random.Default,
+    density: ((Vector3) -> Double)? = null
+): List<Vector3> = blueNoiseEx(count, oversample, progressive, random, density) { _, triangle, vertexData, b ->
     positionSampleFunction(triangle, vertexData, b)
 }
 
@@ -109,8 +118,9 @@ fun IMeshData.blueNoisePoints(
     count: Int,
     oversample: Int = 5,
     progressive: Boolean = false,
-    random: Random = Random.Default
-): List<Point> = blueNoiseEx(count, oversample, progressive, random) { _, triangle, vertexData, b ->
+    random: Random = Random.Default,
+    density: ((Vector3) -> Double)? = null
+): List<Point> = blueNoiseEx(count, oversample, progressive, random, density) { _, triangle, vertexData, b ->
     pointSampleFunction(triangle, vertexData, b)
 }
 
@@ -124,6 +134,7 @@ fun <T> IMeshData.blueNoiseEx(
     oversample: Int = 5,
     progressive: Boolean = false,
     random: Random = Random.Default,
+    density: ((Vector3) -> Double)? = null,
     sampleFunction: (index: Int, triangle: IIndexedPolygon, vertexData: IVertexData, barycentric: Barycentric) -> T
 ): List<T> {
     require(count >= 0) { "count must not be negative" }
@@ -140,25 +151,93 @@ fun <T> IMeshData.blueNoiseEx(
     require(total > 0.0) { "the mesh has no area" }
 
     // uniformly over the surface: a triangle by its area, a place on it by uniform barycentric coordinates
-    val thrownTriangles = IntArray(count * max(oversample, 1))
-    val thrown = List(thrownTriangles.size) {
-        val t = firstAtLeast(cumulative, random.nextDouble() * total)
-        thrownTriangles[it] = t
-        uniformBarycentric(random.nextDouble(), random.nextDouble())
+    class OnSurface(val triangle: Int, val barycentric: Barycentric) {
+        val position = triangles[triangle].position(vertexData, barycentric)
     }
-    val positions = List(thrown.size) { triangles[thrownTriangles[it]].position(vertexData, thrown[it]) }
+    val thrown = throwSamples(count * max(oversample, 1), random, {
+        OnSurface(firstAtLeast(cumulative, random.nextDouble() * total), uniformBarycentric(random.nextDouble(), random.nextDouble()))
+    }, density?.let { d -> { s: OnSurface -> d(s.position) } })
+    val kept = keepSpread(thrown.samples.map { it.position }, thrown.densities, thrown.meanDensity, count, total, progressive)
+    return kept.map { thrown.samples[it].let { s -> sampleFunction(s.triangle, triangles[s.triangle], vertexData, s.barycentric) } }
+}
 
-    val kept = if (thrown.size > count) {
-        // the largest disk radius for so many on so much surface, packed hexagonally, and the reach of weights twice
-        val reach = 2.0 * sqrt(total / (count * 2.0 * sqrt(3.0)))
-        val order = eliminate(thrown.size, count, reach, Neighbours3D(positions, reach)::near).take(count)
-        if (progressive) progressively(order, reach, sqrt(2.0)) { subset, r ->
-            Neighbours3D(subset.map { positions[it] }, r)::near
-        } else order
-    } else {
-        thrown.indices.toList()
+/**
+ * Generates [count] positions in this rectangle as blue noise, see [blueNoiseSamples]: [oversample] times as many are
+ * thrown at random, of which the most crowded are eliminated one by one.
+ *
+ * @param count the number of positions to generate
+ * @param oversample how many times as many positions are thrown before elimination, 5 is usually enough
+ * @param progressive when true the positions are in an order in which every first part of them is spread out as well
+ * @param random the random number generator for the positions that are thrown
+ * @param density how dense the positions are at a position in the rectangle, relatively, 0 or more, see
+ *                [blueNoiseSamples]; uniform where it is null
+ */
+fun Rectangle.blueNoise(
+    count: Int,
+    oversample: Int = 5,
+    progressive: Boolean = false,
+    random: Random = Random.Default,
+    density: ((Vector2) -> Double)? = null
+): List<Vector2> {
+    require(count >= 0) { "count must not be negative" }
+    if (count == 0) return emptyList()
+    val area = abs(width * height)
+    require(area > 0.0) { "the rectangle has no area" }
+    val thrown = throwSamples(count * max(oversample, 1), random, { Vector2(x + random.nextDouble() * width, y + random.nextDouble() * height) }, density)
+    return keepSpread(thrown.samples.map { it.xy0 }, thrown.densities, thrown.meanDensity, count, area, progressive).map { thrown.samples[it] }
+}
+
+/** samples thrown, with the density at each where there is one, and the mean of the density over all thrown at */
+private class Thrown<S>(val samples: List<S>, val densities: DoubleArray?, val meanDensity: Double)
+
+/**
+ * [n] samples, of [uniform] where there is no [density], or else of it as many more as there are rejected, kept where
+ * a random fraction of the highest density seen is under theirs, so that there are as many as the density says. The
+ * highest is first looked for at 1024 of them, and the mean is that of all
+ */
+private fun <S> throwSamples(n: Int, random: Random, uniform: () -> S, density: ((S) -> Double)?): Thrown<S> {
+    if (density == null) return Thrown(List(n) { uniform() }, null, 1.0)
+    var tried = 0
+    var sum = 0.0
+    var most = 0.0
+    fun at(s: S) = density(s).also { d ->
+        require(d >= 0.0) { "the density must not be negative" }
+        tried++
+        sum += d
+        most = max(most, d)
     }
-    return kept.map { sampleFunction(thrownTriangles[it], triangles[thrownTriangles[it]], vertexData, thrown[it]) }
+    repeat(1024) { at(uniform()) }
+    require(most > 0.0) { "the density is 0 everywhere it was looked at" }
+    val samples = ArrayList<S>(n)
+    val densities = DoubleArray(n)
+    while (samples.size < n) {
+        val s = uniform()
+        val d = at(s)
+        if (random.nextDouble() * most < d) {
+            densities[samples.size] = d
+            samples += s
+        }
+    }
+    return Thrown(samples, densities, sum / tried)
+}
+
+/** how much further apart than on average points are kept where the density is low */
+private const val MOST_REACH = 4.0
+
+/**
+ * Which [count] of [positions] to keep, spread over [area], by elimination, with the [densities] at them, of [mean]
+ * over the area, or uniformly where there are none; in a progressive order where [progressive] is true
+ */
+private fun keepSpread(positions: List<Vector3>, densities: DoubleArray?, mean: Double, count: Int, area: Double, progressive: Boolean): List<Int> {
+    if (positions.size <= count) return positions.indices.toList()
+    // the largest disk radius for so many on so much surface, packed hexagonally, and the reach of weights twice;
+    // where the density is higher as much less as there are more of them there
+    val reach = 2.0 * sqrt(area / (count * 2.0 * sqrt(3.0)))
+    val reaches = DoubleArray(positions.size) { if (densities == null) reach else min(reach * sqrt(mean / densities[it]), MOST_REACH * reach) }
+    val order = eliminate(positions.size, count, Neighbours3D(positions, reaches)::near).take(count)
+    return if (progressive) progressively(order, sqrt(2.0)) { subset, scale ->
+        Neighbours3D(subset.map { positions[it] }, DoubleArray(subset.size) { reaches[subset[it]] * scale })::near
+    } else order
 }
 
 /**
@@ -205,7 +284,7 @@ fun tiledBlueNoise(count: Int, oversample: Int = 5, random: Random = Random.Defa
                     ax = min(ax, 1.0 - ax)
                     ay = min(ay, 1.0 - ay)
                     val d = sqrt(ax * ax + ay * ay)
-                    if (d < reach) visit(j, d)
+                    if (d < reach) visit(j, d / reach)
                 }
             }
         }
@@ -213,8 +292,8 @@ fun tiledBlueNoise(count: Int, oversample: Int = 5, random: Random = Random.Defa
 
     val reach = 2.0 * sqrt(1.0 / (count * 2.0 * sqrt(3.0)))
     val all = thrown.indices.toList()
-    val kept = eliminate(thrown.size, count, reach, neighbours(all, reach)).take(count)
-    return progressively(kept, reach, sqrt(2.0), ::neighbours).map { thrown[it] }
+    val kept = eliminate(thrown.size, count, neighbours(all, reach)).take(count)
+    return progressively(kept, sqrt(2.0)) { subset, scale -> neighbours(subset, reach * scale) }.map { thrown[it] }
 }
 
 /** the index of the first of the ascending [values] that is at least [value], the last index when none is */
@@ -237,15 +316,15 @@ private fun IIndexedPolygon.faceNormal(vertexData: IVertexData): Vector3 {
 
 /**
  * Which [keep] of [count] points to keep, eliminating the rest, the most crowded first: each weighed by its neighbours
- * within [reach], as [near] gives them for a point with their distances, by (1 - d / reach) to the power 8, nearer than
- * a little of reach counted as that near, as Yuksel limits weights.
+ * within reach, as [near] gives them for a point with their distances as parts of the reach between the two, u, by
+ * (1 - u) to the power 8, nearer than a little of the reach counted as that near, as Yuksel limits weights.
  *
  * @return the indices of the points, the kept first, then the eliminated, the last eliminated first
  */
-private fun eliminate(count: Int, keep: Int, reach: Double, near: (Int, (Int, Double) -> Unit) -> Unit): IntArray {
+private fun eliminate(count: Int, keep: Int, near: (Int, (Int, Double) -> Unit) -> Unit): IntArray {
     require(keep in 1 until count) { "keep fewer than there are, and some" }
-    val limit = reach * (1.0 - (keep.toDouble() / count).pow(1.5)) * 0.65
-    fun weight(d: Double) = (1.0 - max(d, limit) / reach).coerceAtLeast(0.0).pow(8.0)
+    val limit = (1.0 - (keep.toDouble() / count).pow(1.5)) * 0.65
+    fun weight(u: Double) = (1.0 - max(u, limit)).coerceAtLeast(0.0).pow(8.0)
     val w = DoubleArray(count)
     for (i in 0 until count) near(i) { j, d -> if (j != i) w[i] += weight(d) }
 
@@ -295,23 +374,23 @@ private fun eliminate(count: Int, keep: Int, reach: Double, near: (Int, (Int, Do
 }
 
 /**
- * [kept] ordered such that every first half of it is spread out too: half of it eliminated with a reach larger by
+ * [kept] ordered such that every first half of it is spread out too: half of it eliminated with reaches larger by
  * [grow], the rest after it, the last eliminated first, and so on down
  *
- * @param neighboursOf the neighbours of the points of a subset of [kept], by their indices in the subset
+ * @param neighboursOf the neighbours of the points of a subset of [kept], by their indices in the subset, with the
+ * reaches so many times larger
  */
 private fun progressively(
     kept: List<Int>,
-    reach: Double,
     grow: Double,
     neighboursOf: (List<Int>, Double) -> (Int, (Int, Double) -> Unit) -> Unit
 ): List<Int> {
     var current = kept
-    var r = reach
+    var scale = 1.0
     val tail = ArrayDeque<List<Int>>()
     while (current.size >= 3) {
-        r *= grow
-        val order = eliminate(current.size, current.size / 2, r, neighboursOf(current, r)).map { current[it] }
+        scale *= grow
+        val order = eliminate(current.size, current.size / 2, neighboursOf(current, scale)).map { current[it] }
         tail.addFirst(order.drop(current.size / 2))
         current = order.take(current.size / 2)
     }
@@ -319,12 +398,14 @@ private fun progressively(
 }
 
 /**
- * The neighbours of [points] within [reach], by a grid of cells at least that wide, at most 1000 cells along the
- * longest side of the bounds of the points, such that the index of a cell fits an Int
+ * The neighbours of [points], each within the mean of its reach and theirs, of [reaches], by a grid of cells as wide as
+ * the reaches are on average, at most 1000 cells along the longest side of the bounds of the points, such that the
+ * index of a cell fits an Int
  */
-private class Neighbours3D(private val points: List<Vector3>, private val reach: Double) {
+private class Neighbours3D(private val points: List<Vector3>, private val reaches: DoubleArray) {
     private val origin: Vector3
     private val size: Double
+    private val most = reaches.max()
     private val nx: Int
     private val ny: Int
     private val nz: Int
@@ -339,7 +420,7 @@ private class Neighbours3D(private val points: List<Vector3>, private val reach:
         }
         origin = lo
         val extent = hi - lo
-        size = max(reach, max(extent.x, max(extent.y, extent.z)) / 1000.0)
+        size = max(reaches.average(), max(extent.x, max(extent.y, extent.z)) / 1000.0)
         nx = ceil(extent.x / size).toInt() + 1
         ny = ceil(extent.y / size).toInt() + 1
         nz = ceil(extent.z / size).toInt() + 1
@@ -351,18 +432,23 @@ private class Neighbours3D(private val points: List<Vector3>, private val reach:
     private fun cell(v: Double) = floor(v / size).toInt()
     private fun key(x: Int, y: Int, z: Int) = x + nx * (y + ny * z)
 
+    /** visits the neighbours of point [i] with their distances as parts of the reach between the two */
     fun near(i: Int, visit: (Int, Double) -> Unit) {
         val p = points[i]
+        val r = reaches[i]
+        // as far as the reach between it and the one of the largest reach
+        val k = ceil((r + most) / 2.0 / size).toInt()
         val x = cell(p.x - origin.x)
         val y = cell(p.y - origin.y)
         val z = cell(p.z - origin.z)
-        for (c in max(z - 1, 0)..min(z + 1, nz - 1)) {
-            for (b in max(y - 1, 0)..min(y + 1, ny - 1)) {
-                for (a in max(x - 1, 0)..min(x + 1, nx - 1)) {
+        for (c in max(z - k, 0)..min(z + k, nz - 1)) {
+            for (b in max(y - k, 0)..min(y + k, ny - 1)) {
+                for (a in max(x - k, 0)..min(x + k, nx - 1)) {
                     val inCell = cells[key(a, b, c)] ?: continue
                     for (j in inCell) {
                         val d = (points[j] - p).length
-                        if (d < reach) visit(j, d)
+                        val between = (r + reaches[j]) / 2.0
+                        if (d < between) visit(j, d / between)
                     }
                 }
             }

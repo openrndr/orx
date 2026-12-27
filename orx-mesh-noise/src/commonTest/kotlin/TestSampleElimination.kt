@@ -7,6 +7,7 @@ import org.openrndr.extra.mesh.noise.tiledBlueNoise
 import org.openrndr.extra.mesh.noise.uniform
 import org.openrndr.math.Vector2
 import org.openrndr.math.Vector3
+import org.openrndr.shape.Rectangle
 import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.cos
@@ -16,6 +17,7 @@ import kotlin.math.sqrt
 import kotlin.random.Random
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertTrue
 
 class TestSampleElimination {
@@ -102,5 +104,48 @@ class TestSampleElimination {
         assertEquals(mesh.blueNoise(50, random = Random(1)), mesh.blueNoise(50, random = Random(1)))
         assertEquals(0, mesh.blueNoise(0).size)
         assertEquals(10, mesh.blueNoise(10, oversample = 1).size)
+    }
+
+    @Test
+    fun blueNoiseInARectangleIsInItAndSpreadOut() {
+        val rectangle = Rectangle(10.0, 20.0, 3.0, 2.0)
+        val count = 400
+        val positions = rectangle.blueNoise(count, progressive = true, random = Random(7))
+        assertEquals(count, positions.size)
+        assertTrue(positions.all { it in rectangle }, "in the rectangle")
+        val apart = nearest(positions.map { it.xy0 }) / largest(rectangle.area, count)
+        assertTrue(apart > 1.2, "the nearest two at least 1.2 times the largest disk radius apart, $apart")
+        val first = nearest(positions.take(count / 4).map { it.xy0 }) / largest(rectangle.area, count / 4)
+        assertTrue(first > 1.0, "the first quarter spread out too, $first")
+    }
+
+    @Test
+    fun blueNoiseFollowsADensity() {
+        // three times as dense on the right as on the left
+        val rectangle = Rectangle(0.0, 0.0, 2.0, 1.0)
+        val count = 2000
+        val positions = rectangle.blueNoise(count, random = Random(3)) { if (it.x > 1.0) 3.0 else 1.0 }
+        val (right, left) = positions.partition { it.x > 1.0 }
+        assertEquals(0.75, right.size.toDouble() / count, 0.03, "three quarters on the right")
+        // each half spread out for as many as are in it, away from where the two meet
+        for ((half, x) in listOf(left to 0.0..0.9, right to 1.1..2.0)) {
+            val inner = half.filter { it.x in x }.map { it.xy0 }
+            val apart = nearest(inner) / largest(1.0, half.size)
+            assertTrue(apart > 1.0, "the nearest two of a half at least the largest disk radius for it apart, $apart")
+        }
+        // nowhere where it is 0, and not where it is less than 0
+        assertTrue(rectangle.blueNoise(200, random = Random(3)) { if (it.x > 1.0) 1.0 else 0.0 }.all { it.x > 1.0 })
+        assertFailsWith<IllegalArgumentException> { rectangle.blueNoise(10) { -1.0 } }
+        assertFailsWith<IllegalArgumentException> { rectangle.blueNoise(10) { 0.0 } }
+    }
+
+    @Test
+    fun blueNoiseOverTheSurfaceOfABallFollowsADensity() {
+        val mesh = ball(0.5, 48, 24)
+        val samples = mesh.blueNoiseSamples(400, random = Random(5)) { p -> if (p.y > 0.0) 1.0 else 0.0 }
+        assertEquals(400, samples.size)
+        assertTrue(samples.all { it.position.y > 0.0 }, "on the upper half only")
+        val apart = nearest(samples.map { it.position }) / largest(PI * 0.5, 400)
+        assertTrue(apart > 1.1, "spread out over the upper half, $apart")
     }
 }

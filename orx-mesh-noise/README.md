@@ -2,7 +2,9 @@
 
 Generate random samples on the surface of a mesh: uniformly distributed with `uniform()`, or
 evenly spread blue noise with `blueNoise()`, by weighted sample elimination (Yuksel 2015).
-`tiledBlueNoise()` makes tileable 2D blue noise.
+`Rectangle.blueNoise()` does the same in a rectangle, and `tiledBlueNoise()` makes tileable 2D blue noise.
+On a mesh and in a rectangle a `density` function makes them denser where it is higher, kept apart by as
+much as there are of them there, as for stippling an image.
 
 The points are spread by surface area: a triangle twice as large receives twice as many points,
 however the mesh is tessellated. Use them to scatter objects over a model, such as hair, grass,
