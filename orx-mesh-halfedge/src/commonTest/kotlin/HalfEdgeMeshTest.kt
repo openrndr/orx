@@ -172,7 +172,23 @@ class HalfEdgeMeshTest {
     }
 
 
-    private fun rims(m: HalfEdgeMesh) = (0 until m.halfEdges).filter { m.origin[it] >= 0 && m.face[it] < 0 }.map { h -> m.loop(h).min() }.distinct().size
+    @Test
+    fun `the triangles of a face with a hole as half-edges are those of the face, each corner its own, and cover it`() {
+        val m = holed(listOf(Vector3.ZERO))
+        val f = m.faceList.single()
+        val edges = m.faceTriangleEdges(f)
+        assertEquals(m.faceTriangles(f), edges.map { (a, b, c) -> Triple(m.origin[a], m.origin[b], m.origin[c]) })
+        val used = edges.flatMap { it.toList() }.toSet()
+        assertTrue("half-edges of the face", used.all { m.face[it] == f })
+        assertEquals("every corner of it, those at the bridge too", m.faceEdges(f).toSet(), used)
+        val area = edges.sumOf { (a, b, c) ->
+            val p = m.position(m.origin[a])
+            (m.position(m.origin[b]) - p).cross(m.position(m.origin[c]) - p).y / 2.0
+        }
+        assertEquals(15.0, area, 1e-6)
+    }
+
+    private fun rims(m: HalfEdgeMesh) =(0 until m.halfEdges).filter { m.origin[it] >= 0 && m.face[it] < 0 }.map { h -> m.loop(h).min() }.distinct().size
 
     @Test
     fun `a face deleted leaves a hole, and takes the edges and vertices only it had`() {

@@ -33,6 +33,17 @@ fun HalfEdgeMesh.faceTriangles(f: Int): List<Triple<Int, Int, Int>> {
     return out
 }
 
+/**
+ * the triangles of the face [f] as [faceTriangles] has them, each the three half-edges of the corners it has, the ones
+ * that leave them: unlike vertices these tell apart the two corners of a vertex that a bridge to a hole goes through,
+ * and carry what belongs to a corner, like its texture coordinates
+ */
+fun HalfEdgeMesh.faceTriangleEdges(f: Int): List<Triple<Int, Int, Int>> {
+    val out = ArrayList<Triple<Int, Int, Int>>()
+    ears(f) { a, b, d -> out += Triple(a, b, d) }
+    return out
+}
+
 internal fun HalfEdgeMesh.ears(f: Int, clip: (Int, Int, Int) -> Unit) {
     val c = faceEdges(f).toMutableList()
     if (c.size < 3) return
