@@ -18,15 +18,15 @@ import kotlin.random.Random
 
 /**
  * Blue noise on the surface of a mesh that follows a density: 3000 points each, spread by weighted sample elimination,
- * more of them where the density is higher and kept apart by as much as there are of them there. On the left the
- * density goes up from the chin to the top of the head, on the right it is high in patches, by simplex noise, and low
+ * more of them where the density is higher and kept apart by as much as there are of them there. At the top the
+ * density goes up from the chin to the top of the head, at the bottom it is high in patches, by simplex noise, and low
  * between them. The mesh itself is drawn dark beneath the points.
  *
  * Drag to orbit, scroll to zoom.
  */
 fun main() = application {
     configure {
-        width = 1280
+        width = 720
         height = 720
         multisample = WindowMultisample.SampleCount(4)
     }
@@ -41,12 +41,12 @@ fun main() = application {
 
         val sphere = sphereMesh(radius = 0.018)
         extend(Orbital()) {
-            eye = Vector3(0.0, 0.0, 3.2)
+            eye = Vector3(0.0, 0.0, 3.0)
         }
         extend {
             drawer.clear(ColorRGBa.GRAY.shade(0.25))
-            for ((x, points) in listOf(-1.45 to upwards, 1.45 to patches)) drawer.isolated {
-                drawer.translate(x, 0.0, 0.0)
+            for ((y, points) in listOf(1.05 to upwards, -1.05 to patches)) drawer.isolated {
+                drawer.translate(0.0, y, 0.0)
                 drawer.shadeStyle = shadeStyle {
                     fragmentTransform = "x_fill = vec4(vec3(0.12) * (v_viewNormal.z * 0.5 + 0.5), 1.0);"
                 }
