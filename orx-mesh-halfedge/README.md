@@ -15,6 +15,20 @@ as one loop over bridges.
 - Questions: `area()`, `volume()`, `isClosed()`, `rims()`, `islands()`, `genus()`, `raycast()`, `nearest()`,
   curvature, and the shortest ways along edges with `distances()` and `path()`.
 - Mending: `orientedPolygons()`, `flip()`, `faceOut()`, `removeDegenerate()`.
-
-The result of constructive solid geometry in orx-mesh is made a closed half-edge mesh by
-`solid.toClosedMeshData().toHalfEdgeMesh()`.
+- Modelling: `extrude()`, `inset()`, `poke()`, `bevelEdges()`, `chamferEdges()`, `chamferVertices()`, `bridge()`,
+  `bridgeFaces()`, `fillHole()`, `loopCut()`, `slide()`, `spin()`, `dissolveEdges()`, `dissolveFlat()`, `rip()`,
+  `weldRims()` and faces cut out of faces with `cutFace()`.
+- Subdividing: Catmull-Clark with creases by `subdivide()`, Loop by `subdivideLoop()`, `subdivideSqrt3()` and
+  `dooSabin()`; `simplify()` and `remesh()` the other way.
+- Cutting: `slice()`, `split()`, `knife()`, `stamp()`, `grooves()`, `plates()`, and `trimmedUnder()` for open
+  surfaces. `union()`, `subtract()` and `intersect()` go through the constructive solid geometry of orx-mesh,
+  `toSolid()` and `HalfEdgeMesh.ofSolid()`, which keep the groups and texture coordinates of the faces.
+- Deforming: `smooth()`, `smoothImplicit()`, `relax()`, `offset()`, `displace()`, `twist()`, `bend()`, `taper()`,
+  a `Lattice`, `shrinkwrap()` and `deformRigid()`.
+- Building: `solidified()`, `mirrored()`, `symmetrized()`, `kaleidoscope()`, `dual()`, `wireframe()`, `struts()`,
+  `joints()`, `convexHull()`, `geodesic()`, `HalfEdgeMesh.spun()`, `loft()`, `sweep()`, Coons `patches()` and
+  `beveled()` outlines by a `BevelProfile`.
+- Texture coordinates: `unwrap()` by seams, `unwrapPlanar()`, `unwrapBox()`, `unwrapSphere()`, `unwrapCylinder()`,
+  `relaxTexCoords()`.
+- A `SurfaceIndex` of boxes for many questions at once: `index()`, `contains()`, `selfIntersections()`; and the
+  text of obj files with `toObj()` and `HalfEdgeMesh.ofObj()`.

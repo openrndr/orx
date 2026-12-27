@@ -26,7 +26,8 @@ private class ClosedPolygons(
     val positions: List<Vector3>,
     val indices: List<IntArray>,
     val corners: List<List<CsgVertex>>,
-    val planes: List<CsgPlane>
+    val planes: List<CsgPlane>,
+    val shared: List<Any?>
 )
 
 /** [corners] without corners that repeat the one before, nor spikes that go out and back along one edge */
@@ -113,11 +114,12 @@ private fun closedPolygons(solid: Solid, epsilon: Double): ClosedPolygons {
     var indices = ArrayList<List<Int>>()
     var corners = ArrayList<List<CsgVertex>>()
     var planes = ArrayList<CsgPlane>()
+    val shared = ArrayList<Any?>()
     var k = 0
     for (p in source) {
         val (i, c) = withoutRepeats(p.vertices.indices.map { group[k + it] }, p.vertices)
         k += p.vertices.size
-        if (i.size >= 3) { indices += i; corners += c; planes += p.plane }
+        if (i.size >= 3) { indices += i; corners += c; planes += p.plane; shared += p.shared }
     }
 
     // each place moved onto the planes of its polygons that it lies on, within the epsilon
@@ -182,16 +184,18 @@ private fun closedPolygons(solid: Solid, epsilon: Double): ClosedPolygons {
     val keptIndices = ArrayList<IntArray>(indices.size)
     val keptCorners = ArrayList<List<CsgVertex>>(indices.size)
     val keptPlanes = ArrayList<CsgPlane>(indices.size)
+    val keptShared = ArrayList<Any?>(indices.size)
     for (n in indices.indices) {
         val (i, c) = withoutRepeats(indices[n], corners[n])
         if (i.size >= 3 && !isThin(i, positions, epsilon)) {
             keptIndices += i.toIntArray()
             keptCorners += c.mapIndexed { m, v -> CsgVertex(positions[i[m]], v.normal, v.texCoord) }
             keptPlanes += planes[n]
+            keptShared += shared[n]
         }
     }
     planes = keptPlanes
-    return ClosedPolygons(positions, keptIndices, keptCorners, planes)
+    return ClosedPolygons(positions, keptIndices, keptCorners, planes, keptShared)
 }
 
 /**
@@ -199,11 +203,11 @@ private fun closedPolygons(solid: Solid, epsilon: Double): ClosedPolygons {
  * planes of its polygons, every corner that lies on an edge of a polygon put into that polygon, and polygons thinner
  * than [epsilon] dropped. Where the solids combined were closed, every edge of the result is then shared by two of
  * its polygons, along it the opposite way, at exactly the same places. Polygons stay whole, with the corners put into
- * their edges, which lie in a line with their neighbours.
+ * their edges, which lie in a line with their neighbours, and each its [CsgPolygon.shared].
  */
 fun Solid.closed(epsilon: Double = 1e-5): Solid {
     val c = closedPolygons(this, epsilon)
-    return Solid(c.corners.indices.map { CsgPolygon(c.corners[it], c.planes[it]) })
+    return Solid(c.corners.indices.map { CsgPolygon(c.corners[it], c.planes[it], c.shared[it]) })
 }
 
 /**

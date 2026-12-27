@@ -88,8 +88,8 @@ class CsgPlane(val normal: Vector3, val w: Double) {
                         b.add(v)
                     }
                 }
-                if (f.size >= 3) front.add(CsgPolygon(f, polygon.plane))
-                if (b.size >= 3) back.add(CsgPolygon(b, polygon.plane))
+                if (f.size >= 3) front.add(CsgPolygon(f, polygon.plane, polygon.shared))
+                if (b.size >= 3) back.add(CsgPolygon(b, polygon.plane, polygon.shared))
             }
         }
     }
@@ -111,9 +111,12 @@ class CsgPlane(val normal: Vector3, val w: Double) {
     }
 }
 
-/** a convex polygon of a [Solid], its [vertices] counterclockwise seen from the front of its [plane] */
-class CsgPolygon(val vertices: List<CsgVertex>, val plane: CsgPlane) {
-    fun flipped() = CsgPolygon(vertices.reversed().map { it.flipped() }, plane.flipped())
+/**
+ * a convex polygon of a [Solid], its [vertices] counterclockwise seen from the front of its [plane]; [shared] is the
+ * caller's, as of the face it was made of, and goes along to the parts it is split into, as csg.js has it
+ */
+class CsgPolygon(val vertices: List<CsgVertex>, val plane: CsgPlane, val shared: Any? = null) {
+    fun flipped() = CsgPolygon(vertices.reversed().map { it.flipped() }, plane.flipped(), shared)
 }
 
 /** a node of a binary space partitioning tree: its plane, the polygons in it, the trees in front of it and behind it */

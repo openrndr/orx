@@ -71,7 +71,7 @@ fun HalfEdgeMesh.outline(which: Collection<Int>): List<Int> {
 
 /**
  * where the line from [from] along [way] first meets this: the face and how far along the line, in lengths of way,
- * or null where it meets none. It tries every triangle
+ * or null where it meets none. It tries every triangle: for many lines, ask an [index] of this
  */
 fun HalfEdgeMesh.raycast(from: Vector3, way: Vector3): Pair<Int, Double>? {
     var best: Pair<Int, Double>? = null
@@ -88,7 +88,10 @@ fun HalfEdgeMesh.raycast(from: Vector3, way: Vector3): Pair<Int, Double>? {
     return best
 }
 
-/** the place on this nearest to [place], and the face it is on. It tries every triangle */
+/** whether a place is inside this, a closed surface: a line from it goes out through it an odd number of times */
+fun HalfEdgeMesh.contains(place: Vector3): Boolean = index().contains(place)
+
+/** the place on this nearest to [place], and the face it is on. It tries every triangle: for many places, ask an [index] of this */
 fun HalfEdgeMesh.nearest(place: Vector3): Pair<Vector3, Int> {
     var best = Vector3.ZERO; var of = -1; var least = Double.MAX_VALUE
     for (f in faceList) ears(f) { x, y, z ->
