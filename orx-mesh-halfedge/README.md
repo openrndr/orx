@@ -39,3 +39,30 @@ as one loop over bridges.
   `cut()` along lines, `clip()` to shapes, `overlay()`, `flatUnion()`, `flatSubtract()` and `flatIntersect()`,
   Voronoi cells by `flatDual()`, `warpByCage()` by mean value coordinates, `flatWireframe()`, `flatStruts()` and
   `flatJoints()`, and `toFlatTriangles()` for the drawer.
+
+## Tutorial
+
+Ten demos that build on each other, on using and modelling with half-edge meshes in 3D. Each explains itself in its
+comment at the top.
+
+1. [Making a mesh](src/jvmDemo/kotlin/DemoHalfEdgeTutorial01.kt): `HalfEdgeMesh.of()`, `toHalfEdgeMesh()` and `toMeshData()`.
+2. [Getting around](src/jvmDemo/kotlin/DemoHalfEdgeTutorial02.kt): half-edges, `twin`, `next`, `faceEdges()` and `outgoing()`, and picking with `index()`.
+3. [Euler operators](src/jvmDemo/kotlin/DemoHalfEdgeTutorial03.kt): `splitEdge()`, `splitFace()` and `poke()`.
+4. [Selections and loops](src/jvmDemo/kotlin/DemoHalfEdgeTutorial04.kt): `selectFaces()`, `grown()`, `outline()`, `edgeLoop()`, `edgeRing()` and `faceLoop()`.
+5. [Extrude and inset](src/jvmDemo/kotlin/DemoHalfEdgeTutorial05.kt): faces on their own and as a region.
+6. [Loop cuts, slides and bevels](src/jvmDemo/kotlin/DemoHalfEdgeTutorial06.kt): `loopCut()`, `slide()` and `bevelEdges()`.
+7. [Subdivision and creases](src/jvmDemo/kotlin/DemoHalfEdgeTutorial07.kt): `subdivide()` with sharp and semi-sharp edges.
+8. [Deforming](src/jvmDemo/kotlin/DemoHalfEdgeTutorial08.kt): `twist()`, `bend()`, `taper()`, `displace()` and `smooth()`.
+9. [Surfaces from curves](src/jvmDemo/kotlin/DemoHalfEdgeTutorial09.kt): `spun()`, `solidified()`, `sweep()` and `loft()`.
+10. [Booleans and slices](src/jvmDemo/kotlin/DemoHalfEdgeTutorial10.kt): `union()`, `subtract()`, `intersect()` and `slice()`.
+
+## Flat tutorial
+
+Five demos on flat meshes, in the plane of x and y: what only makes sense in two dimensions. All else in the tutorial
+above works on them as well.
+
+1. [Making a flat mesh](src/jvmDemo/kotlin/DemoHalfEdgeFlatTutorial01.kt): `HalfEdgeMesh.ofFlat()`, `ofPoints()` and `ofShape()`, with and without a size.
+2. [What is where](src/jvmDemo/kotlin/DemoHalfEdgeFlatTutorial02.kt): `flatIndex()`, `placeOf()` and `FlatPlace`, `flatArea()` and `rims()`.
+3. [Cutting and combining](src/jvmDemo/kotlin/DemoHalfEdgeFlatTutorial03.kt): `cut()`, `clip()`, `overlay()`, `flatUnion()`, `flatSubtract()` and `flatIntersect()`.
+4. [Cells and bars](src/jvmDemo/kotlin/DemoHalfEdgeFlatTutorial04.kt): `flatDual()`, Voronoi cells, and `flatWireframe()`.
+5. [Bending](src/jvmDemo/kotlin/DemoHalfEdgeFlatTutorial05.kt): `warpByCage()`, `deformRigid()` and `toFlatTriangles()` with a texture.

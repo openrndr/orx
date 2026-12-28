@@ -3,6 +3,8 @@ import org.openrndr.color.ColorRGBa
 import org.openrndr.draw.DepthTestPass
 import org.openrndr.draw.DrawPrimitive
 import org.openrndr.draw.Drawer
+import org.openrndr.draw.FontImageMap
+import org.openrndr.draw.LineWidthMode
 import org.openrndr.draw.VertexBuffer
 import org.openrndr.draw.isolated
 import org.openrndr.draw.shadeStyle
@@ -10,21 +12,29 @@ import org.openrndr.draw.vertexBuffer
 import org.openrndr.draw.vertexFormat
 import org.openrndr.extra.mesh.halfedge.Elements
 import org.openrndr.extra.mesh.halfedge.HalfEdgeMesh
+import org.openrndr.extra.mesh.halfedge.faceContours
 import org.openrndr.extra.mesh.halfedge.flipEdge
+import org.openrndr.extra.mesh.halfedge.ofFlat
 import org.openrndr.extra.mesh.halfedge.poke
+import org.openrndr.extra.mesh.halfedge.rimContours
 import org.openrndr.extra.mesh.halfedge.toMeshData
 import org.openrndr.extra.mesh.toVertexBuffer
+import org.openrndr.math.Vector2
 import org.openrndr.math.Vector3
 import kotlin.math.roundToInt
 import kotlin.math.sqrt
 
 /*
  * What the half-edge demos share: a mesh drawn as faces of a color each with its edges in black, the shapes they start
- * from, and how far the mouse is across the window
+ * from, and how far the mouse is across the window; and for the flat ones the same in two dimensions
  */
 
 /** the grey the sketches of HE_Mesh are drawn before */
 val HALF_EDGE_GREY = ColorRGBa(120 / 255.0, 120 / 255.0, 120 / 255.0)
+
+/** the pink and the yellow the tutorial marks faces with, next to red and white */
+val HALF_EDGE_PINK = ColorRGBa(250 / 255.0, 120 / 255.0, 120 / 255.0)
+val HALF_EDGE_YELLOW = ColorRGBa(1.0, 0.85, 0.3)
 
 /** the faces of a mesh lit by two lights, a white one and a weaker one from the other side, each in its "tint" and in the colors of its vertices */
 private val lit = shadeStyle {
@@ -74,6 +84,62 @@ fun HalfEdgeMesh.edged(crease: Double = 30.0, edged: Boolean = true, tint: (Int)
 
 /** how far the mouse is from the left of the window to the right, 0 to 1, in [steps] steps, so that what follows it is not made anew for every point it moves */
 fun Program.mouseAmount(steps: Int = 40) = ((mouse.position.x / width).coerceIn(0.0, 1.0) * steps).roundToInt() / steps.toDouble()
+
+/** meshes to draw that [make] makes anew for each step of the mouse across the window, see [mouseAmount]; those made before are closed */
+class MouseMeshes(private val steps: Int = 40, private val make: (amount: Double) -> List<EdgedMesh>) {
+    private var last: Double? = null
+    private var made = emptyList<EdgedMesh>()
+
+    /** the meshes for where the mouse of [program] is now */
+    fun at(program: Program): List<EdgedMesh> {
+        val amount = program.mouseAmount(steps)
+        if (amount != last) {
+            last = amount
+            close()
+            made = make(amount)
+        }
+        return made
+    }
+
+    fun close() = made.forEach { it.close() }
+}
+
+/** the edges [edges] of this, as the two ends of each for [Drawer.lineSegments], lifted off the faces by [lift] */
+fun HalfEdgeMesh.edgeLines(edges: Collection<Int>, lift: Double = 0.003): List<Vector3> =
+    edges.flatMap { h -> listOf(origin[h], target(h)).map { v -> position(v) + vertexNormal(v).normalized * lift } }
+
+/**
+ * the half-edge [h] as an arrow in its face, for [Drawer.lineSegments]: along its edge, a little in from it towards the
+ * middle of the face and short of its ends, pointing the way it goes round the face
+ */
+fun HalfEdgeMesh.halfEdgeArrow(h: Int): List<Vector3> {
+    val f = face[h]
+    val middle = faceMiddle(f)
+    val up = faceNormal(f).normalized * 0.004
+    val a = position(origin[h]).let { it + (middle - it) * 0.2 }
+    val b = position(target(h)).let { it + (middle - it) * 0.2 }
+    val from = a + (b - a) * 0.15 + up
+    val to = a + (b - a) * 0.85 + up
+    val back = (from - to) * 0.2
+    val side = faceNormal(f).normalized.cross(b - a) * 0.1
+    return listOf(from, to, to, to + back + side, to, to + back - side)
+}
+
+/** [segments], every two points one, drawn [weight] pixels wide in [color] whatever their distance */
+fun Drawer.screenLines(segments: List<Vector3>, color: ColorRGBa = ColorRGBa.BLACK, weight: Double = 3.0) = isolated {
+    drawStyle.lineWidthMode = LineWidthMode.SCREEN
+    stroke = color
+    strokeWeight = weight
+    lineSegments(segments)
+}
+
+/** [lines] of text at the top left of the window, over what is drawn in 3D */
+fun Drawer.caption(font: FontImageMap, lines: List<String>) = isolated {
+    defaults()
+    fontMap = font
+    fill = ColorRGBa.WHITE
+    for ((i, line) in lines.withIndex()) text(line, 16.0, 28.0 + 20.0 * i)
+}
 
 /** a copy of this, moved [by] */
 fun HalfEdgeMesh.movedBy(by: Vector3): HalfEdgeMesh = copy().also { m -> for (v in m.vertexList) m.position(v, m.position(v) + by) }
@@ -134,4 +200,51 @@ fun gridCube(size: Double, n: Int): HalfEdgeMesh {
         for (j in 0 until n) for (i in 0 until n) quads += intArrayOf(vertex(i, j), vertex(i + 1, j), vertex(i + 1, j + 1), vertex(i, j + 1))
     }
     return HalfEdgeMesh.of(positions, quads)
+}
+
+/** what [make] makes anew for each step of the mouse across the window, see [mouseAmount] */
+class MouseMade<T>(private val steps: Int = 40, private val make: (amount: Double) -> T) {
+    private var last: Double? = null
+    /** what was made last */
+    var made: T? = null
+        private set
+
+    /** what is made for where the mouse of [program] is now; [done] is given what was made before */
+    fun at(program: Program, done: (T) -> Unit = {}): T {
+        val amount = program.mouseAmount(steps)
+        if (amount != last) {
+            last = amount
+            made?.let(done)
+            made = make(amount)
+        }
+        return made!!
+    }
+}
+
+/** a flat square of [size] about the origin, of [n] by [n] square faces */
+fun flatGrid(size: Double, n: Int): HalfEdgeMesh {
+    val points = (0..n).flatMap { j -> (0..n).map { i -> Vector2(i * size / n - size / 2, j * size / n - size / 2) } }
+    val quads = (0 until n).flatMap { j -> (0 until n).map { i -> j * (n + 1) + i }.map { k -> intArrayOf(k, k + 1, k + n + 2, k + n + 1) } }
+    return HalfEdgeMesh.ofFlat(points, quads)
+}
+
+/** the faces of a flat mesh, each filled in its [tint], their edges in black, [weight] wide, and its rims twice as wide */
+fun Drawer.flatMesh(mesh: HalfEdgeMesh, weight: Double = 1.0, tint: (Int) -> ColorRGBa = { ColorRGBa.WHITE }) = isolated {
+    stroke = ColorRGBa.BLACK
+    strokeWeight = weight
+    for ((color, faces) in mesh.faceList.groupBy(tint)) {
+        fill = color
+        contours(mesh.faceContours(faces))
+    }
+    fill = null
+    strokeWeight = 2.0 * weight
+    contours(mesh.rimContours())
+}
+
+/** [lines] of text at [at], in white */
+fun Drawer.label(font: FontImageMap, at: Vector2, lines: List<String>) = isolated {
+    fontMap = font
+    fill = ColorRGBa.WHITE
+    stroke = null
+    for ((i, line) in lines.withIndex()) text(line, at.x, at.y + 18.0 * i)
 }
