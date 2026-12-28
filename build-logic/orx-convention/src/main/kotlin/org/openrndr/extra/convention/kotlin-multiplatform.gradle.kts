@@ -26,6 +26,10 @@ if (shouldPublish) {
     apply(plugin = "com.gradleup.nmcp")
 }
 
+// the per-test timeout of the js tests in node, and of the js and wasmJs tests in the browser in karma.config.d
+val testTimeout = "30s"
+val karmaConfig = rootDir.resolve("karma.config.d")
+
 repositories {
     mavenCentral()
     mavenLocal()
@@ -99,12 +103,13 @@ kotlin {
     }
 
     js {
-        browser()
-        nodejs()
+        browser { testTask { useKarma { useChromeHeadless(); useConfigDirectory(karmaConfig) } } }
+        nodejs { testTask { useMocha { timeout = testTimeout } } }
     }
 
     wasmJs() {
-        browser()
+        browser { testTask { useKarma { useChromeHeadless(); useConfigDirectory(karmaConfig) } } }
+        // in node, wasmJs tests run without mocha and without a timeout per test
         nodejs()
     }
 

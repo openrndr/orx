@@ -1,4 +1,5 @@
-// Raise the per-test Mocha timeout for js and wasmJs browser tests to 30 seconds
+// Raise the per-test Mocha timeout for the js and wasmJs browser tests of all modules to 30 seconds, see the
+// kotlin-multiplatform convention, which sets the same for node
 config.set({
     client: {
         mocha: {
