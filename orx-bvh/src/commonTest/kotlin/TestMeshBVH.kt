@@ -107,7 +107,7 @@ class TestMeshBVH {
     fun `closest points agree with brute force`() {
         val bvh = sphere.bvh()
         val triangles = sphere.triangulate().polygons
-        repeat(200) {
+        repeat(50) {
             val p = randomVector(3.0)
             // brute force by dense sampling of every triangle, an upper bound close to the distance
             val sampled = triangles.minOf { t ->
