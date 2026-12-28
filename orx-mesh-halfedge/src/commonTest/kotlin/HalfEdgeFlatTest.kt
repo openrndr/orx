@@ -48,6 +48,14 @@ class HalfEdgeFlatTest {
         assertTrue("edges about 3 long: ${lengths.min()} to ${lengths.max()}", lengths.average() in 2.2..3.8 && lengths.max() < 6.5)
         assertEquals(2, rims(fine))
 
+        // a polygon of slanted sides, each longer than the size: no points nearly in line along them for the triangulation
+        val slanted = Shape(listOf(ShapeContour.fromPoints((0 until 12).map { i -> (2.0 * PI * i / 12).let { a -> Vector2(kotlin.math.cos(a), kotlin.math.sin(a)) * (40.0 + 6.0 * kotlin.math.cos(3.0 * a)) } }, closed = true)))
+        val even = HalfEdgeMesh.ofShape(slanted, size = 4.0)
+        assertNull(even.check())
+        assertEquals(HalfEdgeMesh.ofShape(slanted).let { area(it) }, area(even), 1e-6)
+        assertTrue("${even.faceList.size} triangles", even.faceList.size > 200 && even.flippedFaces().isEmpty())
+        assertEquals(1, rims(even))
+
         // a round shape, its curve as straight pieces; and points within it
         val round = HalfEdgeMesh.ofShape(Circle(0.0, 0.0, 10.0).shape, tolerance = 0.05, points = listOf(Vector2(1.0, 2.0), Vector2(-3.0, 0.5), Vector2(50.0, 0.0)))
         assertEquals(PI * 100.0, area(round), 1.5)
@@ -296,5 +304,22 @@ class HalfEdgeFlatTest {
         val joints = mesh.flatJoints(0.2, 4)
         assertEquals(9, joints.faceList.size); assertEquals(9 * 0.08, area(joints), 1e-9)
         assertEquals(1, mesh.flatJoints(0.2, 12, listOf(middle)).faceList.size)
+    }
+
+    @Test
+    fun `a flat strip is bent as stiffly as it can be, in its plane, none of its triangles turned over`() {
+        // forty by six squares of 1
+        val strip = HalfEdgeMesh.ofFlat((0..6).flatMap { j -> (0..40).map { i -> Vector2(i.toDouble(), j.toDouble()) } }, (0 until 6).flatMap { j -> (0 until 40).map { i -> (j * 41 + i).let { a -> intArrayOf(a, a + 1, a + 42, a + 41) } } })
+        val lengths = strip.edgeList.map { (strip.position2(strip.origin[it]) - strip.position2(strip.target(it))).length }
+        val held = strip.vertexList.filter { strip.position2(it).x < 1e-9 }; val pulled = strip.vertexList.filter { strip.position2(it).x > 40.0 - 1e-9 }
+        // the far end turned a quarter, to where it is on a ring through both ends
+        val radius = 40.0 / (PI / 2.0)
+        val handles = held.associateWith { strip.position(it) } + pulled.associateWith { v -> strip.position2(v).let { p -> Vector3(radius - (p.y - 3.0), 3.0 + radius, 0.0) } }
+        strip.deformRigid(handles, 30)
+        assertNull(strip.check())
+        assertTrue("flat", strip.vertexList.all { abs(strip.position(it).z) < 1e-9 })
+        assertEquals("none turned over", 0, strip.flippedFaces().size)
+        val stretch = strip.edgeList.mapIndexed { i, h -> abs((strip.position2(strip.origin[h]) - strip.position2(strip.target(h))).length - lengths[i]) / lengths[i] }.average()
+        assertTrue("its edges nearly as long as they were: $stretch", stretch < 0.05)
     }
 }

@@ -358,6 +358,9 @@ fun HalfEdgeMesh.deformRigid(handles: Map<Int, Vector3>, iterations: Int = 8, wh
         val det = m[0] * c[0] + m[1] * c[1] + m[2] * c[2]
         return if (kotlin.math.abs(det) < 1e-30) null else DoubleArray(9) { c[it] / det }
     }
+    // the normal at a vertex by the corners of the faces about it, where the vertices are at [at]
+    val corners = all.map { v -> outgoing(v).filter { face[it] >= 0 }.map { h -> number[target(h)] to number[origin[prev[h]]] } }
+    fun normalAt(i: Int, at: List<Vector3>) = corners[i].fold(Vector3.ZERO) { sum, (b, c) -> sum + (at[b] - at[i]).cross(at[c] - at[i]) }
     val identity = doubleArrayOf(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0)
     val turns = Array(n) { identity }
     // each vertex to where its edges are nearest to those of the rest turned by the turns at their two ends
@@ -401,10 +404,18 @@ fun HalfEdgeMesh.deformRigid(handles: Map<Int, Vector3>, iterations: Int = 8, wh
         for (i in 0 until n) {
             // the sum of each edge as it was times the same edge as it is; the turn nearest to it
             val s = DoubleArray(9)
+            var scale = 0.0
             for ((k, j) in near[i].withIndex()) {
                 val was = rest[i] - rest[j]; val isNow = now[i] - now[j]
                 val a = doubleArrayOf(isNow.x, isNow.y, isNow.z); val c = doubleArrayOf(was.x, was.y, was.z)
                 for (row in 0 until 3) for (column in 0 until 3) s[row * 3 + column] += weight[i][k] * a[row] * c[column]
+                scale += weight[i][k] * was.squaredLength
+            }
+            // and the normal as it was to the normal as it is, as much as the edges: where the edges lie in a plane, as all do in a flat mesh, they alone leave the turn about it open
+            val normalWas = normalAt(i, rest); val normalNow = normalAt(i, now.asList())
+            if (normalWas.squaredLength > 0.0 && normalNow.squaredLength > 0.0) {
+                val a = normalNow.normalized.let { doubleArrayOf(it.x, it.y, it.z) }; val c = normalWas.normalized.let { doubleArrayOf(it.x, it.y, it.z) }
+                for (row in 0 until 3) for (column in 0 until 3) s[row * 3 + column] += scale * a[row] * c[column]
             }
             var q = s
             var sound = true

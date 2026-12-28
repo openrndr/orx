@@ -54,11 +54,11 @@ fun HalfEdgeMesh.Companion.ofFlat(points: List<Vector2>, polygons: List<IntArray
  * too, as remesh only splits the edges of a rim. See [ofFlat] for the texture
  */
 fun HalfEdgeMesh.Companion.ofShape(shape: Shape, tolerance: Double = 0.5, size: Double? = null, points: List<Vector2> = emptyList()): HalfEdgeMesh {
-    // with a size each piece of an outline in parts of about that length, by as many more as keep it within the tolerance: the rim of what remesh makes stays as it is
+    // with a size each curved piece of an outline in parts of about that length, by as many more as keep it within the tolerance: the rim of what remesh makes stays where it is.
+    // A straight one stays whole, as the triangulation does not take points that are nearly in line, as those along a slanted one are; remesh splits it
     fun along(s: Segment2D): List<Vector2> {
+        if (s.linear) return listOf(s.start)
         var n = kotlin.math.ceil(s.length / size!!).toInt().coerceAtLeast(1)
-        // along a straight one exactly in line, as the triangulation does not take points that are nearly so
-        if (s.linear) return List(n) { s.start + (s.end - s.start) * (it / n.toDouble()) }
         while (true) {
             val p = s.equidistantPositions(2 * n + 1)
             if (n >= 4096 || (0 until n).all { i -> LineSegment(p[2 * i], p[2 * i + 2]).distance(p[2 * i + 1]) <= tolerance }) return p.filterIndexed { i, _ -> i % 2 == 0 }.dropLast(1)
