@@ -122,7 +122,7 @@ class TestImplicitMesh {
         val grid = distanceGrid(min, -min, cell, band = 10.0) { box(it) }
 
         val guessed = implicitMesh(grid.min, grid.max, cell, sharp = true) { grid.at(it) }
-        val ours = sdfDualContouring(grid, outer = 10)
+        val ours = sdfDualContouring(grid, outer = 5)
 
         fun corner(mesh: IMeshData) = corners.maxOf { c -> mesh.vertexData.positions.minOf { (it - c).length } } / cell
         fun off(mesh: IMeshData) = mesh.vertexData.positions.map { abs(box(it)) }

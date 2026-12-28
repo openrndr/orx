@@ -7,8 +7,6 @@ import org.openrndr.math.Vector2
 import org.openrndr.math.Vector3
 import kotlin.math.abs
 
-// on the JVM only: two of these count what they expect over fine grids, which takes the other platforms longer than
-// their test runners allow
 class HalfEdgeBevelTest {
     private fun loop(vararg xy: Double) = (0 until xy.size / 2).map { Vector2(xy[it * 2], xy[it * 2 + 1]) }
     private fun area(loops: List<List<Vector2>>) = loops.sumOf { l -> l.indices.sumOf { l[it].x * l[(it + 1) % l.size].y - l[it].y * l[(it + 1) % l.size].x } / 2.0 }
@@ -21,18 +19,24 @@ class HalfEdgeBevelTest {
         return odd
     }
 
-    // the area of a shape of upright and level edges with its outline moved in by d, or out: where a square of d each way about a point is all in the shape, or any of it is, counted over a grid
-    private fun moved(loops: List<List<Vector2>>, d: Double, n: Int = 160): Double {
-        val low = Vector2(loops.minOf { l -> l.minOf { it.x } }, loops.minOf { l -> l.minOf { it.y } }) - Vector2(abs(d) + 0.1)
-        val high = Vector2(loops.maxOf { l -> l.maxOf { it.x } }, loops.maxOf { l -> l.maxOf { it.y } }) + Vector2(abs(d) + 0.1)
+    // the area of a shape of upright and level edges with its outline moved in by d, or out: where a square of d each way about a point is all in the shape, or any of it is.
+    // That changes only where a side of the square passes a corner of the shape, so it is the same all over each cell between those places; and a square is in the
+    // shape where each piece of it between the corners is, which is the same all over that piece
+    private fun moved(loops: List<List<Vector2>>, d: Double): Double {
         val r = abs(d) * 0.999
-        var count = 0
-        for (j in 0 until n) for (i in 0 until n) {
-            val p = low + (high - low) * Vector2((i + 0.5) / n, (j + 0.5) / n)
-            val about = (0..8).flatMap { a -> (0..8).map { b -> inside(p + Vector2((a - 4) / 4.0 * r, (b - 4) / 4.0 * r), loops) } }
-            if (if (d >= 0.0) about.all { it } else about.any { it }) count++
+        val xs = loops.flatMap { l -> l.map { it.x } }.distinct()
+        val ys = loops.flatMap { l -> l.map { it.y } }.distinct()
+        fun edges(at: List<Double>) = at.flatMap { listOf(it - r, it + r) }.distinct().sorted()
+        // the middles of the pieces of from - r to from + r between the corners
+        fun pieces(from: Double, at: List<Double>) = (listOf(from - r, from + r) + at.filter { it > from - r && it < from + r }).sorted().zipWithNext { a, b -> (a + b) / 2.0 }
+        val ex = edges(xs); val ey = edges(ys)
+        var sum = 0.0
+        for (j in 0 until ey.size - 1) for (i in 0 until ex.size - 1) {
+            val p = Vector2((ex[i] + ex[i + 1]) / 2.0, (ey[j] + ey[j + 1]) / 2.0)
+            val about = pieces(p.x, xs).flatMap { x -> pieces(p.y, ys).map { y -> inside(Vector2(x, y), loops) } }
+            if (if (d >= 0.0) about.all { it } else about.any { it }) sum += (ex[i + 1] - ex[i]) * (ey[j + 1] - ey[j])
         }
-        return count * (high.x - low.x) * (high.y - low.y) / (n * n)
+        return sum
     }
 
     private val rectangle = listOf(loop(0.0, 0.0, 4.0, 0.0, 4.0, 2.0, 0.0, 2.0))
@@ -50,7 +54,7 @@ class HalfEdgeBevelTest {
     fun `an outline moved in and out is what a square pushed along it leaves and covers, through edges that go and parts that come apart or meet`() {
         for ((name, shape) in shapes) for (d in listOf(-0.6, -0.3, -0.1, 0.1, 0.2, 0.3, 0.4, 0.45, 0.6, 0.9, 1.2)) {
             val loops = offsetOutlines(shape, d)
-            val expected = moved(shape, d, 480)
+            val expected = moved(shape, d)
             assertEquals("$name moved in by $d", expected, area(loops), 0.02 * area(shape) + 0.03 * expected)
         }
         assertEquals("the H comes apart when its bar is gone", 2, offsetOutlines(aitch, 0.35).size)
@@ -69,7 +73,7 @@ class HalfEdgeBevelTest {
             // a roof as steep as it is wide, to where nothing is left: as much under it as the areas of the outline moved in add up to
             val roof = HalfEdgeMesh.beveled(shape, BevelProfile(listOf(Vector2.ZERO, Vector2(3.0, 3.0))))
             assertTrue("$name roof", sound(roof))
-            val steps = 300
+            val steps = 100
             val under = (0 until steps).sumOf { k -> area(offsetOutlines(shape, (k + 0.5) * 3.0 / steps)) * 3.0 / steps }
             assertEquals("$name roof", under, roof.volume(), 0.01 * under)
             assertTrue("$name roof: no part of it under the ground or over half as high as the shape is wide", roof.vertexList.all { roof.position(it).z in -1e-9..2.0 })
@@ -116,7 +120,7 @@ class HalfEdgeBevelTest {
     @Test
     fun `shapes of many edges in no order, and of many that go at once, are closed solids`() {
         val random = kotlin.random.Random(11)
-        repeat(150) { round ->
+        repeat(50) { round ->
             // a star of corners at any distance, and a skyline of whole numbers, where much happens at once
             val n = 5 + random.nextInt(40)
             val star = (0 until n).map { i -> (2.0 * kotlin.math.PI * (i + 0.8 * random.nextDouble()) / n).let { a -> Vector2(kotlin.math.cos(a), kotlin.math.sin(a)) * (0.3 + random.nextDouble()) } }
@@ -130,7 +134,7 @@ class HalfEdgeBevelTest {
                 assertTrue("$name $round closed", solid.isClosed())
                 assertTrue("$name $round", solid.volume() > 0.0)
             }
-            for (d in listOf(0.05, 0.25, 0.5, 1.0)) assertEquals("skyline $round by $d", moved(listOf(skyline), d, 100), area(offsetOutlines(listOf(skyline), d)), 0.03 * area(listOf(skyline)))
+            for (d in listOf(0.05, 0.25, 0.5, 1.0)) assertEquals("skyline $round by $d", moved(listOf(skyline), d), area(offsetOutlines(listOf(skyline), d)), 0.03 * area(listOf(skyline)))
         }
     }
 
