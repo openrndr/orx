@@ -1,13 +1,80 @@
 # orx-processing
 
-Seamless conversion between [Processing](https://processing.org) and OPENRNDR types to bridge the gap between the two frameworks.
+Convert vectors and shapes between [Processing](https://processing.org) and OPENRNDR.
 
-For example, orx-processing enables you to:
- - Convert Processing's PVector to OPENRNDR's Vector2 or Vector3.
- - Transform OPENRNDR Shape and ShapeContour into their Processing equivalents.
- 
-This module is particularly useful in projects that require the features or
-APIs of both Processing and OPENRNDR, simplifying interoperability and reducing boilerplate code for type translation.
+Use it to call a Processing library from an OPENRNDR program, or an ORX from Processing. It comes with Processing's core library.
+
+## Vectors
+
+```kotlin
+import org.openrndr.extra.processing.toPVector
+import org.openrndr.extra.processing.toVector2
+import org.openrndr.extra.processing.toVector3
+
+val pv2 = Vector2(10.0, 20.0).toPVector()
+val pv3 = Vector3.ONE.toPVector()
+val v2 = pv2.toVector2()
+val v3 = pv2.toVector3()
+```
+
+You can also write `PVector(Vector3.UNIT_X)`.
+
+A `PVector` holds floats and OPENRNDR uses doubles, so expect a value to come back slightly different
+after a round trip.
+
+## Shapes
+
+You can create a PShape from a `ShapeContour`, a `Shape` or a list of shapes. Lines and curves
+stay what they are, and so do holes. A list becomes a `PShape` group with a child for each shape.
+
+```kotlin
+import org.openrndr.extra.processing.PShape
+import org.openrndr.extra.processing.toShape
+
+val ps = PShape(Circle(200.0, 200.0, 100.0).shape)
+```
+
+In the other direction there's `toShape()`, or `toShapeContours()` if you'd rather have the separate
+contours. A group ends up as one `Shape` with the contours of all its children.
+
+```kotlin
+val shape = ps.toShape()
+extend {
+    drawer.shape(shape)
+}
+```
+
+This also works for shapes you build in the Processing way. `vertex`, `quadraticVertex` and `bezierVertex` accept
+`Vector2` arguments, and `fill` and `stroke` a `ColorRGBa`:
+
+```kotlin
+val ps = PShape(PShape.PATH)
+ps.beginShape()
+ps.fill(ColorRGBa.PINK)
+ps.vertex(Vector2(100.0, 100.0))
+ps.vertex(Vector2(300.0, 100.0))
+ps.bezierVertex(Vector2(400.0, 200.0), Vector2(400.0, 300.0), Vector2(300.0, 400.0))
+ps.endShape(PConstants.CLOSE)
+```
+
+## What doesn't convert
+
+Only the geometry is converted. Set the fill and stroke on the OPENRNDR side.
+
+Transformations are ignored. If you called `translate`, `rotate` or `scale` on a `PShape`, the result is where the
+shape was before. Transform the OPENRNDR shape instead.
+
+Of the shapes made with `createShape(kind, ...)`, `LINE`, `TRIANGLE` and `QUAD` work but `RECT`, `ELLIPSE` and `ARC` are not supported, and that includes rectangles and circles in an SVG file loaded with Processing.
+
+Shapes made of triangles, like `beginShape(TRIANGLES)`, don't fail but turn into one long polygon.
+
+## Processing Geometry Suite
+
+[PGS](https://github.com/micycle1/PGS) is a large collection of 2D geometry algorithms for Processing, all based
+on `PShape`, which makes it a good match for this module. It needs a few extra repositories and
+dependencies. You'll find those in a comment in [build.gradle.kts](build.gradle.kts), and there's an
+example in [DemoPGS01.kt](src/demo/kotlin/DemoPGS01.kt), which is commented out as well.
+
 <!-- __demos__ -->
 ## Demos
 ### DemoPShape01
