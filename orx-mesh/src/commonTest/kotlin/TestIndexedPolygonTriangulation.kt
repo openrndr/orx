@@ -20,6 +20,28 @@ class TestIndexedPolygonTriangulation {
     }
 
     @Test
+    fun aConvexPolygonKeepsEveryAttributeWithItsCorner() {
+        // a square, split into a fan: each attribute index is its position index plus an offset of its own
+        val data = VertexData(listOf(
+            Vector3(0.0, 0.0, 0.0), Vector3(1.0, 0.0, 0.0), Vector3(1.0, 1.0, 0.0), Vector3(0.0, 1.0, 0.0)
+        ))
+        val corners = (0 until 4).toList()
+        val square = IndexedPolygon(
+            corners, corners.map { it + 10 }, corners.map { it + 20 },
+            corners.map { it + 30 }, corners.map { it + 40 }, corners.map { it + 50 }
+        )
+        val triangles = square.triangulate(data)
+        assertEquals(2, triangles.size)
+        for (t in triangles) {
+            assertEquals(t.positions.map { it + 10 }, t.textureCoords)
+            assertEquals(t.positions.map { it + 20 }, t.colors)
+            assertEquals(t.positions.map { it + 30 }, t.normals)
+            assertEquals(t.positions.map { it + 40 }, t.tangents)
+            assertEquals(t.positions.map { it + 50 }, t.bitangents)
+        }
+    }
+
+    @Test
     fun aPolygonThatCrossesItselfDoesNotThrow() {
         // a bow tie, its sides crossing in the middle
         val data = VertexData(listOf(

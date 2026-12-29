@@ -19,7 +19,12 @@ fun ICompoundMeshData.toVertexBuffer(): VertexBuffer {
 
     val triangleCount = triangulated.compounds.values.sumOf { it.polygons.size }
 
-    val vertexBuffer = vertexBuffer(objVertexFormat, triangleCount * 3)
+    // reserve space for tangents and bitangents when needed
+    val format = if (vertexData.tangents.isNotEmpty() && vertexData.bitangents.isNotEmpty()) {
+        objVertexFormatTangents
+    } else objVertexFormat
+
+    val vertexBuffer = vertexBuffer(format, triangleCount * 3)
 
     var elementOffset = 0
     for (compound in compounds) {
