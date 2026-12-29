@@ -176,7 +176,7 @@ class HashGrid3D(val radius: Double) {
      * @return A randomly selected `Vector3` from the hash grid.
      */
     fun random(random: Random = Random.Default): Vector3 {
-        return cells.values.random(random).points.random().first
+        return cells.values.random(random).points.random(random).first
     }
 
     fun insert(point: Vector3, owner: Any? = null) {

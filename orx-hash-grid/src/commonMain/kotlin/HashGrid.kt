@@ -153,7 +153,7 @@ class HashGrid(val radius: Double) {
      * @return A randomly selected point, represented as a `Vector2`, from the grid's cells.
      */
     fun random(random: Random = Random.Default): Vector2 {
-        return cells.values.random(random).points.random().first
+        return cells.values.random(random).points.random(random).first
     }
 
     /**
