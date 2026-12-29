@@ -1,42 +1,80 @@
 # orx-chataigne
 
-Expose variables to [Chataigne](http://benjamin.kuperberg.fr/chataigne/en) and any other applications that can interface with it.
-The current implementation makes use of the OSC protocol and supports `Double` and `ColorRGBa`.
+Expose variables to [Chataigne](https://benjamin.kuperberg.fr/chataigne/en) and any other applications that can interface with it.
+
+Chataigne is a free program that connects hardware and software for shows and installations. It has a
+timeline, and it can read joysticks, gamepads, MIDI controllers, sensors and more. With
+orx-chataigne you can animate the variables of your program on that timeline, or control them with any of
+those devices. The two talk to each other through OSC, using [orx-osc](../orx-osc/).
 
 ## Usage
 
-Defining the variables
+Make a class that extends `ChataigneOSC`, with a property for each value you want to control:
+
 ```kotlin
+import ChataigneOSC
+import org.openrndr.application
+import org.openrndr.color.ColorRGBa
+import org.openrndr.extra.osc.OSC
+
 class SceneVariables : ChataigneOSC(OSC(portIn = 9005, portOut = 12001)) {
-        val myRadius: Double by DoubleChannel("/myRadius")
-        val myOpacity: Double by DoubleChannel("/myOpacity")
-        val myColor: ColorRGBa by ColorChannel("/myColor")
+    val myRadius: Double by DoubleChannel("/myRadius")
+    val myOpacity: Double by DoubleChannel("/myOpacity")
+    val myColor: ColorRGBa by ColorChannel("/myColor")
+}
+
+fun main() = application {
+    program {
+        val animation = SceneVariables()
+
+        extend {
+            animation.update(seconds)
+
+            drawer.fill = animation.myColor.opacify(animation.myOpacity)
+            drawer.circle(drawer.bounds.center, animation.myRadius * 250.0)
+        }
+    }
 }
 ```
 
-Initiate
+`ChataigneOSC` isn't in a package, which is why its import looks so bare. You can leave it out if your
+own file has no `package` line either.
+
+Until Chataigne sends something, a `DoubleChannel` is 0.0 and a `ColorChannel` is black. In the program
+above that's a circle with radius zero, so don't worry if you see nothing at first.
+
+`update(seconds)` sends the time of your program to Chataigne as `/setTime`. The example project uses it to
+move the timeline along with the program. Leave it out if you'd rather press play in Chataigne, or if
+you don't use the timeline at all.
+
+## Setting up Chataigne
+
+The quickest way to start is the example project, `resources/timeline_example_chataigne.noisette`. It
+goes with [ChataigneOSCDemo](#chataigneoscdemo) and has a timeline with a radius, an opacity and a color.
+
+For a project of your own, add an OSC module to Chataigne and set its ports to match your program.
+
+| In your program | In the OSC module | Example |
+|---|---|---|
+| `portIn` | the remote port of the OSC output | 9005 |
+| `portOut` | the local port of the OSC input | 12001 |
+
+If Chataigne runs on a different computer, give `OSC` the address of that computer as its first argument,
+and set the remote host in Chataigne to the address of yours.
+
+Then add a value for each channel, named like the address in your class. The types have to match. A
+`DoubleChannel` needs a single Float, and a `ColorChannel` needs four, for red, green, blue and alpha between 0
+and 1. Sending an Integer to a `DoubleChannel` causes a `ClassCastException`, and no values arrive after that
+until you restart your program.
+
+`Double` and `ColorRGBa` are the only types with a channel. For anything else, such as text or a trigger, use
+the `osc` property and listen for it yourself:
 
 ```kotlin
- val animation = SceneVariables()
+animation.osc.listen("/title") { _, message ->
+    title = message[0] as String
+}
 ```
-
-Update time
-
-```kotlin
-animation.update(seconds)
-```
-
-Use the variables
-
-```kotlin
-animation.myRadius
-animation.myOpacity
-animation.myColor
-```
-
-## Example project
-
-Find the Chataigne example project in `/resources/timeline_example_chataigne.noisette` which works together with demo project `/src/demo/kotlin/ChataigneOSCDemo.kt`
 
 <!-- __demos__ -->
 ## Demos
