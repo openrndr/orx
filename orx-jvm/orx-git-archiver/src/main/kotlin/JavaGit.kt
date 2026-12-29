@@ -12,6 +12,7 @@ class JavaGit : GitProvider {
 
     override fun commitChanges(commitMessage: String) {
         try {
+            git.add().addFilepattern(".").call()
             git.commit().setAll(true).setAllowEmpty(false).setMessage(commitMessage).call()
             logger.info { "git repository is now at ${headReference()}" }
         } catch (e: EmptyCommitException) {
