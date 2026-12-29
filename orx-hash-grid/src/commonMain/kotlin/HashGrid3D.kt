@@ -210,31 +210,31 @@ class HashGrid3D(val radius: Double) {
      */
     fun isFree(query: Vector3, ignoreOwners: Set<Any> = emptySet()): Boolean {
         val c = coords(query)
-        if (cells[c] == null) {
-            for (k in -2..2) {
-                for (j in -2..2) {
-                    for (i in -2..2) {
-                        if (i == 0 && j == 0 && k == 0) {
-                            continue
-                        }
-                        val n = c.offset(i, j, k)
-                        val nc = cells[n]
-                        if (nc != null && nc.squaredDistanceTo(query) <= radius * radius) {
-                            for (p in nc.points) {
-                                if (p.second == null || p.second !in ignoreOwners) {
-                                    if (p.first.squaredDistanceTo(query) <= radius * radius) {
-                                        return false
-                                    }
+        val cell = cells[c]
+        if (cell != null && cell.points.any { it.second == null || it.second !in ignoreOwners }) {
+            return false
+        }
+        for (k in -2..2) {
+            for (j in -2..2) {
+                for (i in -2..2) {
+                    if (i == 0 && j == 0 && k == 0) {
+                        continue
+                    }
+                    val n = c.offset(i, j, k)
+                    val nc = cells[n]
+                    if (nc != null && nc.squaredDistanceTo(query) <= radius * radius) {
+                        for (p in nc.points) {
+                            if (p.second == null || p.second !in ignoreOwners) {
+                                if (p.first.squaredDistanceTo(query) <= radius * radius) {
+                                    return false
                                 }
                             }
                         }
                     }
                 }
             }
-            return true
-        } else {
-            return cells[c]!!.points.all { it.second != null && it.second in ignoreOwners }
         }
+        return true
     }
 }
 

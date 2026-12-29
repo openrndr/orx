@@ -1,0 +1,31 @@
+package org.openrndr.extra.hashgrid
+
+import org.openrndr.math.Vector2
+import org.openrndr.math.Vector3
+import kotlin.test.Test
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
+
+class HashGridTest {
+    @Test
+    fun ignoredCellDoesNotHideNearbyPoints() {
+        val grid = HashGrid(1.0)
+        val query = Vector2(0.65, 0.0)
+        grid.insert(query, "a")
+        assertTrue(grid.isFree(query, setOf("a")))
+        grid.insert(Vector2(0.75, 0.0), "b")
+        assertFalse(grid.isFree(query, setOf("a")))
+        assertTrue(grid.isFree(query, setOf("a", "b")))
+    }
+
+    @Test
+    fun ignoredCellDoesNotHideNearbyPointsIn3D() {
+        val grid = HashGrid3D(1.0)
+        val query = Vector3(0.0, 0.0, 0.55)
+        grid.insert(query, "a")
+        assertTrue(grid.isFree(query, setOf("a")))
+        grid.insert(Vector3(0.0, 0.0, 0.6), "b")
+        assertFalse(grid.isFree(query, setOf("a")))
+        assertTrue(grid.isFree(query, setOf("a", "b")))
+    }
+}

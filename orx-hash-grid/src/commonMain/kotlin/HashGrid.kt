@@ -196,30 +196,30 @@ class HashGrid(val radius: Double) {
      */
     fun isFree(query: Vector2, ignoreOwners: Set<Any> = emptySet()): Boolean {
         val c = coords(query)
-        if (cells[c] == null) {
-            for (j in -2..2) {
-                for (i in -2..2) {
-                    if (i == 0 && j == 0) {
-                        continue
-                    }
-                    val n = c.offset(i, j)
-                    val nc = cells[n]
-                    if (nc != null && nc.squaredDistanceTo(query) <= radius * radius) {
-                        for (p in nc.points) {
+        val cell = cells[c]
+        if (cell != null && cell.points.any { it.second == null || it.second !in ignoreOwners }) {
+            return false
+        }
+        for (j in -2..2) {
+            for (i in -2..2) {
+                if (i == 0 && j == 0) {
+                    continue
+                }
+                val n = c.offset(i, j)
+                val nc = cells[n]
+                if (nc != null && nc.squaredDistanceTo(query) <= radius * radius) {
+                    for (p in nc.points) {
 
-                            if (p.second == null || p.second !in ignoreOwners) {
-                                if (p.first.squaredDistanceTo(query) <= radius * radius) {
-                                    return false
-                                }
+                        if (p.second == null || p.second !in ignoreOwners) {
+                            if (p.first.squaredDistanceTo(query) <= radius * radius) {
+                                return false
                             }
                         }
                     }
                 }
             }
-            return true
-        } else {
-            return cells[c]!!.points.all { it.second != null && it.second in ignoreOwners }
         }
+        return true
     }
 }
 
