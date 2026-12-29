@@ -3,14 +3,11 @@ import org.openrndr.math.Vector3
 import org.openrndr.shape.Box
 import kotlin.jvm.JvmRecord
 import kotlin.math.abs
+import kotlin.math.floor
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.sqrt
 import kotlin.random.Random
-
-private fun Double.fastFloor(): Int {
-    return if (this >= 0) this.toInt() else this.toInt() - 1
-}
 
 @JvmRecord
 private data class GridCoords3D(val x: Int, val y: Int, val z: Int) {
@@ -150,9 +147,9 @@ class HashGrid3D(val radius: Double) {
      */
     val cellSize = radius / sqrt(3.0)
     private fun coords(v: Vector3): GridCoords3D {
-        val x = (v.x / cellSize).fastFloor()
-        val y = (v.y / cellSize).fastFloor()
-        val z = (v.z / cellSize).fastFloor()
+        val x = floor(v.x / cellSize).toInt()
+        val y = floor(v.y / cellSize).toInt()
+        val z = floor(v.z / cellSize).toInt()
         return GridCoords3D(x, y, z)
     }
 

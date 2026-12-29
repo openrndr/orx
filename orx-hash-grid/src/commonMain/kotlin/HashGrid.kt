@@ -4,14 +4,11 @@ import org.openrndr.math.Vector2
 import org.openrndr.shape.Rectangle
 import kotlin.jvm.JvmRecord
 import kotlin.math.abs
+import kotlin.math.floor
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.sqrt
 import kotlin.random.Random
-
-private fun Double.fastFloor(): Int {
-    return if (this >= 0) this.toInt() else this.toInt() - 1
-}
 
 @JvmRecord
 private data class GridCoords(val x: Int, val y: Int) {
@@ -128,8 +125,8 @@ class HashGrid(val radius: Double) {
      */
     val cellSize = radius / sqrt(2.0)
     private fun coords(v: Vector2): GridCoords {
-        val x = (v.x / cellSize).fastFloor()
-        val y = (v.y / cellSize).fastFloor()
+        val x = floor(v.x / cellSize).toInt()
+        val y = floor(v.y / cellSize).toInt()
         return GridCoords(x, y)
     }
 

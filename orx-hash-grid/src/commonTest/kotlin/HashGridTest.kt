@@ -4,6 +4,7 @@ import org.openrndr.math.Vector2
 import org.openrndr.math.Vector3
 import kotlin.test.Test
 import kotlin.test.assertFalse
+import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 
 class HashGridTest {
@@ -27,5 +28,18 @@ class HashGridTest {
         grid.insert(Vector3(0.0, 0.0, 0.6), "b")
         assertFalse(grid.isFree(query, setOf("a")))
         assertTrue(grid.isFree(query, setOf("a", "b")))
+    }
+
+    @Test
+    fun negativeBoundaryBelongsToTheCellStartingThere() {
+        val grid = HashGrid(1.0)
+        val point = Vector2(-grid.cellSize, 0.0)
+        grid.insert(point)
+        assertTrue(point in assertNotNull(grid.cell(point)).bounds)
+
+        val grid3D = HashGrid3D(1.0)
+        val point3D = Vector3(0.0, 0.0, -grid3D.cellSize)
+        grid3D.insert(point3D)
+        assertTrue(point3D in assertNotNull(grid3D.cell(point3D)).bounds)
     }
 }
