@@ -75,12 +75,12 @@ To make use of these extensions clone the [OPENRNDR template](https://github.com
 | --- | --- |
 | [`orx-axidraw`](orx-jvm/orx-axidraw/) | GUI for configuring and plotting with an Axidraw pen-plotter. |
 | [`orx-boofcv`](orx-jvm/orx-boofcv/) | Helper functions to ease working with the BoofCV computer vision library and its data types. |
-| [`orx-chataigne`](orx-jvm/orx-chataigne/) | Expose variables to [Chataigne](http://benjamin.kuperberg.fr/chataigne/en) and any other applications that can interface with it. The current implementation makes use of the OSC protocol and supports `Double` and `ColorRGBa`. |
+| [`orx-chataigne`](orx-jvm/orx-chataigne/) | Expose variables to [Chataigne](https://benjamin.kuperberg.fr/chataigne/en) and any other applications that can interface with it. |
 | [`orx-crash-handler`](orx-jvm/orx-crash-handler/) | Extension for reporting unhandled exceptions. |
 | [`orx-depth-camera-calibrator`](orx-jvm/orx-depth-camera-calibrator/) | Depth camera calibration helper. |
 | [`orx-dnk3`](orx-jvm/orx-dnk3/) | A scene-graph based 3D renderer with support for Gltf based assets |
 | [`orx-file-watcher`](orx-jvm/orx-file-watcher/) | Monitor files on disk and auto-reload them if they change. |
-| [`orx-git-archiver`](orx-jvm/orx-git-archiver/) | An extension that hooks into `Program.requestAssets` to commit changed code to Git and provide filenames based on the commit hash. |
+| [`orx-git-archiver`](orx-jvm/orx-git-archiver/) | Commit your code to Git each time you save a screenshot. |
 | [`orx-git-archiver-gradle`](orx-jvm/orx-git-archiver-gradle/) | A Gradle plugin that turns a git history and a `screenshots` directory into a Markdown file. Works in combination with [orx-git-archiver](../orx-git-archiver). |
 | [`orx-gui`](orx-jvm/orx-gui/) | Automatic UI (sliders, buttons, etc.) generated from annotated classes and properties. Uses `orx-panel` and `orx-parameters`. |
 | [`orx-keyframer`](orx-jvm/orx-keyframer/) | Create animated timelines by specifying properties and times in keyframes, then play it back at any speed (even backwards) automatically interpolating properties. Save, load, use mathematical expressions and callbacks. Powerful and highly reusable. |
@@ -89,10 +89,10 @@ To make use of these extensions clone the [OPENRNDR template](https://github.com
 | [`orx-midi`](orx-jvm/orx-midi/) | MIDI support for keyboards and controllers. Send and receive note and control change events. Bind inputs to variables. |
 | [`orx-minim`](orx-jvm/orx-minim/) | Sound synthesis and analysis via the [Minim](https://code.compartmental.net/tools/minim/) sound library. |
 | [`orx-olive`](orx-jvm/orx-olive/) | Live coding functionality: updates a running OPENRNDR program when you save your changes. |
-| [`orx-osc`](orx-jvm/orx-osc/) | Use Open Sound Control to send and receive messages from other OSC enabled programs in the same or a different computer. Used to create multi-application or multi-device software. |
+| [`orx-osc`](orx-jvm/orx-osc/) | Use Open Sound Control to send and receive messages from other OSC enabled programs in the same or a different computer. |
 | [`orx-panel`](orx-jvm/orx-panel/) | The OPENRNDR UI toolkit. Provides buttons, sliders, text, a color picker and much more. HTML/CSS-like. |
 | [`orx-poisson-fill`](orx-jvm/orx-poisson-fill/) | Post processing effect that fills transparent parts of the image interpolating the edge pixel colors. GPU-based. |
-| [`orx-processing`](orx-jvm/orx-processing/) | Seamless conversion between [Processing](https://processing.org) and OPENRNDR types to bridge the gap between the two frameworks. |
+| [`orx-processing`](orx-jvm/orx-processing/) | Convert vectors and shapes between [Processing](https://processing.org) and OPENRNDR. |
 | [`orx-python`](orx-jvm/orx-python/) | Utilities for invoking Python interpreters and managing Python virtual environments. |
 | [`orx-rabbit-control`](orx-jvm/orx-rabbit-control/) | Creates a web-based remote UI to control your OPENRNDR program from a mobile device or a different computer. Alternative to `orx-gui`. |
 | [`orx-remote-control`](orx-jvm/orx-remote-control/) | Add remote control functionality to Programs via HTTP API. |
