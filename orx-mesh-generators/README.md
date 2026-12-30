@@ -124,6 +124,17 @@ val mesh = implicitMesh(Vector3(-2.0, -2.0, -2.0), Vector3(2.0, 2.0, 2.0), 0.05)
 }
 ```
 
+### Implicit surface tutorial
+
+Five demos that build on each other, on implicit surfaces and the meshes made of them. Each explains itself in its
+comment at the top.
+
+1. [A field and its surface](src/jvmDemo/kotlin/implicit/DemoImplicitTutorial01.kt): signed distances, `implicitMesh()` by surface nets, and `parallelSlices`.
+2. [Shapes and how to join them](src/jvmDemo/kotlin/implicit/DemoImplicitTutorial02.kt): the shapes of `Sdf`, and `union()`, `subtract()` and `intersect()`, smooth.
+3. [Changing the space](src/jvmDemo/kotlin/implicit/DemoImplicitTutorial03.kt): turning, twisting, repeating and displacing, and fields that are no longer distances.
+4. [Cells, edges and corners](src/jvmDemo/kotlin/implicit/DemoImplicitTutorial04.kt): the size of the cells, `sharp = true` and creased normals.
+5. [Distances on a grid](src/jvmDemo/kotlin/implicit/DemoImplicitTutorial05.kt): `signedDistanceGrid()` of a mesh joined with a field, `distanceGrid()` and `sdfDualContouring()`.
+
 The [demo folder](src/jvmDemo/kotlin) contains examples using these methods.
 
 Check out the [source code](src/commonMain/kotlin) to learn about function arguments.
