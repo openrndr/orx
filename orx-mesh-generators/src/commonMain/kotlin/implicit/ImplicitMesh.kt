@@ -29,9 +29,15 @@ import kotlin.math.sqrt
  * Surface nets are the fastest and give smooth surfaces; with [sharp] the field is asked more often, for surfaces with
  * edges and corners. When only distances on a grid are known, not the field, use [sdfDualContouring] instead.
  *
- * Most of the time goes into sampling [field] at the corners of every cell. [forEachSlice] runs that, a slice of
- * constant z at a time: by default one after the other; on the JVM [parallelSlices] runs them on all cores, for a
- * [field] that can be called from several threads at once.
+ * Without [normals] the mesh has none, sharp or not, and its triangles no normal indices: the field is not asked for
+ * its gradient at the vertices, nor are the normals of the faces averaged; the positions, texture coordinates and
+ * triangles are the same as with them. For when only the shape is wanted.
+ *
+ * Most of the time goes into asking [field]: at the corners of every cell, along the edges the surface crosses for
+ * the vertices, and about the vertices for the normals. [forEachSlice] runs each of those in slices, of constant z
+ * for the corners and the vertices, of runs of vertices for the normals: by default one after the other; on the JVM
+ * [parallelSlices] runs them on all cores, for a [field] that can be called from several threads at once. The mesh is
+ * the same either way.
  */
 fun implicitMesh(
     min: Vector3,
@@ -39,6 +45,7 @@ fun implicitMesh(
     cell: Double,
     sharp: Boolean = false,
     crease: Double = 40.0,
+    normals: Boolean = true,
     forEachSlice: (count: Int, slice: (k: Int) -> Unit) -> Unit = sequentialSlices,
     field: (Vector3) -> Double
 ): MeshData {
@@ -53,30 +60,43 @@ fun implicitMesh(
     forEachSlice(nz + 1) { k -> for (j in 0..ny) for (i in 0..nx) values[(k * sy + j) * sx + i] = field(corner(i, j, k)) }
     fun value(i: Int, j: Int, k: Int) = values[(k * sy + j) * sx + i]
 
-    // a vertex in every cell the surface passes through, at the mean of the crossings of its twelve edges
-    val vertexOf = IntArray(nx * ny * nz) { -1 }
-    val positions = mutableListOf<Vector3>()
+    // a vertex in every cell the surface passes through, at the mean of the crossings of its twelve edges; found a slice
+    // of cells of constant z at a time, and numbered in the order of the slices, so that it is the same however they run
     val edges = listOf(
         intArrayOf(0, 0, 0, 1, 0, 0), intArrayOf(0, 1, 0, 1, 1, 0), intArrayOf(0, 0, 1, 1, 0, 1), intArrayOf(0, 1, 1, 1, 1, 1),
         intArrayOf(0, 0, 0, 0, 1, 0), intArrayOf(1, 0, 0, 1, 1, 0), intArrayOf(0, 0, 1, 0, 1, 1), intArrayOf(1, 0, 1, 1, 1, 1),
         intArrayOf(0, 0, 0, 0, 0, 1), intArrayOf(1, 0, 0, 1, 0, 1), intArrayOf(0, 1, 0, 0, 1, 1), intArrayOf(1, 1, 0, 1, 1, 1)
     )
-    val crossings = ArrayList<Vector3>(12)
-    for (k in 0 until nz) for (j in 0 until ny) for (i in 0 until nx) {
-        crossings.clear()
-        for (e in edges) {
-            val a = value(i + e[0], j + e[1], k + e[2])
-            val b = value(i + e[3], j + e[4], k + e[5])
-            if ((a < 0.0) == (b < 0.0)) continue
-            val pa = corner(i + e[0], j + e[1], k + e[2])
-            val pb = corner(i + e[3], j + e[4], k + e[5])
-            crossings += if (sharp) crossing(pa, pb, a, field) else pa + (pb - pa) * (a / (a - b))
+    val foundCells = arrayOfNulls<IntArray>(nz)
+    val foundPositions = arrayOfNulls<List<Vector3>>(nz)
+    forEachSlice(nz) { k ->
+        val cells = ArrayList<Int>()
+        val at = ArrayList<Vector3>()
+        val crossings = ArrayList<Vector3>(12)
+        for (j in 0 until ny) for (i in 0 until nx) {
+            crossings.clear()
+            for (e in edges) {
+                val a = value(i + e[0], j + e[1], k + e[2])
+                val b = value(i + e[3], j + e[4], k + e[5])
+                if ((a < 0.0) == (b < 0.0)) continue
+                val pa = corner(i + e[0], j + e[1], k + e[2])
+                val pb = corner(i + e[3], j + e[4], k + e[5])
+                crossings += if (sharp) crossing(pa, pb, a, field) else pa + (pb - pa) * (a / (a - b))
+            }
+            if (crossings.isNotEmpty()) {
+                cells += (k * ny + j) * nx + i
+                val mean = crossings.fold(Vector3.ZERO) { s, c -> s + c } / crossings.size.toDouble()
+                at += if (sharp) fitted(crossings, mean, corner(i, j, k), cell, field) else mean
+            }
         }
-        if (crossings.isNotEmpty()) {
-            vertexOf[(k * ny + j) * nx + i] = positions.size
-            val mean = crossings.fold(Vector3.ZERO) { s, c -> s + c } / crossings.size.toDouble()
-            positions += if (sharp) fitted(crossings, mean, corner(i, j, k), cell, field) else mean
-        }
+        foundCells[k] = cells.toIntArray()
+        foundPositions[k] = at
+    }
+    val vertexOf = IntArray(nx * ny * nz) { -1 }
+    val positions = ArrayList<Vector3>(foundCells.sumOf { it!!.size })
+    for (k in 0 until nz) {
+        for ((n, c) in foundCells[k]!!.withIndex()) vertexOf[c] = positions.size + n
+        positions += foundPositions[k]!!
     }
     fun vertex(i: Int, j: Int, k: Int) =
         if (i in 0 until nx && j in 0 until ny && k in 0 until nz) vertexOf[(k * ny + j) * nx + i] else -1
@@ -100,19 +120,29 @@ fun implicitMesh(
             quad(vertex(i - 1, j - 1, k), vertex(i, j - 1, k), vertex(i, j, k), vertex(i - 1, j, k), here < 0.0)
     }
 
+    if (!normals) return MeshData(
+        VertexData(positions = positions, textureCoords = positions.map { Vector2(it.x, it.y) }),
+        indices.chunked(3).map { IndexedPolygon(it, it, emptyList(), emptyList(), emptyList(), emptyList()) }
+    )
     if (sharp) return creased(positions, indices, crease)
 
-    // the normals of the gradient of the field, by central differences a tenth of a cell either way
+    // the normals of the gradient of the field, by central differences a tenth of a cell either way; in runs of
+    // vertices, each run as a slice
     val e = cell * 0.1
-    val normals = positions.map { p ->
-        Vector3(
-            field(p + Vector3(e, 0.0, 0.0)) - field(p - Vector3(e, 0.0, 0.0)),
-            field(p + Vector3(0.0, e, 0.0)) - field(p - Vector3(0.0, e, 0.0)),
-            field(p + Vector3(0.0, 0.0, e)) - field(p - Vector3(0.0, 0.0, e))
-        ).let { if (it.length > 1e-12) it.normalized else Vector3.UNIT_Y }
+    val run = 1024
+    val gradients = arrayOfNulls<Vector3>(positions.size)
+    forEachSlice((positions.size + run - 1) / run) { r ->
+        for (n in r * run until minOf(positions.size, (r + 1) * run)) {
+            val p = positions[n]
+            gradients[n] = Vector3(
+                field(p + Vector3(e, 0.0, 0.0)) - field(p - Vector3(e, 0.0, 0.0)),
+                field(p + Vector3(0.0, e, 0.0)) - field(p - Vector3(0.0, e, 0.0)),
+                field(p + Vector3(0.0, 0.0, e)) - field(p - Vector3(0.0, 0.0, e))
+            ).let { if (it.length > 1e-12) it.normalized else Vector3.UNIT_Y }
+        }
     }
     return MeshData(
-        VertexData(positions = positions, textureCoords = positions.map { Vector2(it.x, it.y) }, normals = normals),
+        VertexData(positions = positions, textureCoords = positions.map { Vector2(it.x, it.y) }, normals = gradients.map { it!! }),
         triangles(indices)
     )
 }
@@ -126,10 +156,11 @@ fun implicitMesh(
     cell: Double,
     sharp: Boolean = false,
     crease: Double = 40.0,
+    normals: Boolean = true,
     forEachSlice: (count: Int, slice: (k: Int) -> Unit) -> Unit = sequentialSlices,
     field: (Vector3) -> Double
 ): MeshData = implicitMesh(
-    bounds.corner, bounds.corner + Vector3(bounds.width, bounds.height, bounds.depth), cell, sharp, crease, forEachSlice, field
+    bounds.corner, bounds.corner + Vector3(bounds.width, bounds.height, bounds.depth), cell, sharp, crease, normals, forEachSlice, field
 )
 
 /** runs the slices of [implicitMesh] one after the other */
