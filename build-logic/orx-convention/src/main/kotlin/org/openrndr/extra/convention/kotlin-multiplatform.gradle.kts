@@ -98,7 +98,7 @@ kotlin {
         }
     }
 
-    js(IR) {
+    js {
         browser()
         nodejs()
     }
@@ -147,7 +147,8 @@ if (shouldPublish) {
             val fjdj = tasks.register("fakeJavaDocJar", Jar::class) {
                 archiveClassifier.set("javadoc")
             }
-            named("js") {
+            // published on its own only without the Kotlin archive format, which puts it in kotlinMultiplatform
+            matching { it.name == "js" }.configureEach {
                 this as MavenPublication
                 versionMapping {
                     allVariants {

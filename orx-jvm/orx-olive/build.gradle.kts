@@ -14,6 +14,7 @@ dependencies {
     implementation(openrndr.application.core)
     implementation(openrndr.math)
     implementation(libs.kotlin.scriptingJvm)
+    implementation(libs.kotlin.scriptRuntime)
     implementation(libs.kotlin.scriptingJvmHost)
     implementation(sharedLibs.kotlin.reflect)
     implementation(libs.kotlin.scriptingJSR223)
