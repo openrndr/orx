@@ -41,6 +41,12 @@ import kotlin.math.sqrt
  * can make it steeper; a bound too small loses parts of the surface without warning, thin or small ones first. Without
  * it, null, every corner is asked.
  *
+ * [lipschitz] holds outside, where the field is above 0, and inside too unless [lipschitzInside] says otherwise: a
+ * bound of its own for the inside, where the field is below 0, or null when none is known there, for blocks inside to
+ * be asked in full. For a field whose distance jumps inside, as that of [Sdf.ellipsoid] does, or of a blend of one;
+ * each side is left out only by its own bound, so that it is enough that the field, kept at 0 or above, or at 0 or
+ * below, changes by no more than it. Without either, every corner is asked.
+ *
  * Most of the time goes into asking [field]: at the corners of every cell, along the edges the surface crosses for
  * the vertices, and about the vertices for the normals. [forEachSlice] runs each of those in slices, of constant z
  * for the corners and the vertices, of runs of vertices for the normals: by default one after the other; on the JVM
@@ -55,6 +61,7 @@ fun implicitMesh(
     crease: Double = 40.0,
     normals: Boolean = true,
     lipschitz: Double? = null,
+    lipschitzInside: Double? = lipschitz,
     forEachSlice: (count: Int, slice: (k: Int) -> Unit) -> Unit = sequentialSlices,
     field: (Vector3) -> Double
 ): MeshData {
@@ -66,10 +73,10 @@ fun implicitMesh(
     val sx = nx + 1
     val sy = ny + 1
     val values = DoubleArray(sx * sy * (nz + 1))
-    if (lipschitz == null) {
+    if (lipschitz == null && lipschitzInside == null) {
         forEachSlice(nz + 1) { k -> for (j in 0..ny) for (i in 0..nx) values[(k * sy + j) * sx + i] = field(corner(i, j, k)) }
     } else {
-        coarseFill(nx, ny, nz, cell, lipschitz, values, ::corner, forEachSlice, field)
+        coarseFill(nx, ny, nz, cell, lipschitz, lipschitzInside, values, ::corner, forEachSlice, field)
     }
     fun value(i: Int, j: Int, k: Int) = values[(k * sy + j) * sx + i]
 
@@ -171,11 +178,12 @@ fun implicitMesh(
     crease: Double = 40.0,
     normals: Boolean = true,
     lipschitz: Double? = null,
+    lipschitzInside: Double? = lipschitz,
     forEachSlice: (count: Int, slice: (k: Int) -> Unit) -> Unit = sequentialSlices,
     field: (Vector3) -> Double
 ): MeshData = implicitMesh(
     bounds.corner, bounds.corner + Vector3(bounds.width, bounds.height, bounds.depth), cell, sharp, crease, normals, lipschitz,
-    forEachSlice, field
+    lipschitzInside, forEachSlice, field
 )
 
 /**
@@ -184,18 +192,22 @@ fun implicitMesh(
  * those, at every corner only when one of its eight corners is within reach of the surface, or they are not all on one
  * side of it. Within a block no corner is further from the nearest of its eight than half its diagonal, 2√3 cells, so
  * that a field that changes by no more than [lipschitz] a unit keeps its sign there when all eight are further than
- * that times [lipschitz] from 0; rounded up to 3.5 cells. The corners of a block left out are given the value of its
+ * that times [lipschitz] from 0; rounded up to 3.5 cells. Above 0 that is [lipschitz], below it [lipschitzInside],
+ * and a side without a bound is always asked. The corners of a block left out are given the value of its
  * first corner, of the same sign, unless a block next to them asks them; as only the signs of those are read, the mesh
  * is the same as when all are asked.
  */
 private fun coarseFill(
-    nx: Int, ny: Int, nz: Int, cell: Double, lipschitz: Double, values: DoubleArray,
+    nx: Int, ny: Int, nz: Int, cell: Double, lipschitz: Double?, lipschitzInside: Double?, values: DoubleArray,
     corner: (Int, Int, Int) -> Vector3,
     forEachSlice: (count: Int, slice: (k: Int) -> Unit) -> Unit,
     field: (Vector3) -> Double
 ) {
-    require(lipschitz > 0.0) { "lipschitz must be above 0" }
-    val far = 3.5 * lipschitz * cell
+    require(lipschitz == null || lipschitz > 0.0) { "lipschitz must be above 0" }
+    require(lipschitzInside == null || lipschitzInside > 0.0) { "lipschitzInside must be above 0" }
+    // how far above 0 and below it all eight corners must be for a block to be left out, never without a bound
+    val farOutside = if (lipschitz == null) Double.POSITIVE_INFINITY else 3.5 * lipschitz * cell
+    val farInside = if (lipschitzInside == null) Double.POSITIVE_INFINITY else 3.5 * lipschitzInside * cell
     val sx = nx + 1
     val sy = ny + 1
     fun index(i: Int, j: Int, k: Int) = (k * sy + j) * sx + i
@@ -213,7 +225,7 @@ private fun coarseFill(
             var on = false
             for (o in 0 until 8) {
                 val v = values[index(at(a + (o and 1), nx), at(b + (o shr 1 and 1), ny), at(c + (o shr 2 and 1), nz))]
-                if (abs(v) <= far || (v < 0.0) != (first < 0.0)) { on = true; break }
+                if ((v < 0.0) != (first < 0.0) || (if (v < 0.0) -v <= farInside else v <= farOutside)) { on = true; break }
             }
             active[(c * by + b) * bx + a] = on
         }
