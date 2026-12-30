@@ -33,6 +33,14 @@ import kotlin.math.sqrt
  * its gradient at the vertices, nor are the normals of the faces averaged; the positions, texture coordinates and
  * triangles are the same as with them. For when only the shape is wanted.
  *
+ * With a [lipschitz] bound, the most the field changes a unit, it is asked at the corners of every cell only where
+ * the surface can be: first at every fourth corner, then at all corners of a block of four by four by four cells only
+ * when its eight corners are not all far enough from the surface, by the bound, to be sure that it does not pass
+ * through the block. The mesh is then the same as without, but for fewer asks: a signed distance field changes by 1 a
+ * unit, one that understates the distance, such as one capped at a band, by less. Warping, twisting or scaling a field
+ * can make it steeper; a bound too small loses parts of the surface without warning, thin or small ones first. Without
+ * it, null, every corner is asked.
+ *
  * Most of the time goes into asking [field]: at the corners of every cell, along the edges the surface crosses for
  * the vertices, and about the vertices for the normals. [forEachSlice] runs each of those in slices, of constant z
  * for the corners and the vertices, of runs of vertices for the normals: by default one after the other; on the JVM
@@ -46,6 +54,7 @@ fun implicitMesh(
     sharp: Boolean = false,
     crease: Double = 40.0,
     normals: Boolean = true,
+    lipschitz: Double? = null,
     forEachSlice: (count: Int, slice: (k: Int) -> Unit) -> Unit = sequentialSlices,
     field: (Vector3) -> Double
 ): MeshData {
@@ -57,7 +66,11 @@ fun implicitMesh(
     val sx = nx + 1
     val sy = ny + 1
     val values = DoubleArray(sx * sy * (nz + 1))
-    forEachSlice(nz + 1) { k -> for (j in 0..ny) for (i in 0..nx) values[(k * sy + j) * sx + i] = field(corner(i, j, k)) }
+    if (lipschitz == null) {
+        forEachSlice(nz + 1) { k -> for (j in 0..ny) for (i in 0..nx) values[(k * sy + j) * sx + i] = field(corner(i, j, k)) }
+    } else {
+        coarseFill(nx, ny, nz, cell, lipschitz, values, ::corner, forEachSlice, field)
+    }
     fun value(i: Int, j: Int, k: Int) = values[(k * sy + j) * sx + i]
 
     // a vertex in every cell the surface passes through, at the mean of the crossings of its twelve edges; found a slice
@@ -157,11 +170,79 @@ fun implicitMesh(
     sharp: Boolean = false,
     crease: Double = 40.0,
     normals: Boolean = true,
+    lipschitz: Double? = null,
     forEachSlice: (count: Int, slice: (k: Int) -> Unit) -> Unit = sequentialSlices,
     field: (Vector3) -> Double
 ): MeshData = implicitMesh(
-    bounds.corner, bounds.corner + Vector3(bounds.width, bounds.height, bounds.depth), cell, sharp, crease, normals, forEachSlice, field
+    bounds.corner, bounds.corner + Vector3(bounds.width, bounds.height, bounds.depth), cell, sharp, crease, normals, lipschitz,
+    forEachSlice, field
 )
+
+/**
+ * the field at the corners of the [nx] by [ny] by [nz] cells into [values], asked only where the surface can be: first
+ * at every fourth corner along each axis, and the last; then, in each block of four by four by four cells between
+ * those, at every corner only when one of its eight corners is within reach of the surface, or they are not all on one
+ * side of it. Within a block no corner is further from the nearest of its eight than half its diagonal, 2√3 cells, so
+ * that a field that changes by no more than [lipschitz] a unit keeps its sign there when all eight are further than
+ * that times [lipschitz] from 0; rounded up to 3.5 cells. The corners of a block left out are given the value of its
+ * first corner, of the same sign, unless a block next to them asks them; as only the signs of those are read, the mesh
+ * is the same as when all are asked.
+ */
+private fun coarseFill(
+    nx: Int, ny: Int, nz: Int, cell: Double, lipschitz: Double, values: DoubleArray,
+    corner: (Int, Int, Int) -> Vector3,
+    forEachSlice: (count: Int, slice: (k: Int) -> Unit) -> Unit,
+    field: (Vector3) -> Double
+) {
+    require(lipschitz > 0.0) { "lipschitz must be above 0" }
+    val far = 3.5 * lipschitz * cell
+    val sx = nx + 1
+    val sy = ny + 1
+    fun index(i: Int, j: Int, k: Int) = (k * sy + j) * sx + i
+    // the blocks along each axis, the last smaller when the cells do not come in fours, and where each begins
+    val bx = (nx + 3) / 4
+    val by = (ny + 3) / 4
+    val bz = (nz + 3) / 4
+    fun at(b: Int, n: Int) = minOf(4 * b, n)
+    forEachSlice(bz + 1) { c -> val k = at(c, nz); for (b in 0..by) for (a in 0..bx) at(a, nx).let { i -> at(b, ny).let { j -> values[index(i, j, k)] = field(corner(i, j, k)) } } }
+
+    val active = BooleanArray(bx * by * bz)
+    forEachSlice(bz) { c ->
+        for (b in 0 until by) for (a in 0 until bx) {
+            val first = values[index(at(a, nx), at(b, ny), at(c, nz))]
+            var on = false
+            for (o in 0 until 8) {
+                val v = values[index(at(a + (o and 1), nx), at(b + (o shr 1 and 1), ny), at(c + (o shr 2 and 1), nz))]
+                if (abs(v) <= far || (v < 0.0) != (first < 0.0)) { on = true; break }
+            }
+            active[(c * by + b) * bx + a] = on
+        }
+    }
+
+    // the blocks a corner is in along an axis: the one it begins or lies in, and the one before when it ends that
+    fun blocksOf(i: Int, blocks: Int): IntArray {
+        val own = minOf(i / 4, blocks - 1)
+        return if (i % 4 == 0 && i / 4 - 1 in 0 until own) intArrayOf(own, i / 4 - 1) else intArrayOf(own)
+    }
+    val blocksX = Array(sx) { blocksOf(it, bx) }
+    val blocksY = Array(sy) { blocksOf(it, by) }
+    forEachSlice(nz + 1) { k ->
+        val inZ = blocksOf(k, bz)
+        val coarseK = k % 4 == 0 || k == nz
+        for (j in 0..ny) {
+            val coarseJK = coarseK && (j % 4 == 0 || j == ny)
+            for (i in 0..nx) {
+                if (coarseJK && (i % 4 == 0 || i == nx)) continue
+                var asked = false
+                search@ for (c in inZ) for (b in blocksY[j]) for (a in blocksX[i]) if (active[(c * by + b) * bx + a]) { asked = true; break@search }
+                values[index(i, j, k)] = if (asked) field(corner(i, j, k)) else {
+                    val c = inZ[0]; val b = blocksY[j][0]; val a = blocksX[i][0]
+                    values[index(at(a, nx), at(b, ny), at(c, nz))]
+                }
+            }
+        }
+    }
+}
 
 /** runs the slices of [implicitMesh] one after the other */
 val sequentialSlices: (count: Int, slice: (k: Int) -> Unit) -> Unit = { count, slice -> for (k in 0 until count) slice(k) }

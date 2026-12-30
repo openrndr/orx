@@ -12,7 +12,7 @@ class TestParallelSlices {
 
     // a sphere with a box cut out of it, for sharp edges, and a thin ring through it
     private val field = { p: Vector3 ->
-        Sdf.union(Sdf.subtract(p.length - 1.0, Sdf.box(p - Vector3(0.6, 0.6, 0.6), Vector3(0.5, 0.5, 0.5)), 0.0), Sdf.torus(p, 1.2, 0.05), 0.0)
+        minOf(maxOf(p.length - 1.0, -Sdf.box(p - Vector3(0.6, 0.6, 0.6), Vector3(0.5, 0.5, 0.5))), Sdf.torus(p, 1.2, 0.05))
     }
 
     private fun assertSame(expected: MeshData, actual: MeshData) {
@@ -27,6 +27,15 @@ class TestParallelSlices {
             val sequential = implicitMesh(min, max, 0.1, sharp = sharp, field = field)
             val parallel = implicitMesh(min, max, 0.1, sharp = sharp, forEachSlice = parallelSlices, field = field)
             assertSame(sequential, parallel)
+        }
+    }
+
+    @Test
+    fun parallelSlicesWithABoundGiveTheSameMesh() {
+        for (sharp in listOf(false, true)) {
+            val full = implicitMesh(min, max, 0.1, sharp = sharp, field = field)
+            val parallel = implicitMesh(min, max, 0.1, sharp = sharp, lipschitz = 1.0, forEachSlice = parallelSlices, field = field)
+            assertSame(full, parallel)
         }
     }
 
