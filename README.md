@@ -46,8 +46,8 @@ To make use of these extensions clone the [OPENRNDR template](https://github.com
 | [`orx-math`](orx-math/) | A toolbox of mathematical building blocks: interpolation between and across values, matching two sets of points, smooth interpolation of scattered data, complex numbers, matrices and vibration patterns of shapes. |
 | [`orx-mesh`](orx-mesh/) | Data structures and utilities for representing, manipulating,  and transforming 3D polygon meshes. |
 | [`orx-mesh-generators`](orx-mesh-generators/) | 3D-mesh generating functions and DSL. |
-| [`orx-mesh-halfedge`](orx-mesh-halfedge/) | A half-edge mesh for modelling: Euler operators, traversal, selections and conversion to and from orx-mesh. |
-| [`orx-mesh-noise`](orx-mesh-noise/) | Generate random samples on the surface of a mesh. |
+| [`orx-mesh-halfedge`](orx-mesh-halfedge/) | A half-edge mesh that knows what is next to what, for modelling: `HalfEdgeMesh`, in flat arrays of numbers, with the twin of each half-edge the number next to it, half-edges round the rims of open surfaces, and faces with holes as one loop over bridges. |
+| [`orx-mesh-noise`](orx-mesh-noise/) | Generate random samples on the surface of a mesh: uniformly distributed with `uniform()`, or evenly spread blue noise with `blueNoise()`, by weighted sample elimination (Yuksel 2015). `Rectangle.blueNoise()` does the same in a rectangle, and `tiledBlueNoise()` makes tileable 2D blue noise. On a mesh and in a rectangle a `density` function makes them denser where it is higher, kept apart by as much as there are of them there, as for stippling an image. |
 | [`orx-module-catalog`](orx-module-catalog/) | Gradle version catalog with ORX dependency definitions  and bundles for `openrndr-template`. |
 | [`orx-no-clear`](orx-no-clear/) | Classical "draw-without-clearing-the-screen" functionality. |
 | [`orx-noise`](orx-noise/) | Randomness for every type of person: Perlin, uniform, value, simplex, fractal and many other types of noise. |
@@ -87,9 +87,12 @@ To make use of these extensions clone the [OPENRNDR template](https://github.com
 | [`orx-keyframer`](orx-jvm/orx-keyframer/) | Create animated timelines by specifying properties and times in keyframes, then play it back at any speed (even backwards) automatically interpolating properties. Save, load, use mathematical expressions and callbacks. Powerful and highly reusable. |
 | [`orx-kinect-v1`](orx-jvm/orx-kinect-v1/) | Kinect V1 depth camera support. |
 | [`orx-kotlin-parser`](orx-jvm/orx-kotlin-parser/) | Parse .kt (Kotlin) files and process the nodes found in their source code. |
+| [`orx-mediapipe`](orx-jvm/orx-mediapipe/) | Finds faces, objects, the landmarks of faces, hands and bodies, classifies and segments images, with the models of [MediaPipe](https://ai.google.dev/edge/mediapipe/solutions/guide), on the JVM with [ONNX Runtime](https://onnxruntime.ai), through [orx-onnx-runtime](../orx-onnx-runtime). The models are converted from TFLite to ONNX, the pre- and post-processing of MediaPipe's tasks is done in Kotlin. |
 | [`orx-midi`](orx-jvm/orx-midi/) | MIDI support for keyboards and controllers. Send and receive note and control change events. Bind inputs to variables. |
 | [`orx-minim`](orx-jvm/orx-minim/) | Sound synthesis and analysis via the [Minim](https://code.compartmental.net/tools/minim/) sound library. |
 | [`orx-olive`](orx-jvm/orx-olive/) | Live coding functionality: updates a running OPENRNDR program when you save your changes. |
+| [`orx-onnx-models`](orx-jvm/orx-onnx-models/) | Models in ONNX for orx, run by [orx-onnx-runtime](../orx-onnx-runtime). |
+| [`orx-onnx-runtime`](orx-jvm/orx-onnx-runtime/) | Runs models in [ONNX](https://onnx.ai) with [ONNX Runtime](https://onnxruntime.ai), on the CPU or, on macOS, with CoreML. `OnnxModel` loads a model, gives the shapes of its inputs and outputs by name, and runs it on tensors of floats. |
 | [`orx-osc`](orx-jvm/orx-osc/) | Use Open Sound Control to send and receive messages from other OSC enabled programs in the same or a different computer. |
 | [`orx-panel`](orx-jvm/orx-panel/) | The OPENRNDR UI toolkit. Provides buttons, sliders, text, a color picker and much more. HTML/CSS-like. |
 | [`orx-poisson-fill`](orx-jvm/orx-poisson-fill/) | Post processing effect that fills transparent parts of the image interpolating the edge pixel colors. GPU-based. |
