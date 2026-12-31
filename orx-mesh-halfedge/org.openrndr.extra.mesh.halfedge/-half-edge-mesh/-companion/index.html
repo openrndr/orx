@@ -1,0 +1,323 @@
+<!doctype html>
+<html class="no-js" lang="en">
+<head>
+    <meta name="viewport" content="width=device-width, initial-scale=1" charset="UTF-8">
+    <title>Companion</title>
+<link href="../../../../images/logo-icon.svg" rel="icon" type="image/svg"><script>var pathToRoot = "../../../../";</script>
+    <script>document.documentElement.classList.replace("no-js", "js");</script>
+    <script>const storage = localStorage.getItem("dokka-dark-mode")
+      if (storage == null) {
+        const osDarkSchemePreferred = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
+        if (osDarkSchemePreferred === true) {
+          document.getElementsByTagName("html")[0].classList.add("theme-dark")
+        }
+      } else {
+        const savedDarkMode = JSON.parse(storage)
+        if (savedDarkMode === true) {
+          document.getElementsByTagName("html")[0].classList.add("theme-dark")
+        }
+      }
+    </script>
+<script type="text/javascript" src="../../../../scripts/sourceset_dependencies.js" async></script>
+<link href="../../../../styles/style.css" rel="Stylesheet">
+<link href="../../../../styles/main.css" rel="Stylesheet">
+<link href="../../../../styles/prism.css" rel="Stylesheet">
+<link href="../../../../styles/logo-styles.css" rel="Stylesheet">
+<link href="../../../../ui-kit/ui-kit.min.css" rel="Stylesheet">
+<script type="text/javascript" src="../../../../scripts/safe-local-storage_blocking.js"></script>
+<script type="text/javascript" src="../../../../scripts/navigation-loader.js" async></script>
+<script type="text/javascript" src="../../../../scripts/platform-content-handler.js" async></script>
+<script type="text/javascript" src="../../../../scripts/main.js" defer></script>
+<script type="text/javascript" src="../../../../scripts/prism.js" async></script>
+<script type="text/javascript" src="../../../../ui-kit/ui-kit.min.js" defer></script>
+<link href="../../../../images/logo-icon.svg">
+<link href="../../../../styles/extra.css" rel="Stylesheet"></head>
+<body>
+<div class="root">
+    <header class="navigation theme-dark" id="navigation-wrapper" role="banner">
+<a class="library-name--link" href="../../../../index.html" tabindex="1">
+                    orx
+            </a>        <button class="navigation-controls--btn navigation-controls--btn_toc ui-kit_mobile-only" id="toc-toggle" type="button">Toggle table of contents
+        </button>
+        <div class="navigation-controls--break ui-kit_mobile-only"></div>
+        <div class="library-version" id="library-version">0.5.1-dev.136.uncommitted+cd33ab3
+        </div>
+        <div class="navigation-controls">
+        <ul class="filter-section filter-section_loading" id="filter-section" aria-label="Target filter">
+                <button class="platform-tag platform-selector common-like" data-active="" aria-pressed="true" data-filter=":orx-mesh-halfedge/commonMain">common</button>
+            <div class="dropdown filter-section--dropdown" data-role="dropdown" id="filter-section-dropdown">
+                <button class="button button_dropdown filter-section--dropdown-toggle" role="combobox" data-role="dropdown-toggle" aria-controls="platform-tags-listbox" aria-haspopup="listbox" aria-expanded="false" aria-label="Toggle source sets"></button>
+                <ul role="listbox" id="platform-tags-listbox" class="dropdown--list" data-role="dropdown-listbox" aria-label="Target filter">
+                    <div class="dropdown--header"><span>Target filter</span>
+                        <button class="button" data-role="dropdown-toggle" aria-label="Close target filter">
+                            <i class="ui-kit-icon ui-kit-icon_cross"></i>
+                        </button>
+                    </div>
+                        <li role="option" class="dropdown--option platform-selector-option common-like" tabindex="0">
+                            <label class="checkbox">
+                                <input type="checkbox" class="checkbox--input" id=":orx-mesh-halfedge/commonMain" data-filter=":orx-mesh-halfedge/commonMain">
+                                <span class="checkbox--icon"></span>
+                                common
+                            </label>
+                        </li>
+                </ul>
+                <div class="dropdown--overlay"></div>
+            </div>
+        </ul>
+            <button class="navigation-controls--btn navigation-controls--btn_theme" id="theme-toggle-button" type="button">Switch theme
+            </button>
+            <div class="navigation-controls--btn navigation-controls--btn_search" id="searchBar" role="button">Search in
+                API
+            </div>
+        </div>
+    </header>
+    <div id="container">
+        <nav id="leftColumn" class="sidebar" data-item-type="SECTION" data-item-config="{&quot;defaultSize&quot;: 280, &quot;minSize&quot;: 200, &quot;maxSize&quot;: 400}">
+            <a class="toc--skip-link" href="#main">Skip to content</a>
+            <div class="dropdown theme-dark_mobile" data-role="dropdown" id="toc-dropdown">
+                <ul role="listbox" id="toc-listbox" class="dropdown--list dropdown--list_toc-list" data-role="dropdown-listbox" aria-label="Table of contents">
+                    <div class="dropdown--header">
+                            <span>
+                                    orx
+                            </span>
+                        <button class="button" data-role="dropdown-toggle" aria-label="Close table of contents">
+                            <i class="ui-kit-icon ui-kit-icon_cross"></i>
+                        </button>
+                    </div>
+                    <div class="sidebar--inner" id="sideMenu"></div>
+                </ul>
+                <div class="dropdown--overlay"></div>
+            </div>
+        </nav>
+        <div id="resizer" class="resizer" data-item-type="BAR"></div>
+        <div id="main" data-item-type="SECTION" role="main">
+<div class="main-content" data-page-type="classlike" id="content" pageids="orx-mesh-halfedge::org.openrndr.extra.mesh.halfedge/HalfEdgeMesh.Companion///PointingToDeclaration//-385924943">
+  <div class="breadcrumbs"><a href="../../../index.html">orx-mesh-halfedge</a><span class="delimiter">/</span><a href="../../index.html">org.openrndr.extra.mesh.halfedge</a><span class="delimiter">/</span><a href="../index.html">HalfEdgeMesh</a><span class="delimiter">/</span><span class="current">Companion</span></div>
+  <div class="cover ">
+    <h1 class="cover"><span><span>Companion</span></span></h1>
+    <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":orx-mesh-halfedge/commonMain"><div class="symbol monospace"><span class="token keyword">object </span><a href="index.html">Companion</a><span class="source-link-wrapper"><span class="source-link" data-element-type="source-link">(<a href="https://github.com/openrndr/orx/blob/master/orx-mesh-halfedge/src/commonMain/kotlin/HalfEdgeMesh.kt#L397">source</a>)</span></span></div></div></div>
+  </div>
+  <div class="tabbedcontent">
+    <div class="tabs-section" tabs-section="tabs-section"><button class="section-tab" data-active="" data-togglable="CONSTRUCTOR,TYPE,PROPERTY,FUNCTION">Members</button><button class="section-tab" data-togglable="CONSTRUCTOR,TYPE,PROPERTY,FUNCTION,EXTENSION_PROPERTY,EXTENSION_FUNCTION">Members &amp; Extensions</button></div>
+    <div class="tabs-section-body">
+      <div data-togglable="FUNCTION">
+        <h2 class="tableheader">Functions</h2>
+        <div class="table"><a data-name="2008798821%2FFunctions%2F-385924943" anchor-label="beveled" id="2008798821%2FFunctions%2F-385924943" data-filterable-set=":orx-mesh-halfedge/commonMain"></a>
+          <div class="table-row table-row_content" data-togglable="EXTENSION_FUNCTION" data-filterable-current=":orx-mesh-halfedge/commonMain" data-filterable-set=":orx-mesh-halfedge/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="../../beveled.html"><span><span>beveled</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="2008798821%2FFunctions%2F-385924943"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":orx-mesh-halfedge/commonMain"><div class="symbol monospace"><span class="token keyword">fun </span><a href="index.html">HalfEdgeMesh.Companion</a><span class="token punctuation">.</span><a href="../../beveled.html"><span class="token function">beveled</span></a><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">outlines<span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.collections/-list/index.html">List</a><span class="token operator">&lt;</span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.collections/-list/index.html">List</a><span class="token operator">&lt;</span><span data-unresolved-link="org.openrndr.math/Vector2///PointingToDeclaration/">Vector2</span><span class="token operator">&gt;</span><span class="token operator">&gt;</span><span class="token punctuation">, </span></span><span class="parameter ">profile<span class="token operator">: </span><a href="../../-bevel-profile/index.html">BevelProfile</a><span class="token punctuation">, </span></span><span class="parameter ">startCap<span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-boolean/index.html">Boolean</a><span class="token operator"> = </span><span class="token boolean">true</span><span class="token punctuation">, </span></span><span class="parameter ">endCap<span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-boolean/index.html">Boolean</a><span class="token operator"> = </span><span class="token boolean">true</span></span></span><span class="token punctuation">)</span><span class="token operator">: </span><a href="../index.html">HalfEdgeMesh</a></div><div class="brief "><p class="paragraph">a solid of a flat shape, by a <a href="../../beveled.html">profile</a>, as the Bevel Profile modifier of 3ds Max makes one: the shape of <a href="../../beveled.html">outlines</a>, each a loop of points, those inside another its holes, whichever way round they go, in the plane of x and y; and the solid what its outline passes over as it is moved in by as much as the profile says at each height, or out where that is under 0, and lifted that high along z. Its outline is moved as the edges of the shape themselves are, each by the same distance: one that gets no room is gone further in, a part that gets too narrow comes to a ridge and ends, and what hangs together by it comes apart; where it is moved out, parts that meet become one. So no side goes through another, however far in the profile goes, and one that goes in further than the shape is wide makes a roof of it. Closed below with <a href="../../beveled.html">startCap</a> and above with <a href="../../beveled.html">endCap</a>, each what is within the outline there, with its holes. Its faces are of the groups <a href="../../-b-e-v-e-l_-s-t-a-r-t_-c-a-p.html">BEVEL_START_CAP</a> and <a href="../../-b-e-v-e-l_-e-n-d_-c-a-p.html">BEVEL_END_CAP</a> and of those of the pieces of the profile; its texture goes along the outline and up the profile, a meter of it a meter of the solid, and lies flat on the caps. The outline is not to cross itself.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="-1142403001%2FFunctions%2F-385924943" anchor-label="loft" id="-1142403001%2FFunctions%2F-385924943" data-filterable-set=":orx-mesh-halfedge/commonMain"></a>
+          <div class="table-row table-row_content" data-togglable="EXTENSION_FUNCTION" data-filterable-current=":orx-mesh-halfedge/commonMain" data-filterable-set=":orx-mesh-halfedge/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="../../loft.html"><span><span>loft</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-1142403001%2FFunctions%2F-385924943"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":orx-mesh-halfedge/commonMain"><div class="symbol monospace"><span class="token keyword">fun </span><a href="index.html">HalfEdgeMesh.Companion</a><span class="token punctuation">.</span><a href="../../loft.html"><span class="token function">loft</span></a><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">sections<span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.collections/-list/index.html">List</a><span class="token operator">&lt;</span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.collections/-list/index.html">List</a><span class="token operator">&lt;</span><span data-unresolved-link="org.openrndr.math/Vector3///PointingToDeclaration/">Vector3</span><span class="token operator">&gt;</span><span class="token operator">&gt;</span><span class="token punctuation">, </span></span><span class="parameter ">closed<span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-boolean/index.html">Boolean</a><span class="token operator"> = </span><span class="token boolean">false</span><span class="token punctuation">, </span></span><span class="parameter ">ring<span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-boolean/index.html">Boolean</a><span class="token operator"> = </span><span class="token boolean">false</span><span class="token punctuation">, </span></span><span class="parameter ">caps<span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-boolean/index.html">Boolean</a><span class="token operator"> = </span><span class="token boolean">false</span><span class="token punctuation">, </span></span><span class="parameter ">flipped<span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-boolean/index.html">Boolean</a><span class="token operator"> = </span><span class="token boolean">false</span><span class="token punctuation">, </span></span><span class="parameter ">metres<span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-boolean/index.html">Boolean</a><span class="token operator"> = </span><span class="token boolean">false</span></span></span><span class="token punctuation">)</span><span class="token operator">: </span><a href="../index.html">HalfEdgeMesh</a></div><div class="brief "><p class="paragraph">a skin through <a href="../../loft.html">sections</a>, each as many points, one after another along the way it goes: a quad between every two points next to each other of every two sections next to each other, the faces in rows, a row between two sections, those of the first two first, each row along its section from its first point on. <a href="../../loft.html">closed</a> for sections that are rings, the last point joined to the first; <a href="../../loft.html">ring</a> for the last section joined to the first, as a torus is. With <a href="../../loft.html">caps</a>, where the sections are closed and it is no ring, a face over each end. A face is seen from the side that the way along its section crossed with the way to the next section points to: a tube whose sections go counter-clockwise, seen from its end looking back to its start, is seen from outside; <a href="../../loft.html">flipped</a> turns them over. Texture coordinates: across in u and along in v, each by how far along it is on average, from 0 to 1, or where <a href="../../loft.html">metres</a>, that far in metres. The group of a face is its row</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="-217701845%2FFunctions%2F-385924943" anchor-label="of" id="-217701845%2FFunctions%2F-385924943" data-filterable-set=":orx-mesh-halfedge/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":orx-mesh-halfedge/commonMain" data-filterable-set=":orx-mesh-halfedge/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="of.html"><span><span>of</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-217701845%2FFunctions%2F-385924943"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":orx-mesh-halfedge/commonMain"><div class="symbol monospace"><span class="token keyword">fun </span><a href="of.html"><span class="token function">of</span></a><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">positions<span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.collections/-list/index.html">List</a><span class="token operator">&lt;</span><span data-unresolved-link="org.openrndr.math/Vector3///PointingToDeclaration/">Vector3</span><span class="token operator">&gt;</span><span class="token punctuation">, </span></span><span class="parameter ">polygons<span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.collections/-list/index.html">List</a><span class="token operator">&lt;</span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-int-array/index.html">IntArray</a><span class="token operator">&gt;</span><span class="token punctuation">, </span></span><span class="parameter ">texCoords<span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.collections/-list/index.html">List</a><span class="token operator">&lt;</span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.collections/-list/index.html">List</a><span class="token operator">&lt;</span><span data-unresolved-link="org.openrndr.math/Vector2///PointingToDeclaration/">Vector2</span><span class="token operator">&gt;</span><span class="token operator">&gt;</span><span class="token operator">?</span><span class="token operator"> = </span>null<span class="token punctuation">, </span></span><span class="parameter ">groups<span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.collections/-list/index.html">List</a><span class="token operator">&lt;</span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-int/index.html">Int</a><span class="token operator">&gt;</span><span class="token operator">?</span><span class="token operator"> = </span>null<span class="token punctuation">, </span></span><span class="parameter ">splitPinches<span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-boolean/index.html">Boolean</a><span class="token operator"> = </span><span class="token boolean">true</span><span class="token punctuation">, </span></span><span class="parameter ">colors<span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.collections/-list/index.html">List</a><span class="token operator">&lt;</span><span data-unresolved-link="org.openrndr.color/ColorRGBa///PointingToDeclaration/">ColorRGBa</span><span class="token operator">&gt;</span><span class="token operator">?</span><span class="token operator"> = </span>null<span class="token punctuation">, </span></span><span class="parameter ">layersOf<span class="token operator">: </span><a href="../index.html">HalfEdgeMesh</a><span class="token operator">?</span><span class="token operator"> = </span>null<span class="token punctuation">, </span></span><span class="parameter ">vertexOf<span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.collections/-list/index.html">List</a><span class="token operator">&lt;</span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-int/index.html">Int</a><span class="token operator">&gt;</span><span class="token operator">?</span><span class="token operator"> = </span>null<span class="token punctuation">, </span></span><span class="parameter ">faceOf<span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.collections/-list/index.html">List</a><span class="token operator">&lt;</span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-int/index.html">Int</a><span class="token operator">&gt;</span><span class="token operator">?</span><span class="token operator"> = </span>null</span></span><span class="token punctuation">)</span><span class="token operator">: </span><a href="../index.html">HalfEdgeMesh</a></div><div class="brief "><p class="paragraph">a mesh of the polygons <a href="of.html">polygons</a>, each the vertices round it, of those at <a href="of.html">positions</a>, with for each polygon the texture coordinates at its corners in <a href="of.html">texCoords</a> where there are any. No two polygons may go along an edge the same way, as when more than two meet at it or two next to each other face opposite ways: see <a href="../../oriented-polygons.html">orientedPolygons</a> for polygons that do not all go round one way. Where the polygons at a vertex are not all round it one after another but in fans that touch at it only, each fan gets a vertex of its own there, unless <a href="of.html">splitPinches</a> is off. <a href="of.html">groups</a> gives each polygon its group, <a href="of.html">colors</a> each vertex its color. With <a href="of.html">layersOf</a> it has the layers of that mesh, each vertex those of the vertex of it that <a href="of.html">vertexOf</a> names for it, each polygon those of the face that <a href="of.html">faceOf</a> names</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="10911%2FFunctions%2F-385924943" anchor-label="ofFlat" id="10911%2FFunctions%2F-385924943" data-filterable-set=":orx-mesh-halfedge/commonMain"></a>
+          <div class="table-row table-row_content" data-togglable="EXTENSION_FUNCTION" data-filterable-current=":orx-mesh-halfedge/commonMain" data-filterable-set=":orx-mesh-halfedge/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="../../of-flat.html"><span>of</span><wbr><span><span>Flat</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="10911%2FFunctions%2F-385924943"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":orx-mesh-halfedge/commonMain"><div class="symbol monospace"><span class="token keyword">fun </span><a href="index.html">HalfEdgeMesh.Companion</a><span class="token punctuation">.</span><a href="../../of-flat.html"><span class="token function">ofFlat</span></a><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">points<span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.collections/-list/index.html">List</a><span class="token operator">&lt;</span><span data-unresolved-link="org.openrndr.math/Vector2///PointingToDeclaration/">Vector2</span><span class="token operator">&gt;</span><span class="token punctuation">, </span></span><span class="parameter ">polygons<span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.collections/-list/index.html">List</a><span class="token operator">&lt;</span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-int-array/index.html">IntArray</a><span class="token operator">&gt;</span><span class="token punctuation">, </span></span><span class="parameter ">texCoords<span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-boolean/index.html">Boolean</a><span class="token operator"> = </span><span class="token boolean">true</span></span></span><span class="token punctuation">)</span><span class="token operator">: </span><a href="../index.html">HalfEdgeMesh</a></div><div class="brief "><p class="paragraph">a flat mesh of the polygons <a href="../../of-flat.html">polygons</a> of the points <a href="../../of-flat.html">points</a>, see <a href="of.html">HalfEdgeMesh.of</a>; each made to go round so that its area is above 0. With <a href="../../of-flat.html">texCoords</a> each corner has where its point is between the least and the most of all points, 0 to 1 each way, so that a picture laid over all of it stays on it as it is bent</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="715795592%2FFunctions%2F-385924943" anchor-label="ofLoops" id="715795592%2FFunctions%2F-385924943" data-filterable-set=":orx-mesh-halfedge/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":orx-mesh-halfedge/commonMain" data-filterable-set=":orx-mesh-halfedge/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="of-loops.html"><span>of</span><wbr><span><span>Loops</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="715795592%2FFunctions%2F-385924943"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":orx-mesh-halfedge/commonMain"><div class="symbol monospace"><span class="token keyword">fun </span><a href="of-loops.html"><span class="token function">ofLoops</span></a><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">positions<span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.collections/-list/index.html">List</a><span class="token operator">&lt;</span><span data-unresolved-link="org.openrndr.math/Vector3///PointingToDeclaration/">Vector3</span><span class="token operator">&gt;</span><span class="token punctuation">, </span></span><span class="parameter ">polygons<span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.collections/-list/index.html">List</a><span class="token operator">&lt;</span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.collections/-list/index.html">List</a><span class="token operator">&lt;</span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-int-array/index.html">IntArray</a><span class="token operator">&gt;</span><span class="token operator">&gt;</span><span class="token punctuation">, </span></span><span class="parameter ">texCoords<span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.collections/-list/index.html">List</a><span class="token operator">&lt;</span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.collections/-list/index.html">List</a><span class="token operator">&lt;</span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.collections/-list/index.html">List</a><span class="token operator">&lt;</span><span data-unresolved-link="org.openrndr.math/Vector2///PointingToDeclaration/">Vector2</span><span class="token operator">&gt;</span><span class="token operator">&gt;</span><span class="token operator">&gt;</span><span class="token operator">?</span><span class="token operator"> = </span>null<span class="token punctuation">, </span></span><span class="parameter ">groups<span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.collections/-list/index.html">List</a><span class="token operator">&lt;</span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-int/index.html">Int</a><span class="token operator">&gt;</span><span class="token operator">?</span><span class="token operator"> = </span>null<span class="token punctuation">, </span></span><span class="parameter ">colors<span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.collections/-list/index.html">List</a><span class="token operator">&lt;</span><span data-unresolved-link="org.openrndr.color/ColorRGBa///PointingToDeclaration/">ColorRGBa</span><span class="token operator">&gt;</span><span class="token operator">?</span><span class="token operator"> = </span>null<span class="token punctuation">, </span></span><span class="parameter ">layersOf<span class="token operator">: </span><a href="../index.html">HalfEdgeMesh</a><span class="token operator">?</span><span class="token operator"> = </span>null<span class="token punctuation">, </span></span><span class="parameter ">vertexOf<span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.collections/-list/index.html">List</a><span class="token operator">&lt;</span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-int/index.html">Int</a><span class="token operator">&gt;</span><span class="token operator">?</span><span class="token operator"> = </span>null<span class="token punctuation">, </span></span><span class="parameter ">faceOf<span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.collections/-list/index.html">List</a><span class="token operator">&lt;</span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-int/index.html">Int</a><span class="token operator">&gt;</span><span class="token operator">?</span><span class="token operator"> = </span>null</span></span><span class="token punctuation">)</span><span class="token operator">: </span><a href="../index.html">HalfEdgeMesh</a></div><div class="brief "><p class="paragraph">a mesh of polygons with holes: each of <a href="of-loops.html">polygons</a> its loops, its outline first and then the holes in it, whichever way round those go, and so the texture coordinates of each in <a href="of-loops.html">texCoords</a>. A hole is joined to the outline, or to a hole joined before it, by a bridge between the two vertices nearest each other that see each other. <a href="of-loops.html">groups</a> gives each polygon its group, <a href="of-loops.html">colors</a> each vertex its color, and <a href="of-loops.html">layersOf</a>, <a href="of-loops.html">vertexOf</a> and <a href="of-loops.html">faceOf</a> the layers, as for <a href="of.html">of</a></p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="885079522%2FFunctions%2F-385924943" anchor-label="ofObj" id="885079522%2FFunctions%2F-385924943" data-filterable-set=":orx-mesh-halfedge/commonMain"></a>
+          <div class="table-row table-row_content" data-togglable="EXTENSION_FUNCTION" data-filterable-current=":orx-mesh-halfedge/commonMain" data-filterable-set=":orx-mesh-halfedge/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="../../of-obj.html"><span>of</span><wbr><span><span>Obj</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="885079522%2FFunctions%2F-385924943"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":orx-mesh-halfedge/commonMain"><div class="symbol monospace"><span class="token keyword">fun </span><a href="index.html">HalfEdgeMesh.Companion</a><span class="token punctuation">.</span><a href="../../of-obj.html"><span class="token function">ofObj</span></a><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">text<span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-string/index.html">String</a></span></span><span class="token punctuation">)</span><span class="token operator">: </span><a href="../index.html">HalfEdgeMesh</a></div><div class="brief "><p class="paragraph">the mesh of the text of an obj file: its v, vt, f and g lines, a color after the place of a vertex taken as its color, its faces as the polygons they are, each group of faces numbered as it comes; its polygons are made to go round one way where they do not, <a href="../../oriented-polygons.html">orientedPolygons</a></p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="-220467865%2FFunctions%2F-385924943" anchor-label="ofPoints" id="-220467865%2FFunctions%2F-385924943" data-filterable-set=":orx-mesh-halfedge/commonMain"></a>
+          <div class="table-row table-row_content" data-togglable="EXTENSION_FUNCTION" data-filterable-current=":orx-mesh-halfedge/commonMain" data-filterable-set=":orx-mesh-halfedge/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="../../of-points.html"><span>of</span><wbr><span><span>Points</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-220467865%2FFunctions%2F-385924943"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":orx-mesh-halfedge/commonMain"><div class="symbol monospace"><span class="token keyword">fun </span><a href="index.html">HalfEdgeMesh.Companion</a><span class="token punctuation">.</span><a href="../../of-points.html"><span class="token function">ofPoints</span></a><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">points<span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.collections/-list/index.html">List</a><span class="token operator">&lt;</span><span data-unresolved-link="org.openrndr.math/Vector2///PointingToDeclaration/">Vector2</span><span class="token operator">&gt;</span></span></span><span class="token punctuation">)</span><span class="token operator">: </span><a href="../index.html">HalfEdgeMesh</a></div><div class="brief "><p class="paragraph">a flat mesh of triangles of <a href="../../of-points.html">points</a>, the triangulation of Delaunay of them, as far as their hull. See <a href="../../of-flat.html">ofFlat</a> for the texture</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="1344669715%2FFunctions%2F-385924943" anchor-label="ofShape" id="1344669715%2FFunctions%2F-385924943" data-filterable-set=":orx-mesh-halfedge/commonMain"></a>
+          <div class="table-row table-row_content" data-togglable="EXTENSION_FUNCTION" data-filterable-current=":orx-mesh-halfedge/commonMain" data-filterable-set=":orx-mesh-halfedge/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="../../of-shape.html"><span>of</span><wbr><span><span>Shape</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="1344669715%2FFunctions%2F-385924943"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":orx-mesh-halfedge/commonMain"><div class="symbol monospace"><span class="token keyword">fun </span><a href="index.html">HalfEdgeMesh.Companion</a><span class="token punctuation">.</span><a href="../../of-shape.html"><span class="token function">ofShape</span></a><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">shape<span class="token operator">: </span><span data-unresolved-link="org.openrndr.shape/Shape///PointingToDeclaration/">Shape</span><span class="token punctuation">, </span></span><span class="parameter ">tolerance<span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-double/index.html">Double</a><span class="token operator"> = </span><span class="token constant">0.5</span><span class="token punctuation">, </span></span><span class="parameter ">size<span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-double/index.html">Double</a><span class="token operator">?</span><span class="token operator"> = </span>null<span class="token punctuation">, </span></span><span class="parameter ">points<span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.collections/-list/index.html">List</a><span class="token operator">&lt;</span><span data-unresolved-link="org.openrndr.math/Vector2///PointingToDeclaration/">Vector2</span><span class="token operator">&gt;</span><span class="token operator"> = </span>emptyList()</span></span><span class="token punctuation">)</span><span class="token operator">: </span><a href="../index.html">HalfEdgeMesh</a></div><div class="brief "><p class="paragraph">a flat mesh of triangles of <a href="../../of-shape.html">shape</a>, with its holes: the constrained triangulation of Delaunay of orx, every edge of its outlines an edge of the mesh, its curves as straight pieces no further from them than <a href="../../of-shape.html">tolerance</a>; an outline within another is a hole, whichever way round they go. The <a href="../../of-shape.html">points</a> that lie in it are vertices too. With a <a href="../../of-shape.html">size</a> its triangles are made all much alike, their edges about that long, by <a href="../../remesh.html">remesh</a>: more of them, vertices within the shape, and its outlines in pieces of about that length too, as remesh only splits the edges of a rim. See <a href="../../of-flat.html">ofFlat</a> for the texture</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="-1581909932%2FFunctions%2F-385924943" anchor-label="ofSolid" id="-1581909932%2FFunctions%2F-385924943" data-filterable-set=":orx-mesh-halfedge/commonMain"></a>
+          <div class="table-row table-row_content" data-togglable="EXTENSION_FUNCTION" data-filterable-current=":orx-mesh-halfedge/commonMain" data-filterable-set=":orx-mesh-halfedge/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="../../of-solid.html"><span>of</span><wbr><span><span>Solid</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-1581909932%2FFunctions%2F-385924943"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":orx-mesh-halfedge/commonMain"><div class="symbol monospace"><span class="token keyword">fun </span><a href="index.html">HalfEdgeMesh.Companion</a><span class="token punctuation">.</span><a href="../../of-solid.html"><span class="token function">ofSolid</span></a><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">solid<span class="token operator">: </span><a href="../../../../orx-mesh/org.openrndr.extra.mesh.csg/-solid/index.html">Solid</a><span class="token punctuation">, </span></span><span class="parameter ">epsilon<span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-double/index.html">Double</a><span class="token operator"> = </span><span class="token constant">1.0E-5</span><span class="token punctuation">, </span></span><span class="parameter ">joined<span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-boolean/index.html">Boolean</a><span class="token operator"> = </span><span class="token boolean">true</span></span></span><span class="token punctuation">)</span><span class="token operator">: </span><a href="../index.html">HalfEdgeMesh</a></div><div class="brief "><p class="paragraph">a solid of the constructive solid geometry of orx-mesh as a half-edge mesh, closed first within <a href="../../of-solid.html">epsilon</a>, see <a href="../../../../orx-mesh/org.openrndr.extra.mesh.csg/index.html">org.openrndr.extra.mesh.csg.closed</a>, so that the corners of its polygons at one place are one vertex: each polygon a face, with the texture coordinates of its corners. Of a polygon whose <a href="../../../../orx-mesh/org.openrndr.extra.mesh.csg/-csg-polygon/shared.html">CsgPolygon.shared</a> is a <a href="../../-solid-face/index.html">SolidFace</a>, as those of <a href="../../to-solid.html">toSolid</a> are, the face has the group and the layers for faces of that face, and each of its corners the color and the layers for vertices that face has at its place; a vertex the mean of those of its corners, of the faces of meshes with colors or with that layer only, as where two meshes meet; white and 0 where there are none. Of one whose shared is a number, the face has that as its group.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="1371995823%2FFunctions%2F-385924943" anchor-label="patches" id="1371995823%2FFunctions%2F-385924943" data-filterable-set=":orx-mesh-halfedge/commonMain"></a>
+          <div class="table-row table-row_content" data-togglable="EXTENSION_FUNCTION" data-filterable-current=":orx-mesh-halfedge/commonMain" data-filterable-set=":orx-mesh-halfedge/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="../../patches.html"><span><span>patches</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="1371995823%2FFunctions%2F-385924943"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":orx-mesh-halfedge/commonMain"><div class="symbol monospace"><span class="token keyword">fun </span><a href="index.html">HalfEdgeMesh.Companion</a><span class="token punctuation">.</span><a href="../../patches.html"><span class="token function">patches</span></a><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">grids<span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.collections/-list/index.html">List</a><span class="token operator">&lt;</span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.collections/-list/index.html">List</a><span class="token operator">&lt;</span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.collections/-list/index.html">List</a><span class="token operator">&lt;</span><span data-unresolved-link="org.openrndr.math/Vector3///PointingToDeclaration/">Vector3</span><span class="token operator">&gt;</span><span class="token operator">&gt;</span><span class="token operator">&gt;</span><span class="token punctuation">, </span></span><span class="parameter ">merge<span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-double/index.html">Double</a><span class="token operator"> = </span><span class="token constant">1.0E-6</span><span class="token punctuation">, </span></span><span class="parameter ">flipped<span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-boolean/index.html">Boolean</a><span class="token operator"> = </span><span class="token boolean">false</span></span></span><span class="token punctuation">)</span><span class="token operator">: </span><a href="../index.html">HalfEdgeMesh</a></div><div class="brief "><p class="paragraph">one mesh of the patches <a href="../../patches.html">grids</a>, each a grid of points as its rows: points of theirs within <a href="../../patches.html">merge</a> of one another are one vertex, so that patches with a curve in common, point for point, are joined along it, and a row or a side that is one point given over and over is a point the patch comes to, its faces there triangles. The patches are turned to face the same way across the curves they share, the first as <a href="../../loft.html">loft</a> has it: seen from the side that along its rows crossed with from row to row points to; <a href="../../patches.html">flipped</a> turns all of them over. The group of a face is the number of its patch; texture coordinates across each patch from 0 to 1 along its rows and from row to row</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="-1779815362%2FFunctions%2F-385924943" anchor-label="spun" id="-1779815362%2FFunctions%2F-385924943" data-filterable-set=":orx-mesh-halfedge/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":orx-mesh-halfedge/commonMain" data-filterable-set=":orx-mesh-halfedge/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="spun.html"><span><span>spun</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-1779815362%2FFunctions%2F-385924943"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":orx-mesh-halfedge/commonMain"><div class="symbol monospace"><span class="token keyword">fun </span><a href="spun.html"><span class="token function">spun</span></a><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">profile<span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.collections/-list/index.html">List</a><span class="token operator">&lt;</span><span data-unresolved-link="org.openrndr.math/Vector3///PointingToDeclaration/">Vector3</span><span class="token operator">&gt;</span><span class="token punctuation">, </span></span><span class="parameter ">at<span class="token operator">: </span><span data-unresolved-link="org.openrndr.math/Vector3///PointingToDeclaration/">Vector3</span><span class="token punctuation">, </span></span><span class="parameter ">axis<span class="token operator">: </span><span data-unresolved-link="org.openrndr.math/Vector3///PointingToDeclaration/">Vector3</span><span class="token punctuation">, </span></span><span class="parameter ">degrees<span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-double/index.html">Double</a><span class="token operator"> = </span><span class="token constant">360.0</span><span class="token punctuation">, </span></span><span class="parameter ">steps<span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-int/index.html">Int</a><span class="token operator"> = </span><span class="token constant">32</span><span class="token punctuation">, </span></span><span class="parameter ">rise<span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-double/index.html">Double</a><span class="token operator"> = </span><span class="token constant">0.0</span><span class="token punctuation">, </span></span><span class="parameter ">closed<span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-boolean/index.html">Boolean</a><span class="token operator"> = </span><span class="token boolean">false</span></span></span><span class="token punctuation">)</span><span class="token operator">: </span><a href="../index.html">HalfEdgeMesh</a></div><div class="brief "><p class="paragraph">the surface a line through the points <a href="spun.html">profile</a> sweeps when spun about the line through <a href="spun.html">at</a> along <a href="spun.html">axis</a>, by <a href="spun.html">degrees</a> in <a href="spun.html">steps</a>, a quad between each stretch of it and the next place it comes to; with a <a href="spun.html">rise</a> it also goes that far along the axis over the whole turn, a screw. A <a href="spun.html">closed</a> profile comes round to its first point, and sweeps a tube. Points of it on the axis stay one vertex, with triangles about them; a whole turn without rise comes round and is joined. Turned to the left seen from where the axis points: the faces face away from the axis where the profile goes the way the axis points. Its texture goes once round with the turn and once along the profile</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="241835776%2FFunctions%2F-385924943" anchor-label="sweep" id="241835776%2FFunctions%2F-385924943" data-filterable-set=":orx-mesh-halfedge/commonMain"></a>
+          <div class="table-row table-row_content" data-togglable="EXTENSION_FUNCTION" data-filterable-current=":orx-mesh-halfedge/commonMain" data-filterable-set=":orx-mesh-halfedge/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="../../sweep.html"><span><span>sweep</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="241835776%2FFunctions%2F-385924943"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":orx-mesh-halfedge/commonMain"><div class="symbol monospace"><span class="token keyword">fun </span><a href="index.html">HalfEdgeMesh.Companion</a><span class="token punctuation">.</span><a href="../../sweep.html"><span class="token function">sweep</span></a><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">profile<span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.collections/-list/index.html">List</a><span class="token operator">&lt;</span><span data-unresolved-link="org.openrndr.math/Vector2///PointingToDeclaration/">Vector2</span><span class="token operator">&gt;</span><span class="token punctuation">, </span></span><span class="parameter ">path<span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.collections/-list/index.html">List</a><span class="token operator">&lt;</span><span data-unresolved-link="org.openrndr.math/Vector3///PointingToDeclaration/">Vector3</span><span class="token operator">&gt;</span><span class="token punctuation">, </span></span><span class="parameter ">closed<span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-boolean/index.html">Boolean</a><span class="token operator"> = </span><span class="token boolean">true</span><span class="token punctuation">, </span></span><span class="parameter ">up<span class="token operator">: </span><span data-unresolved-link="org.openrndr.math/Vector3///PointingToDeclaration/">Vector3</span><span class="token operator"> = </span>Vector3.UNIT_Y<span class="token punctuation">, </span></span><span class="parameter ">upright<span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-boolean/index.html">Boolean</a><span class="token operator"> = </span><span class="token boolean">true</span><span class="token punctuation">, </span></span><span class="parameter ">scale<span class="token operator">: </span><span class="token punctuation">(</span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-double/index.html">Double</a><span class="token punctuation">)</span><span class="token operator"> -&gt; </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-double/index.html">Double</a><span class="token operator"> = </span>{ 1.0 }<span class="token punctuation">, </span></span><span class="parameter ">twist<span class="token operator">: </span><span class="token punctuation">(</span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-double/index.html">Double</a><span class="token punctuation">)</span><span class="token operator"> -&gt; </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-double/index.html">Double</a><span class="token operator"> = </span>{ 0.0 }<span class="token punctuation">, </span></span><span class="parameter ">profileAt<span class="token operator">: </span><span class="token punctuation">(</span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-double/index.html">Double</a><span class="token punctuation">)</span><span class="token operator"> -&gt; </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.collections/-list/index.html">List</a><span class="token operator">&lt;</span><span data-unresolved-link="org.openrndr.math/Vector2///PointingToDeclaration/">Vector2</span><span class="token operator">&gt;</span><span class="token operator">?</span><span class="token operator"> = </span>null<span class="token punctuation">, </span></span><span class="parameter ">caps<span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-boolean/index.html">Boolean</a><span class="token operator"> = </span><span class="token boolean">false</span><span class="token punctuation">, </span></span><span class="parameter ">metres<span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-boolean/index.html">Boolean</a><span class="token operator"> = </span><span class="token boolean">false</span></span></span><span class="token punctuation">)</span><span class="token operator">: </span><a href="../index.html">HalfEdgeMesh</a></div><div class="brief "><p class="paragraph">a section taken along a path: <a href="../../sweep.html">profile</a>, in the plane across the path as a section is drawn, seen from the end of the path looking back to its start, x to the right and y up, put at every point of <a href="../../sweep.html">path</a> and a skin laid through them, see <a href="../../loft.html">loft</a>: a profile that goes counter-clockwise so drawn is seen from outside. <a href="../../sweep.html">closed</a> for a profile that is a ring. The plane stands upright, its y the way of <a href="../../sweep.html">up</a> as far as that is across the path, where <a href="../../sweep.html">upright</a>; else it is carried along the path turning no more than the path does, which is for paths that loop over. <a href="../../sweep.html">scale</a> and <a href="../../sweep.html">twist</a>, by how far along the path, from 0 at its start to 1 at its end: the profile as many times as large there, and turned by as many degrees about the path. <a href="../../sweep.html">profileAt</a>, where given, the profile at each such place in place of the one, of as many points each</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="619962062%2FFunctions%2F-385924943" anchor-label="sweepBetween" id="619962062%2FFunctions%2F-385924943" data-filterable-set=":orx-mesh-halfedge/commonMain"></a>
+          <div class="table-row table-row_content" data-togglable="EXTENSION_FUNCTION" data-filterable-current=":orx-mesh-halfedge/commonMain" data-filterable-set=":orx-mesh-halfedge/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="../../sweep-between.html"><span>sweep</span><wbr><span><span>Between</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="619962062%2FFunctions%2F-385924943"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":orx-mesh-halfedge/commonMain"><div class="symbol monospace"><span class="token keyword">fun </span><a href="index.html">HalfEdgeMesh.Companion</a><span class="token punctuation">.</span><a href="../../sweep-between.html"><span class="token function">sweepBetween</span></a><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">left<span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.collections/-list/index.html">List</a><span class="token operator">&lt;</span><span data-unresolved-link="org.openrndr.math/Vector3///PointingToDeclaration/">Vector3</span><span class="token operator">&gt;</span><span class="token punctuation">, </span></span><span class="parameter ">right<span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.collections/-list/index.html">List</a><span class="token operator">&lt;</span><span data-unresolved-link="org.openrndr.math/Vector3///PointingToDeclaration/">Vector3</span><span class="token operator">&gt;</span><span class="token punctuation">, </span></span><span class="parameter ">up<span class="token operator">: </span><span data-unresolved-link="org.openrndr.math/Vector3///PointingToDeclaration/">Vector3</span><span class="token operator"> = </span>Vector3.UNIT_Y<span class="token punctuation">, </span></span><span class="parameter ">heights<span class="token operator">: </span><span class="token punctuation">(</span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-double/index.html">Double</a><span class="token punctuation">)</span><span class="token operator"> -&gt; </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-double/index.html">Double</a><span class="token operator">?</span><span class="token operator"> = </span>null<span class="token punctuation">, </span></span><span class="parameter ">metres<span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-boolean/index.html">Boolean</a><span class="token operator"> = </span><span class="token boolean">false</span><span class="token punctuation">, </span></span><span class="parameter ">profileAt<span class="token operator">: </span><span class="token punctuation">(</span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-double/index.html">Double</a><span class="token punctuation">)</span><span class="token operator"> -&gt; </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.collections/-list/index.html">List</a><span class="token operator">&lt;</span><span data-unresolved-link="org.openrndr.math/Vector2///PointingToDeclaration/">Vector2</span><span class="token operator">&gt;</span></span></span><span class="token punctuation">)</span><span class="token operator">: </span><a href="../index.html">HalfEdgeMesh</a></div><div class="brief "><p class="paragraph">a section between two rails: at each place along <a href="../../sweep-between.html">left</a> and <a href="../../sweep-between.html">right</a>, as many points each, the profile <a href="../../sweep-between.html">profileAt</a> gives for how far along it is, from 0 to 1, laid from the one rail to the other: its x from 0 on the left rail to 1 on the right, its y as far up, the way of <a href="../../sweep-between.html">up</a> as far as that is across the rails, as many times how far apart the rails are there, or where <a href="../../sweep-between.html">heights</a> is given, as many times that. A skin through them, see <a href="../../loft.html">loft</a>, seen from above where the rails go on with the left one to the left</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+    <div class="footer">
+        <div class="footer--container">
+            <a href="#content" id="go-to-top-link" class="footer--button footer--button_go-to-top"></a>
+            <div class="footer--content">
+                <div>
+                    <span>Generated by </span>
+                    <a class="footer--link footer--link_external" href="https://github.com/Kotlin/dokka">
+                        Dokka
+                    </a>
+                    <div>© 2026 Copyright</div>
+                </div>
+            </div>
+        </div>
+    </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

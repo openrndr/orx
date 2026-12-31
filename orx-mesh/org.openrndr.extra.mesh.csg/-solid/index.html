@@ -1,0 +1,301 @@
+<!doctype html>
+<html class="no-js" lang="en">
+<head>
+    <meta name="viewport" content="width=device-width, initial-scale=1" charset="UTF-8">
+    <title>Solid</title>
+<link href="../../../images/logo-icon.svg" rel="icon" type="image/svg"><script>var pathToRoot = "../../../";</script>
+    <script>document.documentElement.classList.replace("no-js", "js");</script>
+    <script>const storage = localStorage.getItem("dokka-dark-mode")
+      if (storage == null) {
+        const osDarkSchemePreferred = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
+        if (osDarkSchemePreferred === true) {
+          document.getElementsByTagName("html")[0].classList.add("theme-dark")
+        }
+      } else {
+        const savedDarkMode = JSON.parse(storage)
+        if (savedDarkMode === true) {
+          document.getElementsByTagName("html")[0].classList.add("theme-dark")
+        }
+      }
+    </script>
+<script type="text/javascript" src="../../../scripts/sourceset_dependencies.js" async></script>
+<link href="../../../styles/style.css" rel="Stylesheet">
+<link href="../../../styles/main.css" rel="Stylesheet">
+<link href="../../../styles/prism.css" rel="Stylesheet">
+<link href="../../../styles/logo-styles.css" rel="Stylesheet">
+<link href="../../../ui-kit/ui-kit.min.css" rel="Stylesheet">
+<script type="text/javascript" src="../../../scripts/safe-local-storage_blocking.js"></script>
+<script type="text/javascript" src="../../../scripts/navigation-loader.js" async></script>
+<script type="text/javascript" src="../../../scripts/platform-content-handler.js" async></script>
+<script type="text/javascript" src="../../../scripts/main.js" defer></script>
+<script type="text/javascript" src="../../../scripts/prism.js" async></script>
+<script type="text/javascript" src="../../../ui-kit/ui-kit.min.js" defer></script>
+<link href="../../../images/logo-icon.svg">
+<link href="../../../styles/extra.css" rel="Stylesheet"></head>
+<body>
+<div class="root">
+    <header class="navigation theme-dark" id="navigation-wrapper" role="banner">
+<a class="library-name--link" href="../../../index.html" tabindex="1">
+                    orx
+            </a>        <button class="navigation-controls--btn navigation-controls--btn_toc ui-kit_mobile-only" id="toc-toggle" type="button">Toggle table of contents
+        </button>
+        <div class="navigation-controls--break ui-kit_mobile-only"></div>
+        <div class="library-version" id="library-version">0.5.1-dev.136.uncommitted+cd33ab3
+        </div>
+        <div class="navigation-controls">
+        <ul class="filter-section filter-section_loading" id="filter-section" aria-label="Target filter">
+                <button class="platform-tag platform-selector common-like" data-active="" aria-pressed="true" data-filter=":orx-mesh/commonMain">common</button>
+            <div class="dropdown filter-section--dropdown" data-role="dropdown" id="filter-section-dropdown">
+                <button class="button button_dropdown filter-section--dropdown-toggle" role="combobox" data-role="dropdown-toggle" aria-controls="platform-tags-listbox" aria-haspopup="listbox" aria-expanded="false" aria-label="Toggle source sets"></button>
+                <ul role="listbox" id="platform-tags-listbox" class="dropdown--list" data-role="dropdown-listbox" aria-label="Target filter">
+                    <div class="dropdown--header"><span>Target filter</span>
+                        <button class="button" data-role="dropdown-toggle" aria-label="Close target filter">
+                            <i class="ui-kit-icon ui-kit-icon_cross"></i>
+                        </button>
+                    </div>
+                        <li role="option" class="dropdown--option platform-selector-option common-like" tabindex="0">
+                            <label class="checkbox">
+                                <input type="checkbox" class="checkbox--input" id=":orx-mesh/commonMain" data-filter=":orx-mesh/commonMain">
+                                <span class="checkbox--icon"></span>
+                                common
+                            </label>
+                        </li>
+                </ul>
+                <div class="dropdown--overlay"></div>
+            </div>
+        </ul>
+            <button class="navigation-controls--btn navigation-controls--btn_theme" id="theme-toggle-button" type="button">Switch theme
+            </button>
+            <div class="navigation-controls--btn navigation-controls--btn_search" id="searchBar" role="button">Search in
+                API
+            </div>
+        </div>
+    </header>
+    <div id="container">
+        <nav id="leftColumn" class="sidebar" data-item-type="SECTION" data-item-config="{&quot;defaultSize&quot;: 280, &quot;minSize&quot;: 200, &quot;maxSize&quot;: 400}">
+            <a class="toc--skip-link" href="#main">Skip to content</a>
+            <div class="dropdown theme-dark_mobile" data-role="dropdown" id="toc-dropdown">
+                <ul role="listbox" id="toc-listbox" class="dropdown--list dropdown--list_toc-list" data-role="dropdown-listbox" aria-label="Table of contents">
+                    <div class="dropdown--header">
+                            <span>
+                                    orx
+                            </span>
+                        <button class="button" data-role="dropdown-toggle" aria-label="Close table of contents">
+                            <i class="ui-kit-icon ui-kit-icon_cross"></i>
+                        </button>
+                    </div>
+                    <div class="sidebar--inner" id="sideMenu"></div>
+                </ul>
+                <div class="dropdown--overlay"></div>
+            </div>
+        </nav>
+        <div id="resizer" class="resizer" data-item-type="BAR"></div>
+        <div id="main" data-item-type="SECTION" role="main">
+<div class="main-content" data-page-type="classlike" id="content" pageids="orx-mesh::org.openrndr.extra.mesh.csg/Solid///PointingToDeclaration//428588688">
+  <div class="breadcrumbs"><a href="../../index.html">orx-mesh</a><span class="delimiter">/</span><a href="../index.html">org.openrndr.extra.mesh.csg</a><span class="delimiter">/</span><span class="current">Solid</span></div>
+  <div class="cover ">
+    <h1 class="cover"><span><span>Solid</span></span></h1>
+    <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":orx-mesh/commonMain"><div class="symbol monospace"><span class="token keyword">class </span><a href="index.html">Solid</a><span class="token punctuation">(</span><span class="parameters "><span class="parameter "><span class="token keyword">val </span>polygons<span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.collections/-list/index.html">List</a><span class="token operator">&lt;</span><a href="../-csg-polygon/index.html">CsgPolygon</a><span class="token operator">&gt;</span></span></span><span class="token punctuation">)</span><span class="source-link-wrapper"><span class="source-link" data-element-type="source-link">(<a href="https://github.com/openrndr/orx/blob/master/orx-mesh/src/commonMain/kotlin/csg/Csg.kt#L208">source</a>)</span></span></div><p class="paragraph">a solid of constructive solid geometry: its <a href="polygons.html">polygons</a>, which close it; combined with others by <a href="union.html">union</a> (also <code class="lang-kotlin">+</code>), <a href="subtract.html">subtract</a> (also <code class="lang-kotlin">-</code>) and <a href="intersect.html">intersect</a>, as csg.js does, see above; made of a closed mesh by <a href="../solid-of.html">solidOf</a> and made a mesh again by <a href="to-mesh-data.html">toMeshData</a></p></div></div>
+  </div>
+  <div class="tabbedcontent">
+    <div class="tabs-section" tabs-section="tabs-section"><button class="section-tab" data-active="" data-togglable="CONSTRUCTOR,TYPE,PROPERTY,FUNCTION">Members</button><button class="section-tab" data-togglable="CONSTRUCTOR,TYPE,PROPERTY,FUNCTION,EXTENSION_PROPERTY,EXTENSION_FUNCTION">Members &amp; Extensions</button></div>
+    <div class="tabs-section-body">
+      <div data-togglable="CONSTRUCTOR">
+        <h2 class="tableheader">Constructors</h2>
+        <div class="table"><a data-name="-1866364216%2FConstructors%2F428588688" anchor-label="Solid" id="-1866364216%2FConstructors%2F428588688" data-filterable-set=":orx-mesh/commonMain"></a>
+          <div class="table-row table-row_content" data-togglable="CONSTRUCTOR" data-filterable-current=":orx-mesh/commonMain" data-filterable-set=":orx-mesh/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-solid.html"><span><span>Solid</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-1866364216%2FConstructors%2F428588688"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":orx-mesh/commonMain"><div class="symbol monospace"><span class="token keyword">constructor</span><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">polygons<span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.collections/-list/index.html">List</a><span class="token operator">&lt;</span><a href="../-csg-polygon/index.html">CsgPolygon</a><span class="token operator">&gt;</span></span></span><span class="token punctuation">)</span></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div data-togglable="PROPERTY">
+        <h2 class="tableheader">Properties</h2>
+        <div class="table"><a data-name="768669557%2FProperties%2F428588688" anchor-label="polygons" id="768669557%2FProperties%2F428588688" data-filterable-set=":orx-mesh/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":orx-mesh/commonMain" data-filterable-set=":orx-mesh/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="polygons.html"><span><span>polygons</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="768669557%2FProperties%2F428588688"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":orx-mesh/commonMain"><div class="symbol monospace"><span class="token keyword">val </span><a href="polygons.html">polygons</a><span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.collections/-list/index.html">List</a><span class="token operator">&lt;</span><a href="../-csg-polygon/index.html">CsgPolygon</a><span class="token operator">&gt;</span></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div data-togglable="FUNCTION">
+        <h2 class="tableheader">Functions</h2>
+        <div class="table"><a data-name="1728891988%2FFunctions%2F428588688" anchor-label="closed" id="1728891988%2FFunctions%2F428588688" data-filterable-set=":orx-mesh/commonMain"></a>
+          <div class="table-row table-row_content" data-togglable="EXTENSION_FUNCTION" data-filterable-current=":orx-mesh/commonMain" data-filterable-set=":orx-mesh/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="../closed.html"><span><span>closed</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="1728891988%2FFunctions%2F428588688"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":orx-mesh/commonMain"><div class="symbol monospace"><span class="token keyword">fun </span><a href="index.html">Solid</a><span class="token punctuation">.</span><a href="../closed.html"><span class="token function">closed</span></a><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">epsilon<span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-double/index.html">Double</a><span class="token operator"> = </span><span class="token constant">1.0E-5</span></span></span><span class="token punctuation">)</span><span class="token operator">: </span><a href="index.html">Solid</a></div><div class="brief "><p class="paragraph">This solid closed: corners within <a href="../closed.html">epsilon</a> of each other made one, at one place in doubles, each moved onto the planes of its polygons, every corner that lies on an edge of a polygon put into that polygon, and polygons thinner than <a href="../closed.html">epsilon</a> dropped. Where the solids combined were closed, every edge of the result is then shared by two of its polygons, along it the opposite way, at exactly the same places. Polygons stay whole, with the corners put into their edges, which lie in a line with their neighbours, and each its <a href="../-csg-polygon/shared.html">CsgPolygon.shared</a>.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="-80087244%2FFunctions%2F428588688" anchor-label="intersect" id="-80087244%2FFunctions%2F428588688" data-filterable-set=":orx-mesh/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":orx-mesh/commonMain" data-filterable-set=":orx-mesh/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="intersect.html"><span><span>intersect</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-80087244%2FFunctions%2F428588688"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":orx-mesh/commonMain"><div class="symbol monospace"><span class="token keyword">fun </span><a href="intersect.html"><span class="token function">intersect</span></a><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">other<span class="token operator">: </span><a href="index.html">Solid</a></span></span><span class="token punctuation">)</span><span class="token operator">: </span><a href="index.html">Solid</a></div><div class="brief "><p class="paragraph">what is in both this and <a href="intersect.html">other</a></p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="-1506255780%2FFunctions%2F428588688" anchor-label="inverse" id="-1506255780%2FFunctions%2F428588688" data-filterable-set=":orx-mesh/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":orx-mesh/commonMain" data-filterable-set=":orx-mesh/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="inverse.html"><span><span>inverse</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-1506255780%2FFunctions%2F428588688"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":orx-mesh/commonMain"><div class="symbol monospace"><span class="token keyword">fun </span><a href="inverse.html"><span class="token function">inverse</span></a><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token operator">: </span><a href="index.html">Solid</a></div><div class="brief "><p class="paragraph">everything outside this, its polygons turned around</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="-2057661499%2FFunctions%2F428588688" anchor-label="minus" id="-2057661499%2FFunctions%2F428588688" data-filterable-set=":orx-mesh/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":orx-mesh/commonMain" data-filterable-set=":orx-mesh/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="minus.html"><span><span>minus</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-2057661499%2FFunctions%2F428588688"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":orx-mesh/commonMain"><div class="symbol monospace"><span class="token keyword">operator </span><span class="token keyword">fun </span><a href="minus.html"><span class="token function">minus</span></a><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">other<span class="token operator">: </span><a href="index.html">Solid</a></span></span><span class="token punctuation">)</span><span class="token operator">: </span><a href="index.html">Solid</a></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="-1248890451%2FFunctions%2F428588688" anchor-label="plus" id="-1248890451%2FFunctions%2F428588688" data-filterable-set=":orx-mesh/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":orx-mesh/commonMain" data-filterable-set=":orx-mesh/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="plus.html"><span><span>plus</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-1248890451%2FFunctions%2F428588688"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":orx-mesh/commonMain"><div class="symbol monospace"><span class="token keyword">operator </span><span class="token keyword">fun </span><a href="plus.html"><span class="token function">plus</span></a><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">other<span class="token operator">: </span><a href="index.html">Solid</a></span></span><span class="token punctuation">)</span><span class="token operator">: </span><a href="index.html">Solid</a></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="-1706429657%2FFunctions%2F428588688" anchor-label="subtract" id="-1706429657%2FFunctions%2F428588688" data-filterable-set=":orx-mesh/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":orx-mesh/commonMain" data-filterable-set=":orx-mesh/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="subtract.html"><span><span>subtract</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-1706429657%2FFunctions%2F428588688"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":orx-mesh/commonMain"><div class="symbol monospace"><span class="token keyword">fun </span><a href="subtract.html"><span class="token function">subtract</span></a><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">other<span class="token operator">: </span><a href="index.html">Solid</a></span></span><span class="token punctuation">)</span><span class="token operator">: </span><a href="index.html">Solid</a></div><div class="brief "><p class="paragraph">what is in this but not in <a href="subtract.html">other</a></p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="14232162%2FFunctions%2F428588688" anchor-label="toClosedMeshData" id="14232162%2FFunctions%2F428588688" data-filterable-set=":orx-mesh/commonMain"></a>
+          <div class="table-row table-row_content" data-togglable="EXTENSION_FUNCTION" data-filterable-current=":orx-mesh/commonMain" data-filterable-set=":orx-mesh/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="../to-closed-mesh-data.html"><span>to</span><wbr><span>Closed</span><wbr><span>Mesh</span><wbr><span><span>Data</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="14232162%2FFunctions%2F428588688"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":orx-mesh/commonMain"><div class="symbol monospace"><span class="token keyword">fun </span><a href="index.html">Solid</a><span class="token punctuation">.</span><a href="../to-closed-mesh-data.html"><span class="token function">toClosedMeshData</span></a><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">epsilon<span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-double/index.html">Double</a><span class="token operator"> = </span><span class="token constant">1.0E-5</span></span></span><span class="token punctuation">)</span><span class="token operator">: </span><a href="../../org.openrndr.extra.mesh/-mesh-data/index.html">MeshData</a></div><div class="brief "><p class="paragraph">This solid as a closed mesh, see <a href="../closed.html">closed</a>: one position for each place, shared by the polygons that meet there, in doubles, and the normals and texture coordinates of the corners of each polygon its own; every polygon of the solid one polygon of the mesh, not triangulated</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="-1145049860%2FFunctions%2F428588688" anchor-label="toMeshData" id="-1145049860%2FFunctions%2F428588688" data-filterable-set=":orx-mesh/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":orx-mesh/commonMain" data-filterable-set=":orx-mesh/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="to-mesh-data.html"><span>to</span><wbr><span>Mesh</span><wbr><span><span>Data</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-1145049860%2FFunctions%2F428588688"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":orx-mesh/commonMain"><div class="symbol monospace"><span class="token keyword">fun </span><a href="to-mesh-data.html"><span class="token function">toMeshData</span></a><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token operator">: </span><a href="../../org.openrndr.extra.mesh/-mesh-data/index.html">MeshData</a></div><div class="brief "><p class="paragraph">this as a mesh: every polygon of the solid one convex polygon of the mesh, with the positions, normals and texture coordinates of its corners; normals that vanished where a polygon was split are those of its plane</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="-350290588%2FFunctions%2F428588688" anchor-label="union" id="-350290588%2FFunctions%2F428588688" data-filterable-set=":orx-mesh/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":orx-mesh/commonMain" data-filterable-set=":orx-mesh/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="union.html"><span><span>union</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-350290588%2FFunctions%2F428588688"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":orx-mesh/commonMain"><div class="symbol monospace"><span class="token keyword">fun </span><a href="union.html"><span class="token function">union</span></a><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">other<span class="token operator">: </span><a href="index.html">Solid</a></span></span><span class="token punctuation">)</span><span class="token operator">: </span><a href="index.html">Solid</a></div><div class="brief "><p class="paragraph">what is in this or in <a href="union.html">other</a></p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+    <div class="footer">
+        <div class="footer--container">
+            <a href="#content" id="go-to-top-link" class="footer--button footer--button_go-to-top"></a>
+            <div class="footer--content">
+                <div>
+                    <span>Generated by </span>
+                    <a class="footer--link footer--link_external" href="https://github.com/Kotlin/dokka">
+                        Dokka
+                    </a>
+                    <div>© 2026 Copyright</div>
+                </div>
+            </div>
+        </div>
+    </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

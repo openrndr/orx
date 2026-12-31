@@ -1,0 +1,235 @@
+<!doctype html>
+<html class="no-js" lang="en">
+<head>
+    <meta name="viewport" content="width=device-width, initial-scale=1" charset="UTF-8">
+    <title>org.openrndr.extra.meshgenerators.implicit</title>
+<link href="../../images/logo-icon.svg" rel="icon" type="image/svg"><script>var pathToRoot = "../../";</script>
+    <script>document.documentElement.classList.replace("no-js", "js");</script>
+    <script>const storage = localStorage.getItem("dokka-dark-mode")
+      if (storage == null) {
+        const osDarkSchemePreferred = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
+        if (osDarkSchemePreferred === true) {
+          document.getElementsByTagName("html")[0].classList.add("theme-dark")
+        }
+      } else {
+        const savedDarkMode = JSON.parse(storage)
+        if (savedDarkMode === true) {
+          document.getElementsByTagName("html")[0].classList.add("theme-dark")
+        }
+      }
+    </script>
+<script type="text/javascript" src="../../scripts/sourceset_dependencies.js" async></script>
+<link href="../../styles/style.css" rel="Stylesheet">
+<link href="../../styles/main.css" rel="Stylesheet">
+<link href="../../styles/prism.css" rel="Stylesheet">
+<link href="../../styles/logo-styles.css" rel="Stylesheet">
+<link href="../../ui-kit/ui-kit.min.css" rel="Stylesheet">
+<script type="text/javascript" src="../../scripts/safe-local-storage_blocking.js"></script>
+<script type="text/javascript" src="../../scripts/navigation-loader.js" async></script>
+<script type="text/javascript" src="../../scripts/platform-content-handler.js" async></script>
+<script type="text/javascript" src="../../scripts/main.js" defer></script>
+<script type="text/javascript" src="../../scripts/prism.js" async></script>
+<script type="text/javascript" src="../../ui-kit/ui-kit.min.js" defer></script>
+<link href="../../images/logo-icon.svg">
+<link href="../../styles/extra.css" rel="Stylesheet"></head>
+<body>
+<div class="root">
+    <header class="navigation theme-dark" id="navigation-wrapper" role="banner">
+<a class="library-name--link" href="../../index.html" tabindex="1">
+                    orx
+            </a>        <button class="navigation-controls--btn navigation-controls--btn_toc ui-kit_mobile-only" id="toc-toggle" type="button">Toggle table of contents
+        </button>
+        <div class="navigation-controls--break ui-kit_mobile-only"></div>
+        <div class="library-version" id="library-version">0.5.1-dev.136.uncommitted+cd33ab3
+        </div>
+        <div class="navigation-controls">
+        <ul class="filter-section filter-section_loading" id="filter-section" aria-label="Target filter">
+                <button class="platform-tag platform-selector common-like" data-active="" aria-pressed="true" data-filter=":orx-mesh-generators/commonMain">common</button>
+                <button class="platform-tag platform-selector jvm-like" data-active="" aria-pressed="true" data-filter=":orx-mesh-generators/jvmMain">jvm</button>
+            <div class="dropdown filter-section--dropdown" data-role="dropdown" id="filter-section-dropdown">
+                <button class="button button_dropdown filter-section--dropdown-toggle" role="combobox" data-role="dropdown-toggle" aria-controls="platform-tags-listbox" aria-haspopup="listbox" aria-expanded="false" aria-label="Toggle source sets"></button>
+                <ul role="listbox" id="platform-tags-listbox" class="dropdown--list" data-role="dropdown-listbox" aria-label="Target filter">
+                    <div class="dropdown--header"><span>Target filter</span>
+                        <button class="button" data-role="dropdown-toggle" aria-label="Close target filter">
+                            <i class="ui-kit-icon ui-kit-icon_cross"></i>
+                        </button>
+                    </div>
+                        <li role="option" class="dropdown--option platform-selector-option common-like" tabindex="0">
+                            <label class="checkbox">
+                                <input type="checkbox" class="checkbox--input" id=":orx-mesh-generators/commonMain" data-filter=":orx-mesh-generators/commonMain">
+                                <span class="checkbox--icon"></span>
+                                common
+                            </label>
+                        </li>
+                        <li role="option" class="dropdown--option platform-selector-option jvm-like" tabindex="0">
+                            <label class="checkbox">
+                                <input type="checkbox" class="checkbox--input" id=":orx-mesh-generators/jvmMain" data-filter=":orx-mesh-generators/jvmMain">
+                                <span class="checkbox--icon"></span>
+                                jvm
+                            </label>
+                        </li>
+                </ul>
+                <div class="dropdown--overlay"></div>
+            </div>
+        </ul>
+            <button class="navigation-controls--btn navigation-controls--btn_theme" id="theme-toggle-button" type="button">Switch theme
+            </button>
+            <div class="navigation-controls--btn navigation-controls--btn_search" id="searchBar" role="button">Search in
+                API
+            </div>
+        </div>
+    </header>
+    <div id="container">
+        <nav id="leftColumn" class="sidebar" data-item-type="SECTION" data-item-config="{&quot;defaultSize&quot;: 280, &quot;minSize&quot;: 200, &quot;maxSize&quot;: 400}">
+            <a class="toc--skip-link" href="#main">Skip to content</a>
+            <div class="dropdown theme-dark_mobile" data-role="dropdown" id="toc-dropdown">
+                <ul role="listbox" id="toc-listbox" class="dropdown--list dropdown--list_toc-list" data-role="dropdown-listbox" aria-label="Table of contents">
+                    <div class="dropdown--header">
+                            <span>
+                                    orx
+                            </span>
+                        <button class="button" data-role="dropdown-toggle" aria-label="Close table of contents">
+                            <i class="ui-kit-icon ui-kit-icon_cross"></i>
+                        </button>
+                    </div>
+                    <div class="sidebar--inner" id="sideMenu"></div>
+                </ul>
+                <div class="dropdown--overlay"></div>
+            </div>
+        </nav>
+        <div id="resizer" class="resizer" data-item-type="BAR"></div>
+        <div id="main" data-item-type="SECTION" role="main">
+<div class="main-content" data-page-type="package" id="content" pageids="orx-mesh-generators::org.openrndr.extra.meshgenerators.implicit////PointingToDeclaration//-2141858166">
+  <div class="breadcrumbs"><a href="../index.html">orx-mesh-generators</a><span class="delimiter">/</span><span class="current">org.openrndr.extra.meshgenerators.implicit</span></div>
+  <div class="cover ">
+    <h1 class="cover"><span><span>Package-level</span></span> <span><span>declarations</span></span></h1>
+  </div>
+  <div class="tabbedcontent">
+    <div class="tabs-section" tabs-section="tabs-section"><button class="section-tab" data-active="" data-togglable="TYPE">Types</button><button class="section-tab" data-togglable="FUNCTION,EXTENSION_FUNCTION">Functions</button><button class="section-tab" data-togglable="PROPERTY,EXTENSION_PROPERTY">Properties</button></div>
+    <div class="tabs-section-body">
+      <div data-togglable="TYPE">
+        <h2 class="tableheader">Types</h2>
+        <div class="table"><a data-name="-1046106541%2FClasslikes%2F-1865620351" anchor-label="Sdf" id="-1046106541%2FClasslikes%2F-1865620351" data-filterable-set=":orx-mesh-generators/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":orx-mesh-generators/commonMain" data-filterable-set=":orx-mesh-generators/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-sdf/index.html"><span><span>Sdf</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-1046106541%2FClasslikes%2F-1865620351"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":orx-mesh-generators/commonMain"><div class="symbol monospace"><span class="token keyword">object </span><a href="-sdf/index.html">Sdf</a></div><div class="brief "><p class="paragraph">Signed distances of shapes, negative inside, and their smooth booleans, for <a href="implicit-mesh.html">implicitMesh</a></p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div data-togglable="PROPERTY">
+        <h2 class="tableheader">Properties</h2>
+        <div class="table"><a data-name="-696866883%2FProperties%2F-1051643563" anchor-label="parallelSlices" id="-696866883%2FProperties%2F-1051643563" data-filterable-set=":orx-mesh-generators/jvmMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":orx-mesh-generators/jvmMain" data-filterable-set=":orx-mesh-generators/jvmMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="parallel-slices.html"><span>parallel</span><wbr><span><span>Slices</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-696866883%2FProperties%2F-1051643563"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted  with-platform-tabs" data-platform-hinted="data-platform-hinted">
+                    <div class="platform-bookmarks-row" data-toggle-list="data-toggle-list"><button class="platform-bookmark" data-filterable-current=":orx-mesh-generators/jvmMain" data-filterable-set=":orx-mesh-generators/jvmMain" data-active="" data-toggle=":orx-mesh-generators/jvmMain">jvm</button></div>
+<div class="content sourceset-dependent-content" data-active="" data-togglable=":orx-mesh-generators/jvmMain"><div class="symbol monospace"><span class="token keyword">val </span><a href="parallel-slices.html">parallelSlices</a><span class="token operator">: </span><span class="token punctuation">(</span>count<span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-int/index.html">Int</a><span class="token punctuation">, </span>slice<span class="token operator">: </span><span class="token punctuation">(</span>k<span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-int/index.html">Int</a><span class="token punctuation">)</span><span class="token operator"> -&gt; </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-unit/index.html">Unit</a><span class="token punctuation">)</span><span class="token operator"> -&gt; </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-unit/index.html">Unit</a></div><div class="brief "><p class="paragraph">runs the slices of <a href="implicit-mesh.html">implicitMesh</a> in parallel on all cores, for a field that can be called from several threads</p></div></div>                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="-764087355%2FProperties%2F-1865620351" anchor-label="sequentialSlices" id="-764087355%2FProperties%2F-1865620351" data-filterable-set=":orx-mesh-generators/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":orx-mesh-generators/commonMain" data-filterable-set=":orx-mesh-generators/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="sequential-slices.html"><span>sequential</span><wbr><span><span>Slices</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-764087355%2FProperties%2F-1865620351"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":orx-mesh-generators/commonMain"><div class="symbol monospace"><span class="token keyword">val </span><a href="sequential-slices.html">sequentialSlices</a><span class="token operator">: </span><span class="token punctuation">(</span>count<span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-int/index.html">Int</a><span class="token punctuation">, </span>slice<span class="token operator">: </span><span class="token punctuation">(</span>k<span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-int/index.html">Int</a><span class="token punctuation">)</span><span class="token operator"> -&gt; </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-unit/index.html">Unit</a><span class="token punctuation">)</span><span class="token operator"> -&gt; </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-unit/index.html">Unit</a></div><div class="brief "><p class="paragraph">runs the slices of <a href="implicit-mesh.html">implicitMesh</a> one after the other</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div data-togglable="FUNCTION">
+        <h2 class="tableheader">Functions</h2>
+        <div class="table"><a data-name="1185605659%2FFunctions%2F-1865620351" anchor-label="creasedNormals" id="1185605659%2FFunctions%2F-1865620351" data-filterable-set=":orx-mesh-generators/commonMain"></a>
+          <div class="table-row table-row_content" data-togglable="EXTENSION_FUNCTION" data-filterable-current=":orx-mesh-generators/commonMain" data-filterable-set=":orx-mesh-generators/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="creased-normals.html"><span>creased</span><wbr><span><span>Normals</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="1185605659%2FFunctions%2F-1865620351"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":orx-mesh-generators/commonMain"><div class="symbol monospace"><span class="token keyword">fun </span><a href="../../orx-mesh/org.openrndr.extra.mesh/-i-mesh-data/index.html">IMeshData</a><span class="token punctuation">.</span><a href="creased-normals.html"><span class="token function">creasedNormals</span></a><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">crease<span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-double/index.html">Double</a><span class="token operator"> = </span><span class="token constant">40.0</span></span></span><span class="token punctuation">)</span><span class="token operator">: </span><a href="../../orx-mesh/org.openrndr.extra.mesh/-mesh-data/index.html">MeshData</a></div><div class="brief "><p class="paragraph">The mesh, triangulated, with a normal at every corner of every triangle: those of the faces around its position that turn from its own face by less than <a href="creased-normals.html">crease</a> degrees, by their areas. A sharp edge is shaded sharp, a curve smooth. The positions stay shared by the triangles around them, so that the mesh stays closed where it was; its tangents and bitangents are left out, as they no longer fit the normals.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="-415666765%2FFunctions%2F-1865620351" anchor-label="implicitMesh" id="-415666765%2FFunctions%2F-1865620351" data-filterable-set=":orx-mesh-generators/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":orx-mesh-generators/commonMain" data-filterable-set=":orx-mesh-generators/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="implicit-mesh.html"><span>implicit</span><wbr><span><span>Mesh</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-415666765%2FFunctions%2F-1865620351"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":orx-mesh-generators/commonMain"><div class="symbol monospace"><span class="token keyword">fun </span><a href="implicit-mesh.html"><span class="token function">implicitMesh</span></a><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">bounds<span class="token operator">: </span><span data-unresolved-link="org.openrndr.shape/Box///PointingToDeclaration/">Box</span><span class="token punctuation">, </span></span><span class="parameter ">cell<span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-double/index.html">Double</a><span class="token punctuation">, </span></span><span class="parameter ">sharp<span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-boolean/index.html">Boolean</a><span class="token operator"> = </span><span class="token boolean">false</span><span class="token punctuation">, </span></span><span class="parameter ">crease<span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-double/index.html">Double</a><span class="token operator"> = </span><span class="token constant">40.0</span><span class="token punctuation">, </span></span><span class="parameter ">normals<span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-boolean/index.html">Boolean</a><span class="token operator"> = </span><span class="token boolean">true</span><span class="token punctuation">, </span></span><span class="parameter ">lipschitz<span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-double/index.html">Double</a><span class="token operator">?</span><span class="token operator"> = </span>null<span class="token punctuation">, </span></span><span class="parameter ">lipschitzInside<span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-double/index.html">Double</a><span class="token operator">?</span><span class="token operator"> = </span>lipschitz<span class="token punctuation">, </span></span><span class="parameter ">forEachSlice<span class="token operator">: </span><span class="token punctuation">(</span>count<span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-int/index.html">Int</a><span class="token punctuation">, </span>slice<span class="token operator">: </span><span class="token punctuation">(</span>k<span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-int/index.html">Int</a><span class="token punctuation">)</span><span class="token operator"> -&gt; </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-unit/index.html">Unit</a><span class="token punctuation">)</span><span class="token operator"> -&gt; </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-unit/index.html">Unit</a><span class="token operator"> = </span>sequentialSlices<span class="token punctuation">, </span></span><span class="parameter ">field<span class="token operator">: </span><span class="token punctuation">(</span><span data-unresolved-link="org.openrndr.math/Vector3///PointingToDeclaration/">Vector3</span><span class="token punctuation">)</span><span class="token operator"> -&gt; </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-double/index.html">Double</a></span></span><span class="token punctuation">)</span><span class="token operator">: </span><a href="../../orx-mesh/org.openrndr.extra.mesh/-mesh-data/index.html">MeshData</a></div><div class="brief "><p class="paragraph">A mesh of the surface where <a href="implicit-mesh.html">field</a> is 0 within <a href="implicit-mesh.html">bounds</a>, in cells of <a href="implicit-mesh.html">cell</a>, see the <a href="implicit-mesh.html">implicitMesh</a> of a minimum and a maximum.</p></div><div class="symbol monospace"><span class="token keyword">fun </span><a href="implicit-mesh.html"><span class="token function">implicitMesh</span></a><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">min<span class="token operator">: </span><span data-unresolved-link="org.openrndr.math/Vector3///PointingToDeclaration/">Vector3</span><span class="token punctuation">, </span></span><span class="parameter ">max<span class="token operator">: </span><span data-unresolved-link="org.openrndr.math/Vector3///PointingToDeclaration/">Vector3</span><span class="token punctuation">, </span></span><span class="parameter ">cell<span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-double/index.html">Double</a><span class="token punctuation">, </span></span><span class="parameter ">sharp<span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-boolean/index.html">Boolean</a><span class="token operator"> = </span><span class="token boolean">false</span><span class="token punctuation">, </span></span><span class="parameter ">crease<span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-double/index.html">Double</a><span class="token operator"> = </span><span class="token constant">40.0</span><span class="token punctuation">, </span></span><span class="parameter ">normals<span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-boolean/index.html">Boolean</a><span class="token operator"> = </span><span class="token boolean">true</span><span class="token punctuation">, </span></span><span class="parameter ">lipschitz<span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-double/index.html">Double</a><span class="token operator">?</span><span class="token operator"> = </span>null<span class="token punctuation">, </span></span><span class="parameter ">lipschitzInside<span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-double/index.html">Double</a><span class="token operator">?</span><span class="token operator"> = </span>lipschitz<span class="token punctuation">, </span></span><span class="parameter ">forEachSlice<span class="token operator">: </span><span class="token punctuation">(</span>count<span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-int/index.html">Int</a><span class="token punctuation">, </span>slice<span class="token operator">: </span><span class="token punctuation">(</span>k<span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-int/index.html">Int</a><span class="token punctuation">)</span><span class="token operator"> -&gt; </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-unit/index.html">Unit</a><span class="token punctuation">)</span><span class="token operator"> -&gt; </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-unit/index.html">Unit</a><span class="token operator"> = </span>sequentialSlices<span class="token punctuation">, </span></span><span class="parameter ">field<span class="token operator">: </span><span class="token punctuation">(</span><span data-unresolved-link="org.openrndr.math/Vector3///PointingToDeclaration/">Vector3</span><span class="token punctuation">)</span><span class="token operator"> -&gt; </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-double/index.html">Double</a></span></span><span class="token punctuation">)</span><span class="token operator">: </span><a href="../../orx-mesh/org.openrndr.extra.mesh/-mesh-data/index.html">MeshData</a></div><div class="brief "><p class="paragraph">A mesh of the surface where <a href="implicit-mesh.html">field</a> is 0, between <a href="implicit-mesh.html">min</a> and <a href="implicit-mesh.html">max</a>, in cells of <a href="implicit-mesh.html">cell</a>: inside where the field is below 0, as a signed distance field is. By surface nets: a vertex in every cell the surface passes through, at the mean of where it crosses the edges of the cell, and a quad, two triangles, across every edge of the grid it crosses, between the four cells around that edge, facing the way the field rises; the normals of the field's gradient there, so that the surface is shaded smooth; texture coordinates of x and y, a repeat a unit. The surface should be closed within the box, or it is open where the box cuts it. The vertices are shared by the triangles around them.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="2040041859%2FFunctions%2F-1865620351" anchor-label="sdfDualContouring" id="2040041859%2FFunctions%2F-1865620351" data-filterable-set=":orx-mesh-generators/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":orx-mesh-generators/commonMain" data-filterable-set=":orx-mesh-generators/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="sdf-dual-contouring.html"><span>sdf</span><wbr><span>Dual</span><wbr><span><span>Contouring</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="2040041859%2FFunctions%2F-1865620351"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":orx-mesh-generators/commonMain"><div class="symbol monospace"><span class="token keyword">fun </span><a href="sdf-dual-contouring.html"><span class="token function">sdfDualContouring</span></a><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">grid<span class="token operator">: </span><a href="../../orx-mesh/org.openrndr.extra.mesh.distance/-distance-grid/index.html">DistanceGrid</a><span class="token punctuation">, </span></span><span class="parameter ">outer<span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-int/index.html">Int</a><span class="token operator"> = </span><span class="token constant">80</span><span class="token punctuation">, </span></span><span class="parameter ">inner<span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-int/index.html">Int</a><span class="token operator"> = </span><span class="token constant">10</span><span class="token punctuation">, </span></span><span class="parameter ">hermiteWeight<span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-double/index.html">Double</a><span class="token operator"> = </span><span class="token constant">0.02</span><span class="token punctuation">, </span></span><span class="parameter ">update<span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-double/index.html">Double</a><span class="token operator"> = </span><span class="token constant">0.2</span><span class="token punctuation">, </span></span><span class="parameter ">damping<span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-double/index.html">Double</a><span class="token operator"> = </span><span class="token constant">0.1</span><span class="token punctuation">, </span></span><span class="parameter ">reach<span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-double/index.html">Double</a><span class="token operator"> = </span><span class="token constant">2.0</span><span class="token punctuation">, </span></span><span class="parameter ">escape<span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-double/index.html">Double</a><span class="token operator"> = </span><span class="token constant">0.5</span><span class="token punctuation">, </span></span><span class="parameter ">crease<span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-double/index.html">Double</a><span class="token operator"> = </span><span class="token constant">40.0</span></span></span><span class="token punctuation">)</span><span class="token operator">: </span><a href="../../orx-mesh/org.openrndr.extra.mesh/-mesh-data/index.html">MeshData</a></div><div class="brief "><p class="paragraph">the surface of <a href="sdf-dual-contouring.html">grid</a> by dual contouring of its signed distances: a vertex in each cell the surface passes through, quads between them across the edges of the grid it crosses, as <a href="implicit-mesh.html">implicitMesh</a> has them, the vertices placed where the surface they make best touches the spheres of the samples about it:</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+    <div class="footer">
+        <div class="footer--container">
+            <a href="#content" id="go-to-top-link" class="footer--button footer--button_go-to-top"></a>
+            <div class="footer--content">
+                <div>
+                    <span>Generated by </span>
+                    <a class="footer--link footer--link_external" href="https://github.com/Kotlin/dokka">
+                        Dokka
+                    </a>
+                    <div>© 2026 Copyright</div>
+                </div>
+            </div>
+        </div>
+    </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

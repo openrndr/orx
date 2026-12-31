@@ -1,0 +1,481 @@
+<!doctype html>
+<html class="no-js" lang="en">
+<head>
+    <meta name="viewport" content="width=device-width, initial-scale=1" charset="UTF-8">
+    <title>Selection</title>
+<link href="../../../images/logo-icon.svg" rel="icon" type="image/svg"><script>var pathToRoot = "../../../";</script>
+    <script>document.documentElement.classList.replace("no-js", "js");</script>
+    <script>const storage = localStorage.getItem("dokka-dark-mode")
+      if (storage == null) {
+        const osDarkSchemePreferred = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
+        if (osDarkSchemePreferred === true) {
+          document.getElementsByTagName("html")[0].classList.add("theme-dark")
+        }
+      } else {
+        const savedDarkMode = JSON.parse(storage)
+        if (savedDarkMode === true) {
+          document.getElementsByTagName("html")[0].classList.add("theme-dark")
+        }
+      }
+    </script>
+<script type="text/javascript" src="../../../scripts/sourceset_dependencies.js" async></script>
+<link href="../../../styles/style.css" rel="Stylesheet">
+<link href="../../../styles/main.css" rel="Stylesheet">
+<link href="../../../styles/prism.css" rel="Stylesheet">
+<link href="../../../styles/logo-styles.css" rel="Stylesheet">
+<link href="../../../ui-kit/ui-kit.min.css" rel="Stylesheet">
+<script type="text/javascript" src="../../../scripts/safe-local-storage_blocking.js"></script>
+<script type="text/javascript" src="../../../scripts/navigation-loader.js" async></script>
+<script type="text/javascript" src="../../../scripts/platform-content-handler.js" async></script>
+<script type="text/javascript" src="../../../scripts/main.js" defer></script>
+<script type="text/javascript" src="../../../scripts/prism.js" async></script>
+<script type="text/javascript" src="../../../ui-kit/ui-kit.min.js" defer></script>
+<link href="../../../images/logo-icon.svg">
+<link href="../../../styles/extra.css" rel="Stylesheet"></head>
+<body>
+<div class="root">
+    <header class="navigation theme-dark" id="navigation-wrapper" role="banner">
+<a class="library-name--link" href="../../../index.html" tabindex="1">
+                    orx
+            </a>        <button class="navigation-controls--btn navigation-controls--btn_toc ui-kit_mobile-only" id="toc-toggle" type="button">Toggle table of contents
+        </button>
+        <div class="navigation-controls--break ui-kit_mobile-only"></div>
+        <div class="library-version" id="library-version">0.5.1-dev.136.uncommitted+cd33ab3
+        </div>
+        <div class="navigation-controls">
+        <ul class="filter-section filter-section_loading" id="filter-section" aria-label="Target filter">
+                <button class="platform-tag platform-selector common-like" data-active="" aria-pressed="true" data-filter=":orx-mesh-halfedge/commonMain">common</button>
+            <div class="dropdown filter-section--dropdown" data-role="dropdown" id="filter-section-dropdown">
+                <button class="button button_dropdown filter-section--dropdown-toggle" role="combobox" data-role="dropdown-toggle" aria-controls="platform-tags-listbox" aria-haspopup="listbox" aria-expanded="false" aria-label="Toggle source sets"></button>
+                <ul role="listbox" id="platform-tags-listbox" class="dropdown--list" data-role="dropdown-listbox" aria-label="Target filter">
+                    <div class="dropdown--header"><span>Target filter</span>
+                        <button class="button" data-role="dropdown-toggle" aria-label="Close target filter">
+                            <i class="ui-kit-icon ui-kit-icon_cross"></i>
+                        </button>
+                    </div>
+                        <li role="option" class="dropdown--option platform-selector-option common-like" tabindex="0">
+                            <label class="checkbox">
+                                <input type="checkbox" class="checkbox--input" id=":orx-mesh-halfedge/commonMain" data-filter=":orx-mesh-halfedge/commonMain">
+                                <span class="checkbox--icon"></span>
+                                common
+                            </label>
+                        </li>
+                </ul>
+                <div class="dropdown--overlay"></div>
+            </div>
+        </ul>
+            <button class="navigation-controls--btn navigation-controls--btn_theme" id="theme-toggle-button" type="button">Switch theme
+            </button>
+            <div class="navigation-controls--btn navigation-controls--btn_search" id="searchBar" role="button">Search in
+                API
+            </div>
+        </div>
+    </header>
+    <div id="container">
+        <nav id="leftColumn" class="sidebar" data-item-type="SECTION" data-item-config="{&quot;defaultSize&quot;: 280, &quot;minSize&quot;: 200, &quot;maxSize&quot;: 400}">
+            <a class="toc--skip-link" href="#main">Skip to content</a>
+            <div class="dropdown theme-dark_mobile" data-role="dropdown" id="toc-dropdown">
+                <ul role="listbox" id="toc-listbox" class="dropdown--list dropdown--list_toc-list" data-role="dropdown-listbox" aria-label="Table of contents">
+                    <div class="dropdown--header">
+                            <span>
+                                    orx
+                            </span>
+                        <button class="button" data-role="dropdown-toggle" aria-label="Close table of contents">
+                            <i class="ui-kit-icon ui-kit-icon_cross"></i>
+                        </button>
+                    </div>
+                    <div class="sidebar--inner" id="sideMenu"></div>
+                </ul>
+                <div class="dropdown--overlay"></div>
+            </div>
+        </nav>
+        <div id="resizer" class="resizer" data-item-type="BAR"></div>
+        <div id="main" data-item-type="SECTION" role="main">
+<div class="main-content" data-page-type="classlike" id="content" pageids="orx-mesh-halfedge::org.openrndr.extra.mesh.halfedge/Selection///PointingToDeclaration//-385924943">
+  <div class="breadcrumbs"><a href="../../index.html">orx-mesh-halfedge</a><span class="delimiter">/</span><a href="../index.html">org.openrndr.extra.mesh.halfedge</a><span class="delimiter">/</span><span class="current">Selection</span></div>
+  <div class="cover ">
+    <h1 class="cover"><span><span>Selection</span></span></h1>
+    <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":orx-mesh-halfedge/commonMain"><div class="symbol monospace"><span class="token keyword">class </span><a href="index.html">Selection</a><span class="token punctuation">(</span><span class="parameters "><span class="parameter "><span class="token keyword">val </span>mesh<span class="token operator">: </span><a href="../-half-edge-mesh/index.html">HalfEdgeMesh</a><span class="token punctuation">, </span></span><span class="parameter "><span class="token keyword">val </span>of<span class="token operator">: </span><a href="../-elements/index.html">Elements</a><span class="token punctuation">, </span></span><span class="parameter ">items<span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.collections/-collection/index.html">Collection</a><span class="token operator">&lt;</span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-int/index.html">Int</a><span class="token operator">&gt;</span></span></span><span class="token punctuation">)</span> : <a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.collections/-set/index.html">Set</a><span class="token operator">&lt;</span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-int/index.html">Int</a><span class="token operator">&gt; </span><span class="source-link-wrapper"><span class="source-link" data-element-type="source-link">(<a href="https://github.com/openrndr/orx/blob/master/orx-mesh-halfedge/src/commonMain/kotlin/HalfEdgeSelection.kt#L16">source</a>)</span></span></div><p class="paragraph">Some of the vertices, the edges or the faces of a <a href="../-half-edge-mesh/index.html">HalfEdgeMesh</a>, by their numbers, an edge by the even one of its two half-edges: a set of them, in the order they were given, that knows its mesh and so can be asked for what is next to it, <a href="grown.html">grown</a> and <a href="shrunk.html">shrunk</a>, for what it is made of or part of, <a href="vertices.html">vertices</a>, <a href="edges.html">edges</a> and <a href="faces.html">faces</a>, its <a href="outline.html">outline</a>, the parts of it that hang together, <a href="islands.html">islands</a>, and all that hangs together with it, <a href="linked.html">linked</a>. It is a collection of numbers, and is given as it is to whatever takes those: <code class="lang-kotlin">mesh.extrude(mesh.selectFaces { ... }.grown(), 0.1)</code>.</p><p class="paragraph">It is not changed, but another made; and it does not follow the mesh as that is changed: what was taken away since is left out by <a href="existing.html">existing</a>, and after a <a href="../-half-edge-mesh/compact.html">HalfEdgeMesh.compact</a> of faces by <a href="renumbered.html">renumbered</a></p></div></div>
+  </div>
+  <div class="tabbedcontent">
+    <div class="tabs-section" tabs-section="tabs-section"><button class="section-tab" data-active="" data-togglable="CONSTRUCTOR,TYPE,PROPERTY,FUNCTION">Members</button></div>
+    <div class="tabs-section-body">
+      <div data-togglable="CONSTRUCTOR">
+        <h2 class="tableheader">Constructors</h2>
+        <div class="table"><a data-name="2074106458%2FConstructors%2F-385924943" anchor-label="Selection" id="2074106458%2FConstructors%2F-385924943" data-filterable-set=":orx-mesh-halfedge/commonMain"></a>
+          <div class="table-row table-row_content" data-togglable="CONSTRUCTOR" data-filterable-current=":orx-mesh-halfedge/commonMain" data-filterable-set=":orx-mesh-halfedge/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-selection.html"><span><span>Selection</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="2074106458%2FConstructors%2F-385924943"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":orx-mesh-halfedge/commonMain"><div class="symbol monospace"><span class="token keyword">constructor</span><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">mesh<span class="token operator">: </span><a href="../-half-edge-mesh/index.html">HalfEdgeMesh</a><span class="token punctuation">, </span></span><span class="parameter ">of<span class="token operator">: </span><a href="../-elements/index.html">Elements</a><span class="token punctuation">, </span></span><span class="parameter ">items<span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.collections/-collection/index.html">Collection</a><span class="token operator">&lt;</span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-int/index.html">Int</a><span class="token operator">&gt;</span></span></span><span class="token punctuation">)</span></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div data-togglable="PROPERTY">
+        <h2 class="tableheader">Properties</h2>
+        <div class="table"><a data-name="-1938789407%2FProperties%2F-385924943" anchor-label="mesh" id="-1938789407%2FProperties%2F-385924943" data-filterable-set=":orx-mesh-halfedge/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":orx-mesh-halfedge/commonMain" data-filterable-set=":orx-mesh-halfedge/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="mesh.html"><span><span>mesh</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-1938789407%2FProperties%2F-385924943"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":orx-mesh-halfedge/commonMain"><div class="symbol monospace"><span class="token keyword">val </span><a href="mesh.html">mesh</a><span class="token operator">: </span><a href="../-half-edge-mesh/index.html">HalfEdgeMesh</a></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="-642582665%2FProperties%2F-385924943" anchor-label="of" id="-642582665%2FProperties%2F-385924943" data-filterable-set=":orx-mesh-halfedge/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":orx-mesh-halfedge/commonMain" data-filterable-set=":orx-mesh-halfedge/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="of.html"><span><span>of</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-642582665%2FProperties%2F-385924943"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":orx-mesh-halfedge/commonMain"><div class="symbol monospace"><span class="token keyword">val </span><a href="of.html">of</a><span class="token operator">: </span><a href="../-elements/index.html">Elements</a></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="1578037672%2FProperties%2F-385924943" anchor-label="size" id="1578037672%2FProperties%2F-385924943" data-filterable-set=":orx-mesh-halfedge/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":orx-mesh-halfedge/commonMain" data-filterable-set=":orx-mesh-halfedge/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="index.html#1578037672%2FProperties%2F-385924943"><span><span>size</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="1578037672%2FProperties%2F-385924943"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":orx-mesh-halfedge/commonMain"><div class="symbol monospace"><span class="token keyword">open </span><span class="token keyword">override </span><span class="token keyword">val </span><a href="index.html#1578037672%2FProperties%2F-385924943">size</a><span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-int/index.html">Int</a></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div data-togglable="FUNCTION">
+        <h2 class="tableheader">Functions</h2>
+        <div class="table"><a data-name="-1025899607%2FFunctions%2F-385924943" anchor-label="and" id="-1025899607%2FFunctions%2F-385924943" data-filterable-set=":orx-mesh-halfedge/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":orx-mesh-halfedge/commonMain" data-filterable-set=":orx-mesh-halfedge/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="and.html"><span><span>and</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-1025899607%2FFunctions%2F-385924943"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":orx-mesh-halfedge/commonMain"><div class="symbol monospace"><span class="token keyword">infix </span><span class="token keyword">fun </span><a href="and.html"><span class="token function">and</span></a><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">other<span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.collections/-collection/index.html">Collection</a><span class="token operator">&lt;</span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-int/index.html">Int</a><span class="token operator">&gt;</span></span></span><span class="token punctuation">)</span><span class="token operator">: </span><a href="index.html">Selection</a></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="607101300%2FFunctions%2F-385924943" anchor-label="contains" id="607101300%2FFunctions%2F-385924943" data-filterable-set=":orx-mesh-halfedge/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":orx-mesh-halfedge/commonMain" data-filterable-set=":orx-mesh-halfedge/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="index.html#607101300%2FFunctions%2F-385924943"><span><span>contains</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="607101300%2FFunctions%2F-385924943"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":orx-mesh-halfedge/commonMain"><div class="symbol monospace"><span class="token keyword">open </span><span class="token keyword">operator override </span><span class="token keyword">fun </span><a href="index.html#607101300%2FFunctions%2F-385924943"><span class="token function">contains</span></a><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">element<span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-int/index.html">Int</a></span></span><span class="token punctuation">)</span><span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-boolean/index.html">Boolean</a></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="1318510207%2FFunctions%2F-385924943" anchor-label="containsAll" id="1318510207%2FFunctions%2F-385924943" data-filterable-set=":orx-mesh-halfedge/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":orx-mesh-halfedge/commonMain" data-filterable-set=":orx-mesh-halfedge/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="index.html#1318510207%2FFunctions%2F-385924943"><span>contains</span><wbr><span><span>All</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="1318510207%2FFunctions%2F-385924943"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":orx-mesh-halfedge/commonMain"><div class="symbol monospace"><span class="token keyword">open </span><span class="token keyword">override </span><span class="token keyword">fun </span><a href="index.html#1318510207%2FFunctions%2F-385924943"><span class="token function">containsAll</span></a><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">elements<span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.collections/-collection/index.html">Collection</a><span class="token operator">&lt;</span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-int/index.html">Int</a><span class="token operator">&gt;</span></span></span><span class="token punctuation">)</span><span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-boolean/index.html">Boolean</a></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="-1265065061%2FFunctions%2F-385924943" anchor-label="edges" id="-1265065061%2FFunctions%2F-385924943" data-filterable-set=":orx-mesh-halfedge/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":orx-mesh-halfedge/commonMain" data-filterable-set=":orx-mesh-halfedge/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="edges.html"><span><span>edges</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-1265065061%2FFunctions%2F-385924943"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":orx-mesh-halfedge/commonMain"><div class="symbol monospace"><span class="token keyword">fun </span><a href="edges.html"><span class="token function">edges</span></a><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">touching<span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-boolean/index.html">Boolean</a><span class="token operator"> = </span><span class="token boolean">false</span></span></span><span class="token punctuation">)</span><span class="token operator">: </span><a href="index.html">Selection</a></div><div class="brief "><p class="paragraph">the edges of what this has: those round its faces; of vertices those between two of them, or with <a href="edges.html">touching</a> all that come to any of them</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="-987276925%2FFunctions%2F-385924943" anchor-label="existing" id="-987276925%2FFunctions%2F-385924943" data-filterable-set=":orx-mesh-halfedge/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":orx-mesh-halfedge/commonMain" data-filterable-set=":orx-mesh-halfedge/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="existing.html"><span><span>existing</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-987276925%2FFunctions%2F-385924943"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":orx-mesh-halfedge/commonMain"><div class="symbol monospace"><span class="token keyword">fun </span><a href="existing.html"><span class="token function">existing</span></a><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token operator">: </span><a href="index.html">Selection</a></div><div class="brief "><p class="paragraph">this without what is no longer there</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="-1439962053%2FFunctions%2F-385924943" anchor-label="faces" id="-1439962053%2FFunctions%2F-385924943" data-filterable-set=":orx-mesh-halfedge/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":orx-mesh-halfedge/commonMain" data-filterable-set=":orx-mesh-halfedge/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="faces.html"><span><span>faces</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-1439962053%2FFunctions%2F-385924943"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":orx-mesh-halfedge/commonMain"><div class="symbol monospace"><span class="token keyword">fun </span><a href="faces.html"><span class="token function">faces</span></a><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">touching<span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-boolean/index.html">Boolean</a><span class="token operator"> = </span><span class="token boolean">false</span></span></span><span class="token punctuation">)</span><span class="token operator">: </span><a href="index.html">Selection</a></div><div class="brief "><p class="paragraph">the faces of what this has: those with all their vertices, or all their edges, in it; with <a href="faces.html">touching</a> all that any of them is of</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="-292986257%2FFunctions%2F-385924943" anchor-label="grown" id="-292986257%2FFunctions%2F-385924943" data-filterable-set=":orx-mesh-halfedge/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":orx-mesh-halfedge/commonMain" data-filterable-set=":orx-mesh-halfedge/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="grown.html"><span><span>grown</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-292986257%2FFunctions%2F-385924943"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":orx-mesh-halfedge/commonMain"><div class="symbol monospace"><span class="token keyword">fun </span><a href="grown.html"><span class="token function">grown</span></a><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">steps<span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-int/index.html">Int</a><span class="token operator"> = </span><span class="token constant">1</span></span></span><span class="token punctuation">)</span><span class="token operator">: </span><a href="index.html">Selection</a></div><div class="brief "><p class="paragraph">this with what is next to it, <a href="grown.html">steps</a> times: vertices along an edge, edges that meet, faces across an edge</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="1845136217%2FFunctions%2F-385924943" anchor-label="inverted" id="1845136217%2FFunctions%2F-385924943" data-filterable-set=":orx-mesh-halfedge/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":orx-mesh-halfedge/commonMain" data-filterable-set=":orx-mesh-halfedge/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="inverted.html"><span><span>inverted</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="1845136217%2FFunctions%2F-385924943"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":orx-mesh-halfedge/commonMain"><div class="symbol monospace"><span class="token keyword">fun </span><a href="inverted.html"><span class="token function">inverted</span></a><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token operator">: </span><a href="index.html">Selection</a></div><div class="brief "><p class="paragraph">all that this is not</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="-477621106%2FFunctions%2F-385924943" anchor-label="isEmpty" id="-477621106%2FFunctions%2F-385924943" data-filterable-set=":orx-mesh-halfedge/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":orx-mesh-halfedge/commonMain" data-filterable-set=":orx-mesh-halfedge/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="index.html#-477621106%2FFunctions%2F-385924943"><span>is</span><wbr><span><span>Empty</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-477621106%2FFunctions%2F-385924943"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":orx-mesh-halfedge/commonMain"><div class="symbol monospace"><span class="token keyword">open </span><span class="token keyword">override </span><span class="token keyword">fun </span><a href="index.html#-477621106%2FFunctions%2F-385924943"><span class="token function">isEmpty</span></a><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-boolean/index.html">Boolean</a></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="-77051538%2FFunctions%2F-385924943" anchor-label="islands" id="-77051538%2FFunctions%2F-385924943" data-filterable-set=":orx-mesh-halfedge/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":orx-mesh-halfedge/commonMain" data-filterable-set=":orx-mesh-halfedge/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="islands.html"><span><span>islands</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-77051538%2FFunctions%2F-385924943"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":orx-mesh-halfedge/commonMain"><div class="symbol monospace"><span class="token keyword">fun </span><a href="islands.html"><span class="token function">islands</span></a><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.collections/-list/index.html">List</a><span class="token operator">&lt;</span><a href="index.html">Selection</a><span class="token operator">&gt;</span></div><div class="brief "><p class="paragraph">the parts of this that hang together, each a selection</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="1758193627%2FFunctions%2F-385924943" anchor-label="iterator" id="1758193627%2FFunctions%2F-385924943" data-filterable-set=":orx-mesh-halfedge/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":orx-mesh-halfedge/commonMain" data-filterable-set=":orx-mesh-halfedge/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="index.html#1758193627%2FFunctions%2F-385924943"><span><span>iterator</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="1758193627%2FFunctions%2F-385924943"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":orx-mesh-halfedge/commonMain"><div class="symbol monospace"><span class="token keyword">open </span><span class="token keyword">operator override </span><span class="token keyword">fun </span><a href="index.html#1758193627%2FFunctions%2F-385924943"><span class="token function">iterator</span></a><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.collections/-iterator/index.html">Iterator</a><span class="token operator">&lt;</span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-int/index.html">Int</a><span class="token operator">&gt;</span></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="-1863545611%2FFunctions%2F-385924943" anchor-label="linked" id="-1863545611%2FFunctions%2F-385924943" data-filterable-set=":orx-mesh-halfedge/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":orx-mesh-halfedge/commonMain" data-filterable-set=":orx-mesh-halfedge/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="linked.html"><span><span>linked</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-1863545611%2FFunctions%2F-385924943"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":orx-mesh-halfedge/commonMain"><div class="symbol monospace"><span class="token keyword">fun </span><a href="linked.html"><span class="token function">linked</span></a><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token operator">: </span><a href="index.html">Selection</a></div><div class="brief "><p class="paragraph">all that hangs together with this, by what <a href="grown.html">grown</a> takes as next to each other</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="686475650%2FFunctions%2F-385924943" anchor-label="loops" id="686475650%2FFunctions%2F-385924943" data-filterable-set=":orx-mesh-halfedge/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":orx-mesh-halfedge/commonMain" data-filterable-set=":orx-mesh-halfedge/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="loops.html"><span><span>loops</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="686475650%2FFunctions%2F-385924943"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":orx-mesh-halfedge/commonMain"><div class="symbol monospace"><span class="token keyword">fun </span><a href="loops.html"><span class="token function">loops</span></a><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">rings<span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-boolean/index.html">Boolean</a><span class="token operator"> = </span><span class="token boolean">false</span></span></span><span class="token punctuation">)</span><span class="token operator">: </span><a href="index.html">Selection</a></div><div class="brief "><p class="paragraph">this, of edges, with the loops each of them is of, <a href="../edge-loop.html">edgeLoop</a>, or with <a href="loops.html">rings</a> the rings, <a href="../edge-ring.html">edgeRing</a></p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="-1703276606%2FFunctions%2F-385924943" anchor-label="minus" id="-1703276606%2FFunctions%2F-385924943" data-filterable-set=":orx-mesh-halfedge/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":orx-mesh-halfedge/commonMain" data-filterable-set=":orx-mesh-halfedge/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="minus.html"><span><span>minus</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-1703276606%2FFunctions%2F-385924943"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":orx-mesh-halfedge/commonMain"><div class="symbol monospace"><span class="token keyword">operator </span><span class="token keyword">fun </span><a href="minus.html"><span class="token function">minus</span></a><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">other<span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.collections/-collection/index.html">Collection</a><span class="token operator">&lt;</span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-int/index.html">Int</a><span class="token operator">&gt;</span></span></span><span class="token punctuation">)</span><span class="token operator">: </span><a href="index.html">Selection</a></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="-1855816022%2FFunctions%2F-385924943" anchor-label="outline" id="-1855816022%2FFunctions%2F-385924943" data-filterable-set=":orx-mesh-halfedge/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":orx-mesh-halfedge/commonMain" data-filterable-set=":orx-mesh-halfedge/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="outline.html"><span><span>outline</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-1855816022%2FFunctions%2F-385924943"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":orx-mesh-halfedge/commonMain"><div class="symbol monospace"><span class="token keyword">fun </span><a href="outline.html"><span class="token function">outline</span></a><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token operator">: </span><a href="index.html">Selection</a></div><div class="brief "><p class="paragraph">the edges along the outside of this: those with a face of it on one side only; of vertices or edges, of the faces they make up</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="-1511415830%2FFunctions%2F-385924943" anchor-label="plus" id="-1511415830%2FFunctions%2F-385924943" data-filterable-set=":orx-mesh-halfedge/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":orx-mesh-halfedge/commonMain" data-filterable-set=":orx-mesh-halfedge/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="plus.html"><span><span>plus</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-1511415830%2FFunctions%2F-385924943"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":orx-mesh-halfedge/commonMain"><div class="symbol monospace"><span class="token keyword">operator </span><span class="token keyword">fun </span><a href="plus.html"><span class="token function">plus</span></a><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">other<span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.collections/-collection/index.html">Collection</a><span class="token operator">&lt;</span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-int/index.html">Int</a><span class="token operator">&gt;</span></span></span><span class="token punctuation">)</span><span class="token operator">: </span><a href="index.html">Selection</a></div><div class="brief "><p class="paragraph">this and <a href="plus.html">other</a>, this without other, and what is in both</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="-2049268744%2FFunctions%2F-385924943" anchor-label="renumbered" id="-2049268744%2FFunctions%2F-385924943" data-filterable-set=":orx-mesh-halfedge/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":orx-mesh-halfedge/commonMain" data-filterable-set=":orx-mesh-halfedge/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="renumbered.html"><span><span>renumbered</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-2049268744%2FFunctions%2F-385924943"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":orx-mesh-halfedge/commonMain"><div class="symbol monospace"><span class="token keyword">fun </span><a href="renumbered.html"><span class="token function">renumbered</span></a><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">now<span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-int-array/index.html">IntArray</a></span></span><span class="token punctuation">)</span><span class="token operator">: </span><a href="index.html">Selection</a></div><div class="brief "><p class="paragraph">this, of faces, by the numbers they have after a <a href="../-half-edge-mesh/compact.html">HalfEdgeMesh.compact</a>, which gives <a href="renumbered.html">now</a></p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="-86717993%2FFunctions%2F-385924943" anchor-label="shrunk" id="-86717993%2FFunctions%2F-385924943" data-filterable-set=":orx-mesh-halfedge/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":orx-mesh-halfedge/commonMain" data-filterable-set=":orx-mesh-halfedge/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="shrunk.html"><span><span>shrunk</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-86717993%2FFunctions%2F-385924943"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":orx-mesh-halfedge/commonMain"><div class="symbol monospace"><span class="token keyword">fun </span><a href="shrunk.html"><span class="token function">shrunk</span></a><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">steps<span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-int/index.html">Int</a><span class="token operator"> = </span><span class="token constant">1</span></span></span><span class="token punctuation">)</span><span class="token operator">: </span><a href="index.html">Selection</a></div><div class="brief "><p class="paragraph">this without what of it is next to what it is not, <a href="shrunk.html">steps</a> times; what lies on a rim stays</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="1757617877%2FFunctions%2F-385924943" anchor-label="vertices" id="1757617877%2FFunctions%2F-385924943" data-filterable-set=":orx-mesh-halfedge/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":orx-mesh-halfedge/commonMain" data-filterable-set=":orx-mesh-halfedge/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="vertices.html"><span><span>vertices</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="1757617877%2FFunctions%2F-385924943"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":orx-mesh-halfedge/commonMain"><div class="symbol monospace"><span class="token keyword">fun </span><a href="vertices.html"><span class="token function">vertices</span></a><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token operator">: </span><a href="index.html">Selection</a></div><div class="brief "><p class="paragraph">the vertices of what this has: of its edges and its faces</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+    <div class="footer">
+        <div class="footer--container">
+            <a href="#content" id="go-to-top-link" class="footer--button footer--button_go-to-top"></a>
+            <div class="footer--content">
+                <div>
+                    <span>Generated by </span>
+                    <a class="footer--link footer--link_external" href="https://github.com/Kotlin/dokka">
+                        Dokka
+                    </a>
+                    <div>© 2026 Copyright</div>
+                </div>
+            </div>
+        </div>
+    </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>
