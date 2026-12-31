@@ -148,3 +148,125 @@ val person = holistic.detect(colorBuffer)
 ```
 
 All read the pixels of a `ColorBuffer`, or take an `RgbaImage`.
+<!-- __demos__ -->
+## Demos
+### DemoFaceDetector01
+
+Finds the face in an image of MediaPipe and draws its box and keypoints.
+The models and images are downloaded from [orx-models](https://github.com/openrndr/orx-models) when first used.
+
+![DemoFaceDetector01Kt](https://raw.githubusercontent.com/openrndr/orx/media/orx-jvm/orx-mediapipe/images/DemoFaceDetector01Kt.webp)
+
+[source code](src/demo/kotlin/DemoFaceDetector01.kt)
+
+### DemoFaceLandmarker01
+
+Finds the face mesh in an image of MediaPipe and draws its triangles, the contours of the face and the irises.
+The models and images are downloaded from [orx-models](https://github.com/openrndr/orx-models) when first used.
+
+![DemoFaceLandmarker01Kt](https://raw.githubusercontent.com/openrndr/orx/media/orx-jvm/orx-mediapipe/images/DemoFaceLandmarker01Kt.webp)
+
+[source code](src/demo/kotlin/DemoFaceLandmarker01.kt)
+
+### DemoFaceStylizer01
+
+Stylizes the face in an image of MediaPipe as a color sketch, in color ink and as an oil painting, and draws the
+image, the three stylized faces, and the image with the sketch in place of the face.
+The models and images are downloaded from [orx-models](https://github.com/openrndr/orx-models) when first used.
+
+![DemoFaceStylizer01Kt](https://raw.githubusercontent.com/openrndr/orx/media/orx-jvm/orx-mediapipe/images/DemoFaceStylizer01Kt.webp)
+
+[source code](src/demo/kotlin/DemoFaceStylizer01.kt)
+
+### DemoGestureRecognizer01
+
+Recognizes the gestures of the hands in images of MediaPipe and draws the hands with the names of their gestures.
+The models and images are downloaded from [orx-models](https://github.com/openrndr/orx-models) when first used.
+
+![DemoGestureRecognizer01Kt](https://raw.githubusercontent.com/openrndr/orx/media/orx-jvm/orx-mediapipe/images/DemoGestureRecognizer01Kt.webp)
+
+[source code](src/demo/kotlin/DemoGestureRecognizer01.kt)
+
+### DemoHairSegmenter01
+
+Finds the hair in an image of MediaPipe and colors it.
+The models and images are downloaded from [orx-models](https://github.com/openrndr/orx-models) when first used.
+
+![DemoHairSegmenter01Kt](https://raw.githubusercontent.com/openrndr/orx/media/orx-jvm/orx-mediapipe/images/DemoHairSegmenter01Kt.webp)
+
+[source code](src/demo/kotlin/DemoHairSegmenter01.kt)
+
+### DemoHandLandmarker01
+
+Finds the hands in an image of MediaPipe and draws their bones and landmarks.
+The models and images are downloaded from [orx-models](https://github.com/openrndr/orx-models) when first used.
+
+![DemoHandLandmarker01Kt](https://raw.githubusercontent.com/openrndr/orx/media/orx-jvm/orx-mediapipe/images/DemoHandLandmarker01Kt.webp)
+
+[source code](src/demo/kotlin/DemoHandLandmarker01.kt)
+
+### DemoHolisticLandmarker01
+
+Finds a person in an image of MediaPipe, the body, the face and the hands, and draws them.
+The models and images are downloaded from [orx-models](https://github.com/openrndr/orx-models) when first used.
+
+![DemoHolisticLandmarker01Kt](https://raw.githubusercontent.com/openrndr/orx/media/orx-jvm/orx-mediapipe/images/DemoHolisticLandmarker01Kt.webp)
+
+[source code](src/demo/kotlin/DemoHolisticLandmarker01.kt)
+
+### DemoImageClassifier01
+
+Classifies images into the categories of ImageNet and draws their three most likely categories, and how much the
+images look alike by the cosine similarities of their embeddings.
+The models and images are downloaded from [orx-models](https://github.com/openrndr/orx-models) when first used.
+
+![DemoImageClassifier01Kt](https://raw.githubusercontent.com/openrndr/orx/media/orx-jvm/orx-mediapipe/images/DemoImageClassifier01Kt.webp)
+
+[source code](src/demo/kotlin/DemoImageClassifier01.kt)
+
+### DemoImageSegmenter01
+
+Segments an image of MediaPipe into hair, skin of the face and of the body, clothes and others, and draws each in a
+color over the image.
+The models and images are downloaded from [orx-models](https://github.com/openrndr/orx-models) when first used.
+
+![DemoImageSegmenter01Kt](https://raw.githubusercontent.com/openrndr/orx/media/orx-jvm/orx-mediapipe/images/DemoImageSegmenter01Kt.webp)
+
+[source code](src/demo/kotlin/DemoImageSegmenter01.kt)
+
+### DemoInteractiveSegmenter01
+
+Selects the object under the mouse with MagicTouch: a click selects the object at the point, a drag the object along
+the scribble.
+The models and images are downloaded from [orx-models](https://github.com/openrndr/orx-models) when first used.
+
+![DemoInteractiveSegmenter01Kt](https://raw.githubusercontent.com/openrndr/orx/media/orx-jvm/orx-mediapipe/images/DemoInteractiveSegmenter01Kt.webp)
+
+[source code](src/demo/kotlin/DemoInteractiveSegmenter01.kt)
+
+### DemoObjectDetector01
+
+Finds the objects in an image and draws their boxes and categories.
+The models and images are downloaded from [orx-models](https://github.com/openrndr/orx-models) when first used.
+
+![DemoObjectDetector01Kt](https://raw.githubusercontent.com/openrndr/orx/media/orx-jvm/orx-mediapipe/images/DemoObjectDetector01Kt.webp)
+
+[source code](src/demo/kotlin/DemoObjectDetector01.kt)
+
+### DemoPoseLandmarker01
+
+Finds the body in an image of MediaPipe and draws its landmarks and the connections between them.
+The models and images are downloaded from [orx-models](https://github.com/openrndr/orx-models) when first used.
+
+![DemoPoseLandmarker01Kt](https://raw.githubusercontent.com/openrndr/orx/media/orx-jvm/orx-mediapipe/images/DemoPoseLandmarker01Kt.webp)
+
+[source code](src/demo/kotlin/DemoPoseLandmarker01.kt)
+
+### DemoPoseSegmentation01
+
+Finds the body in an image of MediaPipe and draws its mask, in the square around the body, over the image.
+The models and images are downloaded from [orx-models](https://github.com/openrndr/orx-models) when first used.
+
+![DemoPoseSegmentation01Kt](https://raw.githubusercontent.com/openrndr/orx/media/orx-jvm/orx-mediapipe/images/DemoPoseSegmentation01Kt.webp)
+
+[source code](src/demo/kotlin/DemoPoseSegmentation01.kt)

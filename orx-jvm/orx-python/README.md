@@ -57,3 +57,5 @@ if (result.errorCode == 0) {
    `stdout:` or `stderr:`.
  - A script that fails does not throw: check `errorCode`. An exception is thrown only when
    the interpreter cannot be started at all, which usually means Python is not installed.
+<!-- __demos__ -->
+## Demos
