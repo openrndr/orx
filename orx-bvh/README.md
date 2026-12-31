@@ -106,6 +106,17 @@ The original circles are then rendered white, and the intersecting ones in red.
 
 [source code](src/jvmDemo/kotlin/DemoIntersections01.kt)
 
+### DemoMeshRaycast01
+
+Picks a mesh with the mouse: a ray from the camera through the mouse is cast on a [org.openrndr.extra.bvh.MeshBVH]
+of the mesh, and the hit point is drawn with the normal of the mesh there.
+
+Drag to orbit the camera.
+
+![DemoMeshRaycast01Kt](https://raw.githubusercontent.com/openrndr/orx/media/orx-bvh/images/DemoMeshRaycast01Kt.webp)
+
+[source code](src/jvmDemo/kotlin/DemoMeshRaycast01.kt)
+
 ### DemoRectangleQuery01
 
 Interactive demonstration of how to quickly find the scattered circles that are touching or contained by a rectangle

@@ -147,6 +147,10 @@ Check out the [source code](src/commonMain/kotlin) to learn about function argum
 - [DemoBox](#demobox)
 - DemoComplex [01](#democomplex01), [02](#democomplex02), [03](#democomplex03), [04](#democomplex04), [05](#democomplex05), [06](#democomplex06)
 - DemoExtrude [01](#demoextrude01), [02](#demoextrude02), [03](#demoextrude03), [04](#demoextrude04), [05](#demoextrude05), [06](#demoextrude06)
+- [DemoExtrudeHoles01](#demoextrudeholes01)
+- [DemoIndexedMesh01](#demoindexedmesh01)
+- **implicit**
+  - DemoImplicitTutorial [01](#implicitdemoimplicittutorial01), [02](#implicitdemoimplicittutorial02), [03](#implicitdemoimplicittutorial03), [04](#implicitdemoimplicittutorial04), [05](#implicitdemoimplicittutorial05)
 - **tangents**
   - [DemoTangents01](#tangentsdemotangents01)
 
@@ -375,6 +379,143 @@ for a radial-symmetry effect.
 ![DemoExtrude06Kt](https://raw.githubusercontent.com/openrndr/orx/media/orx-mesh-generators/images/DemoExtrude06Kt.webp)
 
 [source code](src/jvmDemo/kotlin/DemoExtrude06.kt)
+
+### DemoExtrudeHoles01
+
+A shape with holes extruded with [buildMeshData]: its caps are faces with holes, one polygon each, its sides quads.
+Drawn shaded with the outlines of its faces on top: the caps show their outlines and their holes, not a
+triangulation.
+
+Drag to orbit the camera.
+
+![DemoExtrudeHoles01Kt](https://raw.githubusercontent.com/openrndr/orx/media/orx-mesh-generators/images/DemoExtrudeHoles01Kt.webp)
+
+[source code](src/jvmDemo/kotlin/DemoExtrudeHoles01.kt)
+
+### DemoIndexedMesh01
+
+Meshes of [buildIndexedMesh]: a sphere, a box and a cylinder whose vertices are shared and whose quads are kept,
+drawn from an [org.openrndr.extra.mesh.IndexedVertexBuffer] with a checkerboard of their texture coordinates and the
+edges of their polygons on top. The box has a texture size, so the checkerboard has the same scale on every face. The edges show quads where [org.openrndr.extra.meshgenerators.buildTriangleMesh]
+would have two triangles.
+
+Drag to orbit the camera.
+
+![DemoIndexedMesh01Kt](https://raw.githubusercontent.com/openrndr/orx/media/orx-mesh-generators/images/DemoIndexedMesh01Kt.webp)
+
+[source code](src/jvmDemo/kotlin/DemoIndexedMesh01.kt)
+
+### implicit/DemoImplicitTutorial01
+
+Implicit surface tutorial 1: a field and its surface.
+
+An implicit surface is given by a field: a function that gives a number for every place in space, below 0 inside,
+above 0 outside; the surface is where it is 0. A signed distance field gives how far the place is from the surface,
+negative inside. Here: a sphere and a box flowing into each other, and a ring through them.
+
+[implicitMesh] makes a mesh of it within a box, in cells of a size. It asks the field at the corners of every cell,
+puts a vertex in each cell the surface passes through, between the corners inside and those outside, and joins the
+vertices of the cells around each edge of the grid that the surface crosses. That is surface nets; the normals come
+from which way the field rises. [parallelSlices] lets it ask the field on all cores, for a field that can be asked
+from several threads at once, as a plain function of the place is.
+
+The mesh is cut open by a plane that goes from front to back with the mouse; on the plane the field itself: blue
+inside, orange outside and seen through, a line every tenth, white where it is 0, along the cut of the mesh.
+
+Drag to orbit, scroll to zoom.
+
+![implicit-DemoImplicitTutorial01Kt](https://raw.githubusercontent.com/openrndr/orx/media/orx-mesh-generators/images/implicit-DemoImplicitTutorial01Kt.webp)
+
+[source code](src/jvmDemo/kotlin/implicit/DemoImplicitTutorial01.kt)
+
+### implicit/DemoImplicitTutorial02
+
+Implicit surface tutorial 2: shapes and how to join them.
+
+[Sdf] has the signed distances of common shapes, each about the origin, of the place it is given. At the top, from
+left to right: [Sdf.sphere], [Sdf.roundBox], [Sdf.cylinder], [Sdf.torus], [Sdf.cone] from one point to another,
+tapering, and [Sdf.ellipsoid]. To put a shape elsewhere, move the place the other way: `Sdf.sphere(p - c, r)` is a
+sphere about `c`.
+
+Fields join by their values: the least of two is their union, the most their intersection, and the most of one and
+minus the other the first less the second. Below, a box and a sphere by [Sdf.union], [Sdf.subtract] and
+[Sdf.intersect]: those round where the two meet, over a width `k`, so that they flow into each other; from sharp at
+the left to `k` = 0.3 as the mouse goes right.
+
+Drag to orbit, scroll to zoom.
+
+![implicit-DemoImplicitTutorial02Kt](https://raw.githubusercontent.com/openrndr/orx/media/orx-mesh-generators/images/implicit-DemoImplicitTutorial02Kt.webp)
+
+[source code](src/jvmDemo/kotlin/implicit/DemoImplicitTutorial02.kt)
+
+### implicit/DemoImplicitTutorial03
+
+Implicit surface tutorial 3: changing the space.
+
+A field is a function of the place, so changing the place before it is asked changes the shape. At the top left, a
+box turned: the place turned back by the inverse of the transform, as a shape is moved by moving the place the other
+way. At the top right, the same box twisted: each place turned about the upright axis by as much as it is high. At
+the bottom left, spheres repeated: the place taken modulo the spacing, within a few cells, so that one sphere is
+seen in each. At the bottom right, a sphere with its surface moved in and out by simplex noise of the place.
+The mouse turns, twists, spreads and roughens them more.
+
+Turning and moving keep a field a distance. Twisting, displacing and stretching do not: the value is no longer how
+far the surface is, only which side of it the place is on and, near it, roughly how far. That is all [implicitMesh]
+needs, as long as the surface does not fold through a cell between its corners; finer cells for steeper fields.
+
+Drag to orbit, scroll to zoom.
+
+![implicit-DemoImplicitTutorial03Kt](https://raw.githubusercontent.com/openrndr/orx/media/orx-mesh-generators/images/implicit-DemoImplicitTutorial03Kt.webp)
+
+[source code](src/jvmDemo/kotlin/implicit/DemoImplicitTutorial03.kt)
+
+### implicit/DemoImplicitTutorial04
+
+Implicit surface tutorial 4: cells, edges and corners.
+
+The size of the cells decides how much of the shape a mesh keeps: a vertex in each cell the surface passes through,
+so half the size makes about four times as many. The mouse makes them larger to the right; the edges of the
+triangles are drawn.
+
+On the left, surface nets, as before: each vertex at the mean of where the surface crosses the edges of its cell,
+which rounds off the edges and corners of the shape, a box with a hole through it and a hollow in its top, turned
+off the grid. On the right with `sharp = true`, dual contouring: the field is asked again where the surface crosses
+each edge, and which way it faces there, and each vertex put where it best fits the planes through those crossings,
+so that it lands on an edge or a corner where there is one, whatever the cells. Its normals are creased, see
+[creasedNormals]: faces that meet at more than `crease` degrees, 40 by default, are shaded apart. It asks the field
+more often, and takes longer.
+
+With `normals = false` neither makes normals, for when only the shape is wanted, to save or to measure.
+
+Drag to orbit, scroll to zoom.
+
+![implicit-DemoImplicitTutorial04Kt](https://raw.githubusercontent.com/openrndr/orx/media/orx-mesh-generators/images/implicit-DemoImplicitTutorial04Kt.webp)
+
+[source code](src/jvmDemo/kotlin/implicit/DemoImplicitTutorial04.kt)
+
+### implicit/DemoImplicitTutorial05
+
+Implicit surface tutorial 5: distances on a grid.
+
+Sometimes there is no field to ask, only distances at the points of a grid: from a scan, or from a mesh. A
+[DistanceGrid] holds them, and its `at` reads them anywhere, mixed from the eight points about the place, so that it
+is a field again. At the top, [signedDistanceGrid] gives the distances to a mesh, a model from a file, made smaller,
+within a band about it; as a field it joins any other: here [Sdf.union] with a halo through the top of the head, rounded more as
+the mouse goes right, meshed by [implicitMesh] in the cells of the grid. Beyond the grid, and beyond its
+band, `at` gives no more than the band: the halo is kept within it. That is how meshes are joined, cut and
+rounded by fields, and how a mesh with holes and crossing parts is made one closed surface.
+
+Below, a box turned off the grid, its distances by [distanceGrid] on a coarse grid. On the left [implicitMesh] with
+`sharp = true` of the grid read by `at`: between the points the distances are mixed, not those of the box, so the
+planes it fits are off and the edges come out ragged. On the right [sdfDualContouring], which takes each distance
+for a sphere the surface should touch and moves the vertices until it best does: sharp edges and corners from the
+distances alone. It needs true distances; it is slower, so ask a field when there is one.
+
+Drag to orbit, scroll to zoom.
+
+![implicit-DemoImplicitTutorial05Kt](https://raw.githubusercontent.com/openrndr/orx/media/orx-mesh-generators/images/implicit-DemoImplicitTutorial05Kt.webp)
+
+[source code](src/jvmDemo/kotlin/implicit/DemoImplicitTutorial05.kt)
 
 ### tangents/DemoTangents01
 

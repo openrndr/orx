@@ -139,3 +139,16 @@ Others:
 and [DemoObjCompoundRW01](https://github.com/openrndr/orx/blob/master/orx-obj-loader/src/jvmDemo/kotlin/DemoObjCompoundRW01.kt)
 in `orx-obj-loader`, the decal and tangent demos in `orx-mesh-generators`, and the demos of
 `orx-mesh-noise`.
+<!-- __demos__ -->
+## Demos
+### DemoCsg01
+
+Constructive solid geometry with [org.openrndr.extra.mesh.csg.Solid]: a box and a ball intersected, less three
+cylinders along the axes. The meshes are made with orx-mesh-generators' [buildMeshData] and the result is drawn
+with its normals as colors.
+
+Drag to orbit the camera.
+
+![DemoCsg01Kt](https://raw.githubusercontent.com/openrndr/orx/media/orx-mesh/images/DemoCsg01Kt.webp)
+
+[source code](src/jvmDemo/kotlin/DemoCsg01.kt)
