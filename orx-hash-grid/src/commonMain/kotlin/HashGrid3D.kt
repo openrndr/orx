@@ -3,14 +3,11 @@ import org.openrndr.math.Vector3
 import org.openrndr.shape.Box
 import kotlin.jvm.JvmRecord
 import kotlin.math.abs
+import kotlin.math.floor
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.sqrt
 import kotlin.random.Random
-
-private fun Double.fastFloor(): Int {
-    return if (this >= 0) this.toInt() else this.toInt() - 1
-}
 
 @JvmRecord
 private data class GridCoords3D(val x: Int, val y: Int, val z: Int) {
@@ -150,9 +147,9 @@ class HashGrid3D(val radius: Double) {
      */
     val cellSize = radius / sqrt(3.0)
     private fun coords(v: Vector3): GridCoords3D {
-        val x = (v.x / cellSize).fastFloor()
-        val y = (v.y / cellSize).fastFloor()
-        val z = (v.z / cellSize).fastFloor()
+        val x = floor(v.x / cellSize).toInt()
+        val y = floor(v.y / cellSize).toInt()
+        val z = floor(v.z / cellSize).toInt()
         return GridCoords3D(x, y, z)
     }
 
@@ -179,7 +176,7 @@ class HashGrid3D(val radius: Double) {
      * @return A randomly selected `Vector3` from the hash grid.
      */
     fun random(random: Random = Random.Default): Vector3 {
-        return cells.values.random(random).points.random().first
+        return cells.values.random(random).points.random(random).first
     }
 
     fun insert(point: Vector3, owner: Any? = null) {
@@ -210,31 +207,31 @@ class HashGrid3D(val radius: Double) {
      */
     fun isFree(query: Vector3, ignoreOwners: Set<Any> = emptySet()): Boolean {
         val c = coords(query)
-        if (cells[c] == null) {
-            for (k in -2..2) {
-                for (j in -2..2) {
-                    for (i in -2..2) {
-                        if (i == 0 && j == 0 && k == 0) {
-                            continue
-                        }
-                        val n = c.offset(i, j, k)
-                        val nc = cells[n]
-                        if (nc != null && nc.squaredDistanceTo(query) <= radius * radius) {
-                            for (p in nc.points) {
-                                if (p.second == null || p.second !in ignoreOwners) {
-                                    if (p.first.squaredDistanceTo(query) <= radius * radius) {
-                                        return false
-                                    }
+        val cell = cells[c]
+        if (cell != null && cell.points.any { it.second == null || it.second !in ignoreOwners }) {
+            return false
+        }
+        for (k in -2..2) {
+            for (j in -2..2) {
+                for (i in -2..2) {
+                    if (i == 0 && j == 0 && k == 0) {
+                        continue
+                    }
+                    val n = c.offset(i, j, k)
+                    val nc = cells[n]
+                    if (nc != null && nc.squaredDistanceTo(query) <= radius * radius) {
+                        for (p in nc.points) {
+                            if (p.second == null || p.second !in ignoreOwners) {
+                                if (p.first.squaredDistanceTo(query) <= radius * radius) {
+                                    return false
                                 }
                             }
                         }
                     }
                 }
             }
-            return true
-        } else {
-            return cells[c]!!.points.all { it.second != null && it.second in ignoreOwners }
         }
+        return true
     }
 }
 
